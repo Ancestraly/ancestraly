@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fcfbf6">
-<title>Ancestraly · Explorer</title>
+<meta name="theme-color" content="#0d4033">
+<title>Ancestraly · Scanner</title>
 <link rel="icon" href="logo.png">
 <link rel="stylesheet" href="style.css">
 <script defer src="catalogue.js"></script>
@@ -12,15 +12,15 @@
 <script defer src="app.js"></script>
 </head>
 <body>
-<header><div class="wrap bar">
-<a class="brand" href="#explorer"><img src="logo.png" width="38" height="38" alt="">Ancestraly</a>
-<nav aria-label="Navigation principale"></nav>
-<button class="about" data-action="method" aria-label="Démo · Comprendre la méthode"><i></i>Démo <span data-icon="info"></span></button>
-</div></header>
-<main class="wrap">
+<main>
 <section class="viewer" aria-label="Résultat du scan">
 <div class="stage">
-<div class="stage-top"><span class="live"><span data-icon="scan"></span> Scan simulé</span><button class="heart" data-action="like"></button></div>
+<div class="stage-top">
+<button class="help" data-action="guide" aria-label="Mode d’emploi"><span data-icon="help"></span></button>
+<div class="brand">Ancestraly</div>
+<button class="heart" data-action="like"></button>
+</div>
+<div class="live">Scan simulé</div>
 <div class="frame"><i></i><i></i><i></i><i></i></div>
 <div id="art"></div><div class="beam"></div>
 <button class="arrow prev" data-action="prev" aria-label="Aliment précédent"><span data-icon="left"></span></button>
@@ -29,7 +29,7 @@
 </div>
 <div class="result" aria-live="polite"></div>
 </section>
-<section class="catalog">
+<section class="catalog" hidden>
 <div class="heading"><h1>Explorer</h1><button class="text" data-action="guide"><span data-icon="help"></span>Mode d’emploi</button></div>
 <form role="search" id="search"><span data-icon="search"></span><input type="search" autocomplete="off" placeholder="Nom ou code-barres" aria-label="Rechercher par nom ou code-barres"><button type="button" class="code" data-action="code" aria-label="Saisir un code-barres"><span data-icon="barcode"></span></button></form>
 <div class="filters"></div>
@@ -37,6 +37,7 @@
 <div class="list"></div>
 </section>
 </main>
+<nav aria-label="Navigation principale"></nav>
 <dialog aria-labelledby="modalHeading"></dialog>
 <div id="toast" role="status"></div>
 </body></html>

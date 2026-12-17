@@ -21,9 +21,9 @@ const get=id=>foods.find(f=>f.id===id);
 const num=v=>v===null?'—':String(v).replace('.',',');
 const rank=r=>`<span class="rank r${r==='?'?'X':r}" aria-label="${r==='?'?'Rang en attente':'Rang '+r}">${r}</span>`;
 const thumb=f=>`<span class="thumb" style="background:${f.color}">${artwork(f.id)}</span>`;
-const tabs={explorer:['explore','Explorer'],historique:['clock','Historique'],favoris:['heart','Favoris']};
+const tabs={historique:['clock','Historique'],explorer:['explore','Explorer'],scanner:['scan','Scanner'],favoris:['heart','Favoris']};
 const input=$('#search input'), dialog=$('dialog');
-let selected=foods[0],tab='explorer',type='Tous',matches=[],timer,temporary=false;
+let selected=foods[0],tab='scanner',type='Tous',matches=[],timer,temporary=false;
 let data={history:[],likes:[],reports:[]};
 try{
  const saved=JSON.parse(localStorage.getItem('ancestraly-demo-v1'));
@@ -53,13 +53,15 @@ function hero(animate=false){
  $('.result').innerHTML=`<div class="summary"><div><h2>${f.name}</h2><p>${f.kind} · ${f.size}</p></div><div class="rating">${rank(r)}<strong>${num(total)}<small>/10</small></strong></div></div>
  <p class="reason">${f.why}</p>
  <div class="trust">${icon('check')} Fiabilité ${f.trust.toLowerCase()}</div>
- <button class="primary" data-action="details">Voir l’analyse ${icon('next')}</button>`;
+ <button class="primary" data-action="details">Voir l’analyse ${icon('next')}</button>
+ <button class="text barcode" data-action="code">${icon('barcode')} Saisir un code-barres</button>`;
  if(animate){
    const el=$('.stage');
    el.classList.remove('flash'); void el.offsetWidth;el.classList.add('flash');
  }
 }
 function list(){
+ if(tab==='scanner')return;
  const editing=tab!=='explorer';
  const pool=editing?(tab==='favoris'?data.likes:data.history).map(get).filter(Boolean):foods;
  matches=findFoods(pool,input.value,type);
@@ -77,18 +79,21 @@ function filters(){
  list();
 }
 function navigate(){
- tab=Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):'explorer';
+ tab=Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):'scanner';
+ if(dialog.open)dialog.close();
+ $('.viewer').hidden=tab!=='scanner';
+ $('.catalog').hidden=tab==='scanner';
  input.value='';type='Tous';
- $('nav').innerHTML=Object.entries(tabs).map(([k,[symbol,title]])=>`<a href="#${k}" ${k===tab?'aria-current="page"':''}>${icon(symbol)}${title}</a>`).join('');
+ $('nav').innerHTML=Object.entries(tabs).map(([k,[symbol,title]])=>`<a href="#${k}" ${k===tab?'aria-current="page"':''}><span>${icon(symbol)}</span>${title}</a>`).join('')+`<button data-action="method"><span>${icon('info')}</span>Barème</button>`;
  $('h1').textContent=tabs[tab][1];document.title='Ancestraly · '+tabs[tab][1];
  filters();
- if(matchMedia('(max-width:760px)').matches&&tab!=='explorer')$('.catalog').scrollIntoView();
- else window.scrollTo(0,0);
+ $('main').scrollTop=0;
 }
 function choose(f){
  selected=f;visit(f);hero(true);list();
  if(dialog.open)dialog.close();
- window.scrollTo(0,0);
+ if(tab!=='scanner')location.hash='scanner';
+ $('main').scrollTop=0;
 }
 function modal(title,body,back=false){
  dialog.innerHTML=`<div class="modalHead">${back?`<button data-action="details" aria-label="Retour à l’analyse">${icon('left')}</button>`:''}<h2 id="modalHeading">${title}</h2><button data-action="close" aria-label="Fermer">${icon('close')}</button></div><div class="inner">${body}</div>`;
@@ -182,12 +187,26 @@ dialog.addEventListener('click',e=>{
 input.oninput=list;
 $('#search').onsubmit=e=>{e.preventDefault();if(matches.length){input.blur();choose(matches[0])}};
 window.addEventListener('hashchange',navigate);
+function mobileBack(){
+ if(dialog.open){
+   if(dialog.querySelector('.modalHead [data-action="details"]'))details();
+   else dialog.close();
+   return true;
+ }
+ if(tab!=='scanner'){location.replace('#scanner');return true}
+ return false;
+}
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
-let startX;
-$('.stage').addEventListener('touchstart',e=>startX=e.touches[0].clientX,{passive:true});
-$('.stage').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>60)actions[dx<0?'next':'prev']()});
+let start;
+$('.stage').addEventListener('touchstart',e=>start=e.touches.length===1?e.touches[0]:null,{passive:true});
+$('.stage').addEventListener('touchend',e=>{
+ if(!start)return;
+ const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
+ start=null;
+ if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)actions[dx<0?'next':'prev']();
+});
 document.addEventListener('keydown',e=>{
- if(dialog.open||e.target===input)return;
+ if(dialog.open||tab!=='scanner'||e.target===input)return;
  if(e.key==='ArrowRight')actions.next();
  if(e.key==='ArrowLeft')actions.prev();
 });
