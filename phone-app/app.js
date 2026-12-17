@@ -1,7 +1,10 @@
 const $=s=>document.querySelector(s);
 const paths={
  scan:'M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M3 12h18',
- explore:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM16.5 7.5l-3 6-6 3 3-6Z',
+ trophy:'M8 5h13M8 12h13M8 19h13M3 4v2m-1 5h2l-2 2h2m-2 5h2l-1 1 1 1H2',
+ star:'M12 2l3.1 6.4 7.1 1-5.2 5.1 1.3 7-6.3-3.3-6.3 3.3 1.3-7-5.2-5.1 7.1-1z',
+ menu:'M12 4v.5M12 12v.5M12 20v.5',
+ back:'M20 12H4m7-7-7 7 7 7',
  clock:'M3 11a9 9 0 1 1 1.7 6M3 5v6h5m4-4v5l3 2',
  heart:'M20 5.5C17 2.5 13.5 4 12 6.2 10.5 4 7 2.5 4 5.5S2.5 13 5 15.4L12 22l7-6.6C21.5 13 23 8.5 20 5.5Z',
  info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5m0-9v.4',
@@ -21,7 +24,7 @@ const get=id=>foods.find(f=>f.id===id);
 const num=v=>v===null?'—':String(v).replace('.',',');
 const rank=r=>`<span class="rank r${r==='?'?'X':r}" aria-label="${r==='?'?'Rang en attente':'Rang '+r}">${r}</span>`;
 const thumb=f=>`<span class="thumb" style="background:${f.color}">${artwork(f.id)}</span>`;
-const tabs={historique:['clock','Historique'],explorer:['explore','Explorer'],scanner:['scan','Scanner'],favoris:['heart','Favoris']};
+const tabs={historique:['clock','Historique'],recos:['compare','Recos'],scanner:['scan','Scanner'],classement:['trophy','Classement'],recherche:['search','Recherche']};
 const input=$('#search input'), dialog=$('dialog');
 let selected=foods[0],tab='scanner',type='Tous',matches=[],timer,temporary=false;
 let data={history:[],likes:[],reports:[]};
@@ -49,7 +52,7 @@ function hero(animate=false){
  const f=selected,{rank:r,total}=score(f.points);
  $('#art').innerHTML=artwork(f.id);
  $('.heart').outerHTML='<button class="heart" data-action="like" '+heart()+'</button>';
- $('.dots').innerHTML=foods.map(a=>`<button data-food="${a.id}" aria-label="Scanner ${a.name}" aria-pressed="${a===f}"></button>`).join('');
+ $('.dots').innerHTML=foods.filter((_,i)=>Math.abs(i-Math.max(2,Math.min(foods.length-3,foods.indexOf(f))))<=2).map(a=>`<button data-food="${a.id}" aria-label="Scanner ${a.name}" aria-pressed="${a===f}"></button>`).join('');
  $('.result').innerHTML=`<div class="summary"><div><h2>${f.name}</h2><p>${f.kind} · ${f.size}</p></div><div class="rating">${rank(r)}<strong>${num(total)}<small>/10</small></strong></div></div>
  <p class="reason">${f.why}</p>
  <div class="trust">${icon('check')} Fiabilité ${f.trust.toLowerCase()}</div>
@@ -60,32 +63,102 @@ function hero(animate=false){
    el.classList.remove('flash'); void el.offsetWidth;el.classList.add('flash');
  }
 }
+const sections=['Produits emballés','Aliments bruts'];
+const pageTitles={historique:'Historique',favoris:'Favoris',recos:'Recommandations',classement:'Classements',recherche:'Recherche',scanner:'Scanner'};
+const iconButton=(key,title,action)=>`<button class="tool" aria-label="${title}" data-action="${action}">${icon(key)}</button>`;
+const note=f=>score(f.points).total===null?'À préciser':num(score(f.points).total)+'/10';
+function row(f,index,editable=false){
+ const r=score(f.points).rank;
+ return `<div class="item"><button class="row" data-inspect="${f.id}">
+ ${index?'<b class="position">'+index+'</b>':''}${thumb(f)}
+ <span class="name">${f.name}<small>${f.kind} · ${f.size}</small></span>
+ <span class="rowScore">${rank(r)}<small>${note(f)}</small></span>${editable?'':icon('right')}</button>
+ ${editable?`<button class="remove" data-remove="${f.id}" aria-label="Retirer ${f.name}">${icon(tab==='favoris'?'star':'trash')}</button>`:''}</div>`;
+}
+function emptyState(key,title,description,link,label){
+ return `<div class="blank">${mascot(key)}<h2>${title}</h2><p>${description}</p>
+ <a href="#${link}">${label} ${icon('next')}</a>
+ ${key==='historique'?'<svg class="hint" viewBox="0 0 94 78" aria-hidden="true"><path d="M22 4C-7 54 72 22 55 71" stroke-dasharray="6 7"/><path d="M46 57L55 72L69 61"/></svg>':''}</div>`;
+}
 function list(){
  if(tab==='scanner')return;
- const editing=tab!=='explorer';
+ const box=$('.list'),heading=$('.listTitle');
+ heading.innerHTML='';
+ if(tab==='classement'){
+   box.innerHTML=rankings();
+   return;
+ }
+ if(tab==='recos'){
+   const swaps=alternatives(data.history);
+   box.innerHTML=swaps.length?`<p class="caption">Alternatives mieux notées dans la même catégorie · Démo</p>`+swaps.map(({from,to})=>{
+     const diff=score(to.points).total-score(from.points).total;
+     return `<button class="swap" data-swap="${from.id}" data-alt="${to.id}">
+       <span class="pair">${thumb(from)}<span>${from.name}<small>${note(from)}</small></span>${rank(score(from.points).rank)}</span>
+       <span class="pair">${thumb(to)}<span>${to.name}<small>${note(to)}</small></span>${rank(score(to.points).rank)}</span>
+       <span class="swapWhy">${to.why}</span><b>Comparer · +${num(diff)} ${diff<2?'point':'points'} ${icon('next')}</b></button>`;
+   }).join(''):emptyState('recos','Aucune alternative pour l’instant','Consulte les cookies au chocolat pour découvrir une autre recette de biscuit.','recherche','Explorer les aliments');
+   return;
+ }
+ const editing=tab!=='recherche';
  const pool=editing?(tab==='favoris'?data.likes:data.history).map(get).filter(Boolean):foods;
  matches=findFoods(pool,input.value,type);
- $('.listTitle').innerHTML=`<h2>${input.value?'Résultats':editing?tab==='favoris'?'Mes aliments':'Dernières consultations':'Aliments à tester'}</h2><span>${matches.length}</span>`;
- $('.list').innerHTML=matches.map(f=>{
-   const {rank:r,total}=score(f.points);
-   return `<div class="item ${selected===f?'chosen':''}"><button class="row" data-food="${f.id}" aria-label="Analyser ${f.name}" aria-pressed="${f===selected}">${thumb(f)}<span class="name">${f.name}<small>${f.kind} · ${f.size}</small></span>${rank(r)}${editing?'':icon('right')}</button>
-   ${editing?`<button class="remove" data-remove="${f.id}" aria-label="Retirer ${f.name}">${icon(tab==='favoris'?'heart':'trash')}</button>`:''}</div>`;
- }).join('')||`<div class="empty">${icon(editing&&!pool.length?tabs[tab][0]:'search')}<h3>${editing&&!pool.length?tab==='favoris'?'Aucun favori':'Aucun aliment consulté':'Aucun résultat'}</h3>
- <p>${editing&&!pool.length?tab==='favoris'?'Touche le cœur d’une fiche pour la retrouver ici.':'Sélectionne un aliment pour commencer.':'Ce catalogue contient six aliments de démonstration.'}</p>
- <button data-action="reset" class="outline">Voir tous les aliments</button></div>`;
+ if(!pool.length){
+   box.innerHTML=tab==='favoris'?emptyState('favoris','Tes favoris','Touche le cœur d’une fiche pour la retrouver ici.','recherche','Chercher un aliment'):
+     emptyState('historique','Ton premier scan','Les aliments que tu consultes apparaîtront ici.','scanner','Essayer le scanner');
+   return;
+ }
+ const title=tab==='historique'?'Dernières consultations':tab==='favoris'?'Enregistrés':input.value?'Résultats':'Aliments de démonstration';
+ heading.innerHTML=`<h2>${title}</h2><span>${matches.length}</span>`;
+ box.innerHTML=matches.map(f=>row(f,null,editing)).join('')||
+   `<div class="empty">${icon('search')}<h3>Aucun résultat</h3><p>Essaie un autre nom ou retire les filtres.</p><button data-action="reset" class="outline">Voir tous les aliments</button></div>`;
+}
+function rankings(){
+ if(category){
+   const items=rankedFoods(foods.filter(f=>!rawIds.has(f.id)&&(category==='tous'||f.kind===category)));
+   return items.map((f,i)=>row(f,i+1)).join('');
+ }
+ if(!rawTier){
+   const packed=foods.filter(f=>!rawIds.has(f.id));
+   return `<button class="tierIntro" data-page="bruts"><span><strong>Tier list des aliments bruts</strong><small>Fruits, œufs, viandes et plus</small></span>${artwork('avocat')}${icon('right')}</button>`+
+     ['tous',...new Set(packed.map(f=>f.kind))].map(k=>{
+       const items=k==='tous'?packed:packed.filter(f=>f.kind===k);
+       return `<button class="category" data-category="${k}">${thumb(items[0])}<span>${k==='tous'?'Tous les produits':k}</span><small>${items.length}</small>${icon('right')}</button>`;
+     }).join('')+`<p class="caption">Classement de démonstration · ${packed.length} produits</p>`;
+ }
+ const raw=rankedFoods(foods.filter(f=>rawIds.has(f.id)));
+ return `<div class="tierTitle"><h2>Tier list</h2><button class="text" data-action="method">${icon('info')} Barème</button></div>`+
+  [...grades.map(([r])=>r),'?'].map(r=>{
+    const group=raw.filter(f=>score(f.points).rank===r);
+    const label=r==='?'?'En attente':r;
+    return `<div class="tier r${r==='?'?'X':r}"><strong>${label}</strong><div>${group.map(f=>
+      `<button data-inspect="${f.id}" aria-label="${f.name} · ${note(f)}">${artwork(f.id)}<span>${f.name.replace('Orange Navel','Orange').replace('Œuf fermier','Œuf').replace('Avocat Hass','Avocat').replace('Pomme Gala','Pomme').replace('Saumon frais','Saumon')}</span></button>`
+    ).join('')||'<small>—</small>'}</div></div>`;
+  }).join('')+'<p class="caption">Lots fictifs · Touche un aliment pour comprendre son rang.</p>';
 }
 function filters(){
- $('.filters').innerHTML=['Tous','Emballés','En vrac','À la coupe'].map(t=>`<button data-type="${t}" aria-pressed="${type===t}">${t}</button>`).join('');
+ $('.filters').innerHTML=tab==='recherche'?['Tous','Emballés','En vrac','À la coupe'].map(t=>`<button data-type="${t}" aria-pressed="${type===t}">${t}</button>`).join(''):'';
  list();
 }
+let rawTier=false,category=null;
 function navigate(){
- tab=Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):'scanner';
+ const [page,kind]=location.hash.slice(1).split('/');
+ tab=Object.hasOwn(pageTitles,page)?page:page==='explorer'?'recherche':'historique';
+ rawTier=tab==='classement'&&kind==='bruts';
+ category=tab==='classement'&&kind&& !rawTier ?
+   ['tous',...foods.filter(f=>!rawIds.has(f.id)).map(f=>f.kind)].find(k=>encodeURIComponent(k)===kind):null;
  if(dialog.open)dialog.close();
  $('.viewer').hidden=tab!=='scanner';
  $('.catalog').hidden=tab==='scanner';
+ $('#search').hidden=tab!=='recherche';
  input.value='';type='Tous';
- $('nav').innerHTML=Object.entries(tabs).map(([k,[symbol,title]])=>`<a href="#${k}" ${k===tab?'aria-current="page"':''}><span>${icon(symbol)}</span>${title}</a>`).join('')+`<button data-action="method"><span>${icon('info')}</span>Barème</button>`;
- $('h1').textContent=tabs[tab][1];document.title='Ancestraly · '+tabs[tab][1];
+ const current=tab==='favoris'?'historique':tab;
+ $('nav').innerHTML=Object.entries(tabs).map(([k,[symbol,title]])=>`<a href="#${k}" ${k===current?'aria-current="page"':''}><span>${icon(symbol)}</span>${title}</a>`).join('');
+ const title=category?(category==='tous'?'Tous les produits':category):pageTitles[tab];
+ const back=category||tab==='favoris';
+ $('.heading').innerHTML=(back?iconButton('back','Retour','back'):'')+`<h1>${title}</h1>`+
+   (tab==='historique'?iconButton('star','Favoris','favorites'):'')+iconButton('menu','Menu','menu');
+ $('.segments').innerHTML=tab==='classement'&&!category?sections.map((s,i)=>`<button data-page="${i?'bruts':'produits'}" aria-pressed="${Boolean(i)===rawTier}">${s}</button>`).join(''):'';
+ document.title='Ancestraly · '+title;
  filters();
  $('main').scrollTop=0;
 }
@@ -104,6 +177,7 @@ function details(){
  const f=selected,{rank:r,total}=score(f.points);
  visit(f);list();
  modal('Analyse',`<div class="summary">${thumb(f)}<div><h3>${f.name}</h3><p>${f.size}</p></div>${rank(r)}</div>
+ <button class="text saveFood" data-action="like" ${heart()} ${data.likes.includes(f.id)?'Retirer des favoris':'Ajouter aux favoris'}</button>
  <p>${f.why}</p><div class="section"><h3>Score ancestral</h3><b>${total===null?'En attente':num(total)+' / 10'}</b></div>
  ${criteria.map((c,i)=>`<details><summary>${c}<b>${num(f.points[i])} / ${weights[i]}</b>${icon('down')}</summary><p>${f.notes[i]}</p></details>`).join('')}
  <button class="text" data-action="scale">${icon('info')} Barème indicatif · ${method}</button>
@@ -125,7 +199,7 @@ function methodInfo(back){
  <h3>Barème de démonstration</h3><p>Transformation sur 4, composition sur 3 et mode de production sur 3. La somme donne une note sur 10. Si un critère manque, la note reste en attente.</p>
  <div class="scale">${grades.map(([r,min])=>`<div>${rank(r)}<small>≥ ${num(min)}</small></div>`).join('')}</div>
  <h3>Fiabilité des données</h3><p>Elle dépend des sources disponibles et reste séparée de la note. Une déclaration à confirmer donne une fiabilité moyenne.</p>
- <div class="source"><b>${method} · Données fictives</b><p>Les six fiches, leurs codes et leurs justificatifs sont des exemples. Les points et les seuils restent à valider.</p></div>
+ <div class="source"><b>${method} · Données fictives</b><p>Les fiches, leurs codes et leurs justificatifs sont des exemples. Les points et les seuils restent à valider.</p></div>
  <button class="text" data-action="guide">Comment tester l’application ?</button>`,back);
 }
 function codeEntry(){
@@ -151,18 +225,28 @@ function report(){
 }
 const actions={
  close:()=>dialog.close(),details,report,code:codeEntry,method:()=>methodInfo(false),scale:()=>methodInfo(true),
- guide:()=>modal('Mode d’emploi',`<h3>1. Choisis un aliment</h3><p>Utilise les flèches du scanner ou la liste. Le bouton code-barres propose quatre exemples à saisir sans téléphone.</p>
+ guide:()=>modal('Mode d’emploi',`<h3>1. Choisis un aliment</h3><p>Utilise les flèches du scanner ou la liste. Le bouton code-barres propose des exemples à saisir sans téléphone.</p>
  <h3>2. Vérifie le classement</h3><p>Ouvre l’analyse et touche un critère pour comprendre ses points. Compare deux fiches, puis teste l’entrecôte pour voir une note en attente.</p>
- <h3>3. Garde une trace</h3><p>Le cœur enregistre tes favoris. Tes consultations et brouillons de correction restent dans ce navigateur.</p>
+ <h3>3. Garde une trace</h3><p>Le cœur enregistre tes favoris. Retrouve-les avec l’étoile de l’historique. Tes consultations et brouillons de correction restent dans ce navigateur.</p>
  <button class="primary" data-action="code">Simuler un scan ${icon('barcode')}</button><button class="text" data-action="method">Comprendre le barème</button>`),
  compare:()=>modal('Comparer avec…',foods.filter(f=>f!==selected).map(f=>`<button class="sample" data-compare="${f.id}">${thumb(f)}${f.name}${icon('right')}</button>`).join(''),true),
- reset:()=>{location.hash='explorer';navigate()},
+ reset:()=>{location.hash='recherche';navigate()},
+ favorites:()=>{dialog.close();location.hash='favoris'},
+ menu:()=>modal('Ancestraly',`<button class="sample" data-action="favorites">${icon('star')} Favoris ${icon('right')}</button>
+ <button class="sample" data-action="method">${icon('info')} Barème ${icon('right')}</button>
+ <button class="sample" data-action="guide">${icon('help')} Mode d’emploi ${icon('right')}</button>
+ <p>Démo 0.3 · ${foods.length} fiches fictives<br>Les données restent sur cet appareil.</p>`),
+ back:mobileBack,
  prev:()=>choose(foods[(foods.indexOf(selected)+foods.length-1)%foods.length]),
  next:()=>choose(foods[(foods.indexOf(selected)+1)%foods.length]),
  like:()=>{
   const id=selected.id,was=data.likes.includes(id);
   data.likes=was?data.likes.filter(a=>a!==id):[id,...data.likes];
-  save();hero();list();toast(was?'Retiré des favoris':'Ajouté aux favoris');
+  save();hero();list();
+  if(dialog.open){
+    $('.saveFood').outerHTML='<button class="text saveFood" data-action="like" '+heart()+(was?' Ajouter aux favoris':' Retirer des favoris')+'</button>';
+  }
+  toast(was?'Retiré des favoris':'Ajouté aux favoris');
  }
 };
 document.addEventListener('click',e=>{
@@ -173,6 +257,10 @@ document.addEventListener('click',e=>{
  const d=button.dataset;
  if(d.action)actions[d.action]();
  else if(d.type){type=d.type;filters()}
+ else if(d.page)location.hash=d.page==='bruts'?'classement/bruts':'classement';
+ else if(d.category)location.hash='classement/'+encodeURIComponent(d.category);
+ else if(d.inspect){selected=get(d.inspect);hero();details()}
+ else if(d.swap){selected=get(d.swap);hero();compare(get(d.alt))}
  else if(d.food)choose(get(d.food));
  else if(d.compare)compare(get(d.compare));
  else if(d.code){$('#ean input').value=d.code;$('#codeError').textContent='';$('#ean input').focus()}
@@ -193,7 +281,8 @@ function mobileBack(){
    else dialog.close();
    return true;
  }
- if(tab!=='scanner'){location.replace('#scanner');return true}
+ if(category||rawTier){location.replace('#classement');return true}
+ if(tab!=='historique'){location.replace('#historique');return true}
  return false;
 }
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));

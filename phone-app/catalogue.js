@@ -21,8 +21,51 @@ const foods=[
     notes:['Pièce de viande crue découpée au comptoir.','Aucun autre ingrédient déclaré.','Demande au boucher comment les animaux ont été élevés pour ce lot.']},
   {id:'choco',name:'Chocolat noir 85 %',kind:'Chocolats',type:'Emballés',size:'100 g',code:'2000000000046',color:'#f3ded0',alt:'biscuit',
     points:[2,2,2],why:'Une recette courte, avec 15 % de sucre ajouté.',trust:'Moyenne',source:'Étiquette et déclaration de la coopérative',ingredients:'Pâte de cacao, beurre de cacao, sucre.',
-    notes:['Les fèves sont torréfiées, broyées et conchées.','Les ingrédients issus du cacao représentent 85 % de la tablette.','La coopérative déclare une culture sous ombrage pour ce lot.']}
+    notes:['Les fèves sont torréfiées, broyées et conchées.','Les ingrédients issus du cacao représentent 85 % de la tablette.','La coopérative déclare une culture sous ombrage pour ce lot.']},
+  {id:'fruit',name:'Yaourt aux fruits',kind:'Produits laitiers',type:'Emballés',size:'125 g',code:'2000000000053',color:'#ffe5ec',
+    points:[2,1.5,1.5],why:'La préparation de fruits contient du sucre et de l’amidon.',trust:'Élevée',source:'Fiche de la laiterie',ingredients:'Lait, fraise, sucre, amidon, ferments.',
+    notes:['Le lait est pasteurisé puis fermenté. La préparation est cuite.','La recette contient du sucre ajouté et de l’amidon.','Le lait vient de plusieurs élevages.']},
+  {id:'lait',name:'Chocolat au lait',kind:'Chocolats',type:'Emballés',size:'100 g',code:'2000000000060',color:'#f9e3ca',
+    points:[1.5,0.5,0.5],why:'Le sucre est le premier ingrédient de cette tablette.',trust:'Moyenne',source:'Emballage et fiche du lot',ingredients:'Sucre, poudre de lait, beurre de cacao, pâte de cacao, lécithine.',
+    notes:['Le lait est déshydraté et le cacao torréfié.','Le sucre domine la recette. Un émulsifiant est ajouté.','Le cacao provient d’une culture intensive en plein soleil.']},
+  {id:'sable',name:'Sablés au beurre',kind:'Biscuits',type:'Emballés',size:'150 g',code:'2000000000077',color:'#fff1d2',
+    points:[2,2,1.5],why:'Quatre ingrédients, dont du beurre et du sucre.',trust:'Élevée',source:'Fiche de la biscuiterie',ingredients:'Farine de blé, beurre, sucre, œufs.',
+    notes:['Blé moulu, pâte pétrie puis cuite.','Un seul sucrant et aucun arôme ajouté.','Blé conventionnel et œufs de poules élevées au sol.']},
+  {id:'pomme',name:'Pomme Gala',kind:'Fruits',type:'En vrac',size:'À la pièce',color:'#fbe6e1',
+    points:[4,3,1.5],why:'Pomme entière issue d’un verger conventionnel.',trust:'Moyenne',source:'Pancarte du verger',ingredients:'Pomme Gala.',
+    notes:['Vendue entière et non pelée.','Aucun ingrédient ajouté.','Le producteur déclare une culture conventionnelle irriguée.']},
+  {id:'avocat',name:'Avocat Hass',kind:'Fruits',type:'En vrac',size:'À la pièce',color:'#e4f3cd',
+    points:[4,3,0.5],why:'Fruit entier provenant d’une culture intensive irriguée.',trust:'Moyenne',source:'Fiche du verger',ingredients:'Avocat Hass.',
+    notes:['Fruit entier.','Aucun ajout.','Le lot de démonstration provient d’une monoculture intensive irriguée.']},
+  {id:'oeuf',name:'Œuf fermier',kind:'Œufs et viandes',type:'En vrac',size:'À la pièce',color:'#fff0cd',
+    points:[4,3,3],why:'Œuf en coquille issu d’un élevage au pâturage.',trust:'Élevée',source:'Registre de la ferme',ingredients:'Œuf de poule.',
+    notes:['Vendu dans sa coquille.','Un seul aliment.','Accès au pâturage documenté pour ce lot.']},
+  {id:'carotte',name:'Carotte',kind:'Légumes',type:'En vrac',size:'Au poids',color:'#ffecd8',
+    points:[4,3,2],why:'Racine entière, simplement brossée après récolte.',trust:'Moyenne',source:'Ardoise du maraîcher',ingredients:'Carotte entière.',
+    notes:['Brossée, sans cuisson ni découpe.','Aucun ajout.','Culture de plein champ en rotation.']},
+  {id:'saumon',name:'Saumon frais',kind:'Poissons',type:'À la coupe',size:'Au poids',color:'#ffe6db',
+    points:[4,3,1],why:'Filet cru issu d’un élevage en bassin.',trust:'Élevée',source:'Fiche de la poissonnerie',ingredients:'Saumon cru.',
+    notes:['Découpe du filet au comptoir.','Sans marinade.','Élevage en bassin avec aliments composés.']},
+  {id:'amandes',name:'Amandes',kind:'Fruits à coque',type:'En vrac',size:'Au poids',color:'#f5e9d8',
+    points:[3.5,3,1],why:'Amandes décortiquées, sans sel et non grillées.',trust:'Moyenne',source:'Fiche du fournisseur',ingredients:'Amandes.',
+    notes:['Coque retirée mécaniquement.','Sans sel ni huile ajoutés.','Verger irrigué en monoculture.']}
 ];
+const rawIds=new Set(['orange','boeuf','pomme','avocat','oeuf','carotte','saumon','amandes']);
+function rankedFoods(pool){
+  const value=f=>score(f.points).total??-1;
+  return [...pool].sort((a,b)=>value(b)-value(a));
+}
+function alternatives(history){
+  const ranked=rankedFoods(foods);
+  return history.flatMap(id=>{
+    const from=foods.find(f=>f.id===id);
+    if(!from||rawIds.has(id))return [];
+    const total=score(from.points).total;
+    if(total===null)return [];
+    const to=ranked.find(f=>f.kind===from.kind&&score(f.points).total>total);
+    return to?[{from,to}]:[];
+  });
+}
 function score(points){
   if(points.length!==weights.length||points.some((v,i)=>v!==null&&(!Number.isFinite(v)||v<0||v>weights[i])))throw Error('Critère hors barème');
   if(points.includes(null))return {total:null,rank:'?'};
@@ -35,7 +78,8 @@ function normalize(s){
 function findFoods(pool,query,type='Tous'){
   const q=normalize(query);
   return pool.filter(f=>(type==='Tous'||f.type===type)&&
-    (normalize([f.name,f.kind,f.id==='boeuf'?'bœuf viande':''].join(' ')).includes(q)||
+    (normalize([f.name,f.kind].join(' ')).includes(q)||
+    (f.id==='boeuf'&&['boeuf','viande'].some(alias=>alias.startsWith(q)))||
     (f.code&&f.code===q.replace(/[ -]/g,''))));
 }
-if(typeof module!=='undefined')module.exports={foods,score,findFoods};
+if(typeof module!=='undefined')module.exports={foods,score,findFoods,rawIds,rankedFoods,alternatives};
