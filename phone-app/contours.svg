@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 380" preserveAspectRatio="xMidYMid slice">
+<defs><g id="lines" fill="none" stroke="#abd3a4" stroke-width=".8" opacity=".52">
+<path transform="translate(0 0)" d="M-30 320 C30 270 112 296 109 197 S208 151 194 83 S248 36 279 -24"/>
+<path transform="translate(-7 -8)" d="M-30 320 C30 270 112 296 109 197 S208 151 194 83 S248 36 279 -24"/>
+<path transform="translate(-14 -16)" d="M-30 320 C30 270 112 296 109 197 S208 151 194 83 S248 36 279 -24"/>
+<path transform="translate(-21 -24)" d="M-30 320 C30 270 112 296 109 197 S208 151 194 83 S248 36 279 -24"/>
+<path transform="translate(-28 -32)" d="M-30 320 C30 270 112 296 109 197 S208 151 194 83 S248 36 279 -24"/>
+<path transform="translate(-35 -40)" d="M-30 320 C30 270 112 296 109 197 S208 151 194 83 S248 36 279 -24"/>
+<path transform="translate(-42 -48)" d="M-30 320 C30 270 112 296 109 197 S208 151 194 83 S248 36 279 -24"/>
+<path transform="translate(-49 -56)" d="M-30 320 C30 270 112 296 109 197 S208 151 194 83 S248 36 279 -24"/>
+<path transform="translate(-56 -64)" d="M-30 320 C30 270 112 296 109 197 S208 151 194 83 S248 36 279 -24"/>
+<path transform="translate(-63 -72)" d="M-30 320 C30 270 112 296 109 197 S208 151 194 83 S248 36 279 -24"/>
+<path transform="translate(-70 -80)" d="M-30 320 C30 270 112 296 109 197 S208 151 194 83 S248 36 279 -24"/>
+<path transform="translate(-77 -88)" d="M-30 320 C30 270 112 296 109 197 S208 151 194 83 S248 36 279 -24"/>
+<path transform="translate(-84 -96)" d="M-30 320 C30 270 112 296 109 197 S208 151 194 83 S248 36 279 -24"/>
+<path transform="translate(-91 -104)" d="M-30 320 C30 270 112 296 109 197 S208 151 194 83 S248 36 279 -24"/>
+<path transform="translate(-98 -112)" d="M-30 320 C30 270 112 296 109 197 S208 151 194 83 S248 36 279 -24"/>
+<path transform="translate(-105 -120)" d="M-30 320 C30 270 112 296 109 197 S208 151 194 83 S248 36 279 -24"/>
+<path transform="translate(-112 -128)" d="M-30 320 C30 270 112 296 109 197 S208 151 194 83 S248 36 279 -24"/>
+<path transform="translate(-119 -136)" d="M-30 320 C30 270 112 296 109 197 S208 151 194 83 S248 36 279 -24"/>
+<path transform="translate(-126 -144)" d="M-30 320 C30 270 112 296 109 197 S208 151 194 83 S248 36 279 -24"/>
+<path transform="translate(-133 -152)" d="M-30 320 C30 270 112 296 109 197 S208 151 194 83 S248 36 279 -24"/>
+<path transform="translate(-140 -160)" d="M-30 320 C30 270 112 296 109 197 S208 151 194 83 S248 36 279 -24"/>
+<path transform="translate(-147 -168)" d="M-30 320 C30 270 112 296 109 197 S208 151 194 83 S248 36 279 -24"/>
+<path transform="translate(-154 -176)" d="M-30 320 C30 270 112 296 109 197 S208 151 194 83 S248 36 279 -24"/>
+<path transform="translate(-161 -184)" d="M-30 320 C30 270 112 296 109 197 S208 151 194 83 S248 36 279 -24"/>
+</g></defs>
+<use href="#lines"/><use href="#lines" transform="rotate(180 260 190)"/></svg>
