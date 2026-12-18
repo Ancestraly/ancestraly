@@ -3,6 +3,156 @@
   "objet": "Cas de référence pour la conception du moteur. Seul le champ « entrees » est présenté au calcul. Aucun score numérique approuvé.",
   "cas": [
     {
+      "id": "patate-douce",
+      "libelle": "Patate douce entière",
+      "entrees": {
+        "produit": "patate-douce",
+        "forme": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "igname",
+      "libelle": "Igname entière",
+      "entrees": {
+        "produit": "igname",
+        "forme": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "pomme-de-terre",
+      "libelle": "Pomme de terre entière",
+      "entrees": {
+        "produit": "pomme-de-terre",
+        "forme": "nature",
+        "surgeleSansAjout": false
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "manioc",
+      "libelle": "Manioc entier",
+      "entrees": {
+        "produit": "manioc",
+        "forme": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "taro",
+      "libelle": "Taro entier",
+      "entrees": {
+        "produit": "taro",
+        "forme": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "topinambour",
+      "libelle": "Topinambour entier",
+      "entrees": {
+        "produit": "topinambour",
+        "forme": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
+      "id": "pomme-de-terre-surgelee",
+      "libelle": "Pommes de terre surgelées nature",
+      "entrees": {
+        "produit": "pomme-de-terre",
+        "forme": "nature",
+        "surgeleSansAjout": true
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "puree-industrielle",
+      "libelle": "Purée industrielle 100 % pomme de terre",
+      "entrees": {
+        "produit": "pomme-de-terre",
+        "forme": "puree-industrielle",
+        "pommeDeTerrePourcent": 100
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "puree-flocons",
+      "libelle": "Purée déshydratée en flocons",
+      "entrees": {
+        "produit": "pomme-de-terre",
+        "forme": "flocons-deshydrates"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "frites-prefrites",
+      "libelle": "Frites industrielles préfrites dans une huile de graines",
+      "entrees": {
+        "produit": "pomme-de-terre",
+        "forme": "frites-industrielles-prefrites",
+        "huile": "graines"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "chips-classiques",
+      "libelle": "Chips industrielles classiques",
+      "entrees": {
+        "produit": "pomme-de-terre",
+        "forme": "chips-industrielles",
+        "reconstitue": false
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "chips-reconstituees",
+      "libelle": "Chips reconstituées type Pringles",
+      "entrees": {
+        "produit": "pomme-de-terre",
+        "forme": "chips-industrielles",
+        "reconstitue": true
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
       "id": "mangue",
       "libelle": "Mangue",
       "entrees": {
@@ -1237,6 +1387,24 @@
     }
   ],
   "comparaisons": [
+    {
+      "avant": "pomme-de-terre",
+      "apres": "pomme-de-terre-surgelee",
+      "variation": "surgeleSansAjout",
+      "rangs": [
+        "A",
+        "A"
+      ]
+    },
+    {
+      "avant": "chips-classiques",
+      "apres": "chips-reconstituees",
+      "variation": "reconstitue",
+      "rangs": [
+        "D",
+        "F"
+      ]
+    },
     {
       "avant": "jus-frais",
       "apres": "pur-jus",
