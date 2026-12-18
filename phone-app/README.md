@@ -2,12 +2,13 @@
 
 Ce dossier accueille l’application mobile Ancestraly. Son objectif est de scanner un aliment, d’afficher son rang et sa note sur 10, et d’expliquer les critères qui ont conduit à ce classement.
 
-## Android 0.4.1
+## Android 0.4.2
 
-L’application hybride embarque son interface mobile et ses quinze exemples dans une WebView Android. La barre du bas donne accès à quatre onglets.
+L’application hybride embarque son interface mobile et ses quinze exemples dans une WebView Android. La barre du bas donne accès à cinq onglets.
 
-- **Accueil** propose quatre raccourcis sous le logo, dans l’ordre Historique, Recos, Classement et Recherche. Recos indique le nombre d’alternatives disponibles. « À découvrir » ouvre la tier list et « À explorer » propose quatre aliments distincts de ceux affichés dans « Vus récemment ». L’aperçu du forum suit ces rubriques.
-- **Scanner** permet de balayer les exemples horizontalement et de consulter leur analyse.
+- **Accueil** propose quatre cartes carrées sous « À découvrir », dans l’ordre Historique, Recos, Classement et Recherche. Recos indique le nombre d’alternatives disponibles. « À découvrir » ouvre la tier list et « À explorer » propose quatre aliments distincts de ceux affichés dans « Vus récemment ». L’aperçu du forum suit ces rubriques.
+- **Communauté** permet de suivre des thèmes sur cet appareil et de retrouver leurs discussions. Toucher le nom du thème ouvre le forum filtré.
+- **Scanner**, au centre, permet de balayer les exemples horizontalement et de consulter leur analyse.
 - **Forum** permet de créer une discussion, répondre, voter, enregistrer un fil et filtrer par thème. Les quatre discussions initiales sont fictives.
 - **Profil** regroupe le pseudo, les favoris, l’historique, les recos, les discussions personnelles et enregistrées, le barème et le guide.
 
@@ -19,7 +20,7 @@ Le paquet `app.ancestraly.mobile` fonctionne hors ligne avec une WebView récent
 
 ### Construire l’APK de test
 
-Depuis ce dossier, sous Windows, lancer `python android/build.py`. Le script utilise le SDK Android et le JDK locaux, compile les ressources et l’activité, puis signe et vérifie `android/build/Ancestraly-0.4.1-debug.apk`. Il vérifie aussi que les fichiers embarqués sont identiques aux sources.
+Depuis ce dossier, sous Windows, lancer `python android/build.py`. Le script utilise le SDK Android et le JDK locaux, compile les ressources et l’activité, puis signe et vérifie `android/build/Ancestraly-0.4.2-debug.apk`. Il vérifie aussi que les fichiers embarqués sont identiques aux sources.
 
 Compilation vérifiée avec le JDK 21, la plateforme android-37.2 et les Build Tools 37.0.0. Les variables JAVA_HOME, ANDROID_HOME, ANDROID_PLATFORM et BUILD_TOOLS_VERSION permettent de préciser les chemins et versions. La clé locale de débogage dans android/build sert uniquement aux essais. Conserver cette clé pour les mises à jour locales. Ne jamais la publier.
 

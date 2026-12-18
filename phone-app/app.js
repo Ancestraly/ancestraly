@@ -1,5 +1,6 @@
 const $=s=>document.querySelector(s);
 const paths={
+ people:'M15 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM4 20a7.5 6 0 0 1 15 0M18 5a3.5 3.5 0 0 1 0 6.5M19 14a5 5 0 0 1 3.5 5M5 5a3.5 3.5 0 0 0 0 6.5M4 14a5 5 0 0 0-3 5',
  home:'M3 10.4 12 3l9 7.4V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z',
  forum:'M18 10a7.5 7.5 0 0 1-10.6 6.8L3 18l1.2-4A7.5 7.5 0 1 1 18 10Zm2.3-.1A6.5 6.5 0 0 1 21 18l.6 3.5L18 20.3a7 7 0 0 1-7-1',
  profile:'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0Z',
@@ -32,7 +33,7 @@ const get=id=>foods.find(f=>f.id===id);
 const num=v=>v===null?'—':String(v).replace('.',',');
 const rank=r=>`<span class="rank r${r==='?'?'X':r}" aria-label="${r==='?'?'Rang en attente':'Rang '+r}">${r}</span>`;
 const thumb=f=>`<span class="thumb" style="background:${f.color}">${artwork(f.id)}</span>`;
-const tabs={accueil:['home','Accueil'],scanner:['scan','Scanner'],forum:['forum','Forum'],profil:['profile','Profil']};
+const tabs={accueil:['home','Accueil'],communaute:['people','Communauté'],scanner:['scan','Scanner'],forum:['forum','Forum'],profil:['profile','Profil']};
 const input=$('#search input'), dialog=$('dialog');
 let selected=foods[0],tab='scanner',type='Tous',matches=[],timer,temporary=false;
 let data={history:[],likes:[],reports:[]};
@@ -71,7 +72,7 @@ function hero(animate=false){
  }
 }
 const sections=['Produits emballés','Aliments bruts'];
-const pageTitles={accueil:'Accueil',forum:'Forum',profil:'Profil',historique:'Historique',favoris:'Favoris',recos:'Recommandations',classement:'Classements',recherche:'Recherche',scanner:'Scanner'};
+const pageTitles={...Object.fromEntries(Object.entries(tabs).map(([id,[,title]])=>[id,title])),historique:'Historique',favoris:'Favoris',recos:'Recommandations',classement:'Classements',recherche:'Recherche'};
 const iconButton=(key,title,action)=>`<button class="tool" aria-label="${title}" data-action="${action}">${icon(key)}</button>`;
 const note=f=>score(f.points).total===null?'À préciser':num(score(f.points).total)+'/10';
 function row(f,index,editable=false){
@@ -92,6 +93,7 @@ function list(){
  const box=$('.list'),heading=$('.listTitle');
  heading.innerHTML='';
  if(tab==='accueil'){box.innerHTML=homeScreen();return}
+ if(tab==='communaute'){box.innerHTML=communityScreen();return}
  if(tab==='forum'){box.innerHTML=forumScreen();return}
  if(tab==='profil'){box.innerHTML=profileScreen();return}
  if(tab==='classement'){
@@ -250,7 +252,7 @@ const actions={
  menu:()=>modal('Ancestraly',`<button class="sample" data-action="favorites">${icon('star')} Favoris ${icon('right')}</button>
  <button class="sample" data-action="method">${icon('info')} Barème ${icon('right')}</button>
  <button class="sample" data-action="guide">${icon('help')} Mode d’emploi ${icon('right')}</button>
- <p>Démo 0.4.1 · ${foods.length} fiches fictives<br>Les données restent sur cet appareil.</p>`),
+ <p>Démo 0.4.2 · ${foods.length} fiches fictives<br>Les données restent sur cet appareil.</p>`),
  back:mobileBack,
  prev:()=>choose(foods[(foods.indexOf(selected)+foods.length-1)%foods.length]),
  next:()=>choose(foods[(foods.indexOf(selected)+1)%foods.length]),
@@ -326,6 +328,7 @@ const samples=[
 const topics=[...new Set(samples.map(p=>p.topic))];
 let topic='Tous',sortMode='populaire';
 const local=data.community??={name:'',posts:[],votes:{},comments:{},pins:[],read:[]};
+local.following??=[];
 const allPosts=()=>[...local.posts,...samples];
 const byId=id=>allPosts().find(p=>p.id===id);
 const author=p=>escapeHTML(p.mine?(local.name||'Moi'):p.author);
@@ -337,22 +340,42 @@ function homeScreen(){
  const preview=items=>`<div class="recent">${items.map(f=>`<button data-inspect="${f.id}">${thumb(f)}${rank(score(f.points).rank)}<span>${f.name}</span></button>`).join('')}</div>`;
  const count=alternatives(data.history).length;
  const post=allPosts()[0];
- return `<div class="shortcuts" role="group" aria-label="Accès rapides">
-   <a href="#historique"><span>${icon('clock')}</span>Historique</a>
-   <a href="#recos"><span>${icon('compare')}${count?`<b aria-label="${count} alternative${count>1?'s':''}">${count}</b>`:''}</span>Recos</a>
-   <a href="#classement"><span>${icon('trophy')}</span>Classement</a>
-   <a href="#recherche"><span>${icon('search')}</span>Recherche</a>
- </div>
- <a href="#classement/bruts" class="feature">
+ return `<a href="#classement/bruts" class="feature">
    <div><small>À DÉCOUVRIR</small><h2>Le top des<br>aliments bruts</h2><span>Voir la tier list ${icon('next')}</span></div>
    <div class="produce" aria-hidden="true">${artwork('orange')}${artwork('avocat')}${artwork('oeuf')}</div>
  </a>
+ <div class="shortcuts" role="group" aria-label="Accès rapides">
+   <a href="#historique">${icon('clock')}<strong>Historique</strong><small>Derniers aliments vus</small></a>
+   <a href="#recos">${icon('compare')}<strong>Recos</strong><small>${count?count+' alternative'+(count>1?'s':''):'Comparer les produits'}</small></a>
+   <a href="#classement">${icon('trophy')}<strong>Classement</strong><small>Par catégorie</small></a>
+   <a href="#recherche">${icon('search')}<strong>Recherche</strong><small>Nom ou code-barres</small></a>
+ </div>
  <div class="blockTitle"><h2>À explorer</h2><a href="#recherche">Tout voir ${icon('right')}</a></div>
  ${preview(picks)}
  ${recent.length?`<div class="blockTitle"><h2>Vus récemment</h2><a href="#historique">Historique ${icon('right')}</a></div>
  ${recent.length<3?recent.map(f=>row(f)).join(''):preview(recent)}`:''}
  <div class="blockTitle"><h2>Dans le forum</h2><a href="#forum">Tout voir ${icon('right')}</a></div>
- <button class="teaser" data-thread="${post.id}"><span class="byline">${avatar(post)}${author(post)} · ${escapeHTML(post.topic)}</span><strong>${escapeHTML(post.title)}</strong></button>`;
+ ${postPreview(post)}`;
+}
+function postPreview(post){
+ return `<button class="teaser" data-thread="${post.id}"><span class="byline">${avatar(post)}${author(post)} · ${escapeHTML(post.topic)}</span><strong>${escapeHTML(post.title)}</strong></button>`;
+}
+function communityScreen(){
+ const posts=allPosts();
+ const followed=posts.filter(p=>local.following.includes(p.topic));
+ const groups=topics.map((name,i)=>{
+   const active=local.following.includes(name);
+   const count=posts.filter(p=>p.topic===name).length;
+   return `<div class="circleRow">
+    <button data-group="${name}"><span class="avatar tone${i}">${icon(['barcode','leaf','heart'][i])}</span>
+     <span><strong>${name}</strong><small>${count} discussion${count>1?'s':''}</small></span></button>
+    <button data-follow="${name}" aria-pressed="${active}" aria-label="Suivre ${name}">${active?'Suivi':'Suivre'}</button>
+   </div>`;
+ }).join('');
+ return `<p class="demoNote">Choisis les thèmes à suivre sur cet appareil.</p>
+ <div class="group">${groups}</div>
+ <div class="blockTitle"><h2>${followed.length?'Mes thèmes suivis':'Discussions populaires'}</h2><a href="#forum">Forum ${icon('right')}</a></div>
+ ${(followed.length?followed:posts.sort((a,b)=>tally(b)-tally(a)).slice(0,3)).map(postPreview).join('')}`;
 }
 function avatar(p){
  return `<span class="avatar tone${topics.indexOf(p.topic)}">${escapeHTML(Array.from(p.mine?local.name||'Moi':p.author)[0].toUpperCase())}</span>`;
@@ -369,7 +392,7 @@ function profileScreen(){
  <div class="group">${item('forum','Mes discussions',mine,'data-action="mine"')}
  ${item('bookmark','Discussions enregistrées',local.pins.length,'data-action="pinned"')}</div>
  <div class="group">${item('info','Barème','','data-action="method"')}${item('help','Mode d’emploi','','data-action="guide"')}</div>
- <p class="caption">Ancestraly 0.4.1 · Démo hors ligne<br>Les données restent sur cet appareil.</p>`;
+ <p class="caption">Ancestraly 0.4.2 · Démo hors ligne<br>Les données restent sur cet appareil.</p>`;
 }
 function postActions(p){
  const pinned=local.pins.includes(p.id);
@@ -462,6 +485,11 @@ Object.assign(actions,{compose,alerts,rename,pinned:()=>collection(true),mine:()
 function communityClick(button){
  const d=button.dataset;
  if(d.route){dialog.close();location.hash=d.route}
+ else if(d.group){topic=d.group;location.hash='forum'}
+ else if(d.follow){
+   local.following=local.following.includes(d.follow)?local.following.filter(t=>t!==d.follow):[...local.following,d.follow];
+   save();list();
+ }
  else if(d.topic){topic=d.topic;list()}
  else if(d.sort){sortMode=d.sort;list()}
  else if(d.thread){

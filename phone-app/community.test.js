@@ -35,7 +35,7 @@ test('L’accueil conserve ses quatre raccourcis et les découvertes après une 
     if (id) run(`visit(get('${id}'))`);
     const home = run('homeScreen()');
     const links = [...home.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]);
-    assert.deepEqual(links.slice(0,5),['historique','recos','classement','recherche','classement/bruts']);
+    assert.deepEqual(links.slice(0,5),['classement/bruts','historique','recos','classement','recherche']);
     assert.match(home,/À explorer/);
     assert.equal(home.includes('Vus récemment'),Boolean(id));
     assert.equal(home.includes('1 alternative'),Boolean(id));
@@ -43,6 +43,24 @@ test('L’accueil conserve ses quatre raccourcis et les découvertes après une 
     assert.equal(new Set(items).size,4+run('data.history.length'));
     assert.equal(items.length,new Set(items).size);
   }
+});
+
+test('Le scanner est au centre et les thèmes suivis ouvrent les mêmes fils dans le forum', () => {
+  const storage = new Map();
+  const {run,element} = launch(storage);
+  const links = [...element('nav').innerHTML.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]);
+  assert.deepEqual(links,['accueil','communaute','scanner','forum','profil']);
+  run('location.hash="#communaute";navigate();communityClick({dataset:{follow:"Recettes"}})');
+  const next=launch(storage);
+  assert.match(next.run('communityScreen()'),/Mes thèmes suivis/);
+  assert.match(next.run('communityScreen()'),/data-thread="yaourt"/);
+  assert.doesNotMatch(next.run('communityScreen()'),/data-thread="miel"/);
+  next.run('communityClick({dataset:{group:"Recettes"}})');
+  assert.equal(next.run('location.hash'),'forum');
+  assert.match(next.run('forumScreen()'),/data-thread="yaourt"/);
+  assert.doesNotMatch(next.run('forumScreen()'),/data-thread="miel"/);
+  next.run('communityClick({dataset:{follow:"Recettes"}})');
+  assert.match(next.run('communityScreen()'),/Discussions populaires/);
 });
 
 test('Un fil et sa réponse restent lisibles après relance et le texte reste échappé', () => {

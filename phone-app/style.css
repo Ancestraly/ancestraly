@@ -141,7 +141,7 @@ textarea{resize:vertical}
 .versus b{width:26%}
 #toast{position:fixed;bottom:calc(var(--edge) + 99px + var(--bottom));left:50%;transform:translate(-50%,8px);padding:11px 20px;border-radius:26px;background:#0e372d;color:white;opacity:0;transition:.2s;pointer-events:none;white-space:normal;max-width:90%;width:max-content;text-align:center;box-shadow:0 8px 18px #19311f24}
 #toast.visible{opacity:1;transform:translate(-50%,0)}
-nav{display:grid;grid-template-columns:repeat(4,1fr);background:#fffef9;border-top:1px solid var(--line);padding:0 5px var(--bottom);position:relative}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fffefb;border-top:1px solid var(--line);padding:0 2px var(--bottom);position:relative}
 nav a,nav button{flex-direction:column;justify-content:center;gap:4px;min-height:74px;font-size:11px;font-weight:600;color:#62766a}
 nav span{display:grid;place-items:center;height:26px}
 nav .icon{width:23px;height:23px}
@@ -173,8 +173,6 @@ nav [aria-current] span{background:#e2efd2;border-radius:22px;width:50px}
 }
 @media(max-width:350px){nav a,nav button{font-size:10px}.catalog{padding-inline:12px}.filters{gap:3px}.filters button{padding-inline:6px}.rating{gap:4px}.result{padding-inline:14px}}
 /* Navigation et écrans du téléphone */
-nav{grid-template-columns:repeat(4,minmax(0,1fr));padding-inline:1px}
-nav a{min-width:0;font-size:clamp(10px,2.77vw,11px);letter-spacing:-.25px}
 .catalog{display:flex;flex-direction:column;min-height:100%;padding:calc(10px + var(--top)) 17px 22px}
 .heading{gap:0;min-height:56px;margin:0 -7px 8px}
 .heading h1{flex:1;padding-left:7px;font:700 22px/1.1 system-ui;letter-spacing:-.7px;overflow-wrap:anywhere}
@@ -225,11 +223,14 @@ nav a{min-width:0;font-size:clamp(10px,2.77vw,11px);letter-spacing:-.25px}
 @media(max-width:350px){.catalog{padding-inline:12px}.heading h1{font-size:20px}.row .thumb{width:39px;height:39px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* Accueil et navigation */
-nav{grid-template-columns:repeat(4,minmax(0,1fr));background:#fffefb;padding-inline:4px}
-nav a{font-size:12px;letter-spacing:0;gap:3px}
-nav a span{height:31px;width:54px}
-nav [aria-current] span{width:54px;background:#dff0c0}
+nav a{min-width:0;font-size:clamp(10px,calc(var(--screen) * .028),11.5px);letter-spacing:-.22px;gap:4px}
+nav a span{height:30px;width:48px}
+nav [aria-current] span{width:48px;background:#dff0c0}
 nav .icon{width:22px;height:22px}
+nav a[href="#scanner"]{color:var(--ink)}
+nav a[href="#scanner"] span{margin-top:-17px;width:47px;height:47px;border-radius:50%;background:var(--ink);color:#fff;box-shadow:0 0 0 4px #fffefb}
+nav a[href="#scanner"] .icon{width:27px;height:27px}
+nav a[href="#scanner"][aria-current] span{background:#dff0c0;color:var(--ink)}
 .heading .wordmark{display:flex;align-items:center;gap:6px;font:bold 29px/1 Georgia,serif;letter-spacing:-1.35px}
 .wordmark .icon{width:26px;height:26px;stroke-width:2;fill:#d7edb4}
 [data-action=alerts]{position:relative;border:1px solid var(--line);border-radius:50%;background:#fff;width:41px;height:41px;margin-right:6px}
@@ -251,14 +252,14 @@ nav .icon{width:22px;height:22px}
 .produce>svg:nth-child(1){width:85%;top:5%;right:0;transform:rotate(12deg)}
 .produce>svg:nth-child(2){width:69%;right:31%;bottom:3%;transform:rotate(-52deg)}
 .produce>svg:last-child{width:58%;right:-5%;bottom:4%;transform:rotate(14deg)}
-.shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:4px -5px 20px}
-.shortcuts a{display:grid;justify-items:center;gap:7px;font-size:13px;font-weight:600;letter-spacing:-.25px;border-radius:16px}
-.shortcuts span{display:grid;place-items:center;position:relative;width:54px;height:54px;border-radius:18px;background:#fbe6cc;color:#8f4a19}
-.shortcuts [href="#recos"] span{background:#e6f2d2;color:#356320}
-.shortcuts [href="#classement"] span{background:#eee8fa;color:#57417c}
-.shortcuts [href="#recherche"] span{background:#dcefeb;color:#155d53}
-.shortcuts .icon{width:25px;height:25px}
-.shortcuts b{position:absolute;top:-4px;right:-5px;padding:0 4px;min-width:21px;border-radius:12px;font:700 11px/17px system-ui;color:white;background:var(--accent);border:2px solid var(--paper);text-align:center}
+.shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:12px}
+.shortcuts a{display:flex;flex-direction:column;align-items:flex-start;aspect-ratio:1;width:100%;padding:17px;border-radius:20px;gap:2px;background:#fbe6ce;color:#673b21}
+.shortcuts [href="#recos"]{background:#e6f2d2;color:#214d3d}
+.shortcuts [href="#classement"]{background:#eee8fa;color:#42375c}
+.shortcuts [href="#recherche"]{background:#dcefeb;color:#17544b}
+.shortcuts .icon{width:28px;height:28px;margin-bottom:auto}
+.shortcuts strong{font-size:17px;letter-spacing:-.4px}
+.shortcuts small{font-size:12px;line-height:1.35;opacity:.87}
 .shortcuts a:active{transform:scale(.97)}
 .blockTitle{justify-content:space-between;margin:19px 0 9px}
 .blockTitle h2,.tierTitle h2{font:650 18px/1.2 system-ui;letter-spacing:-.6px}
@@ -274,6 +275,14 @@ nav .icon{width:22px;height:22px}
 .avatar{background:#ffe5c4;color:#774115;width:30px;height:30px;display:inline-grid;place-items:center;flex:none;border-radius:50%;font-weight:700}
 .tone1{background:#dfefc9;color:#214d3d}.tone2{background:#eee5fc;color:#60468d}
 /* Discussions locales */
+.circleRow,.circleRow [data-group]{display:flex;align-items:center;gap:10px}
+.circleRow+.circleRow{border-top:1px solid var(--line)}
+.circleRow [data-group]{flex:1;text-align:left;padding:15px 0}
+.circleRow .avatar{width:42px;height:42px}
+.circleRow small{display:block;color:var(--muted);margin-top:2px}
+.circleRow [data-follow]{padding:11px 15px;border-radius:24px;font-size:13px;font-weight:600;background:var(--ink);color:#fff}
+.circleRow [aria-pressed=true]{background:#e6f2d2;color:var(--ink)}
+.teaser+.teaser{margin-top:10px}
 .demoNote{color:#5d7064;font-size:12px;margin:1px 0 15px}
 .topicRow{gap:5px;flex-wrap:wrap}
 .topicRow button{background:#fefefa;border:1px solid var(--line);font-size:12px;padding:9px;border-radius:30px}
@@ -316,5 +325,5 @@ nav .icon{width:22px;height:22px}
 .alertRow.fresh b:after{content:'';display:inline-block;background:#ec683d;border-radius:50%;width:7px;height:7px;margin-left:6px}
 @media(max-width:365px),(min-width:500px) and (max-height:790px){
  .feature{padding:16px}.feature h2{font-size:21px}.blockTitle h2{font-size:16px}
- .shortcuts a{font-size:12px}.shortcuts span{width:48px;height:48px;border-radius:16px}.topicRow button{padding:9px 6px;font-size:11px}
+ .shortcuts a{padding:13px}.shortcuts small{font-size:11px}.topicRow button{padding:9px 6px;font-size:11px}
 }
