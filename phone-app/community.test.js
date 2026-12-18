@@ -9,7 +9,7 @@ function launch(storage = new Map()) {
   const nodes = new Map();
   function element(selector) {
     if (!nodes.has(selector)) nodes.set(selector, {
-      value: '', dataset: {}, addEventListener() {}, scrollIntoView() {},
+      value: '', dataset: {}, setAttribute(k,v) {this[k]=v}, addEventListener() {}, scrollIntoView() {},
       classList: {add() {}, remove() {}},
       showModal() { this.open = true; }, close() { this.open = false; }
     });
@@ -22,7 +22,7 @@ function launch(storage = new Map()) {
     localStorage: {getItem: k => storage.get(k), setItem: (k,v) => storage.set(k,v)}
   });
   const run = script => vm.runInContext(script,context);
-  for (const file of ['catalogue.js','aliments.js','scanner.js','capture.js','app.js']) run(readFileSync(join(__dirname,file),'utf8'));
+  for (const file of ['catalogue.js','aliments.js','scanner.js','vision.js','capture.js','app.js']) run(readFileSync(join(__dirname,file),'utf8'));
   function submit(selector,values) {
     const elements = Object.fromEntries(Object.entries(values).map(([k,value]) => [k,{value}]));
     element(selector).onsubmit({preventDefault() {}, target: {elements}});
@@ -148,4 +148,37 @@ test('La migration conserve les favoris et les notifications lues restent lues',
   assert.ok(next.run('notices().every(n=>local.read.includes(n.key))'));
   next.run('visit(foods.find(f=>alternatives([f.id]).length))');
   assert.ok(next.run('notices().some(n=>n.route==="recos"&&!local.read.includes(n.key))'));
+});
+
+test('La confirmation ouvre la fiche générique sans inventer une variété ni une note',()=>{
+  const storage=new Map(), {run,element}=launch(storage);
+  run('location.hash="#scanner"; navigate(); actions.foodMode(); confirmFood(get("raw-948"))');
+  assert.equal(run('data.history.length'),0);
+  assert.match(element('dialog').innerHTML,/Confirmer et voir la fiche/);
+  assert.doesNotMatch(element('dialog').innerHTML,/Gala|Score ancestral/);
+  run('choose(get("raw-948"))');
+  const confirmed=element('dialog').innerHTML;
+  assert.match(confirmed,/En attente/);
+  run('actions.like()');
+  const fresh=launch(storage);
+  assert.equal(fresh.run('data.likes[0]'), 'raw-948');
+  assert.equal(fresh.run('data.history[0]'), 'raw-948');
+  fresh.run('choose(get("raw-948")); actions.like(); details()');
+  assert.equal(fresh.element('dialog').innerHTML,confirmed);
+  assert.match(fresh.run('homeScreen()'),/Pomme/);
+});
+
+test('Le changement de mode annule une analyse et ignore la photo en attente', async()=>{
+  const {run,element}=launch();
+  run(`location.hash="#scanner";navigate();actions.foodMode();
+    var resolveBitmap,closed=false;
+    globalThis.createImageBitmap=()=>new Promise(r=>resolveBitmap=r);
+    var pending=capture.photo({size:12});
+    actions.barcodeMode();
+    resolveBitmap({close(){closed=true}})`);
+  await run('pending');
+  assert.equal(run('closed'),true);
+  assert.equal(element('#scanTitle').textContent,'Scanner un produit');
+  assert.equal(element('[data-action="searchFood"]').hidden,true);
+  assert.equal(run('data.history.length'),0);
 });

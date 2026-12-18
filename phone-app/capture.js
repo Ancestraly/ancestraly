@@ -1,12 +1,13 @@
-// Camera and gallery share the same decoder. Discard frames after use.
+// Both inputs use the selected mode. Discard frames and stale callbacks on exit.
 const capture=(()=>{
- let stream,timeout,decode,generation=0;
+ let stream,timeout,decode,generation=0,food=false,cancelInference;
  function status(title,message){
    $('#scanTitle').textContent=title;
    $('#scanStatus').textContent=message;
  }
  function stop(){
    generation++;
+   cancelInference?.();
    clearTimeout(timeout);
    if(stream)stream.getTracks().forEach(t=>t.stop());
    stream=null;
@@ -15,8 +16,68 @@ const capture=(()=>{
    $('#aim').hidden=false;
    $('#pauseCamera').hidden=true;
    $('[data-action="camera"]').hidden=false;
-   $('.live').textContent='Code-barres';
-   status('Scanner un produit','Cadre le code-barres pour retrouver sa fiche.');
+   $('[data-action="shoot"]').hidden=true;
+   $('.live').textContent=food?'Analyse locale':'Code-barres';
+   if(food)status('Identifier un aliment','Centre un seul fruit ou légume bien éclairé.');
+   else status('Scanner un produit','Cadre le code-barres pour retrouver sa fiche.');
+ }
+ function mode(isFood){
+   food=isFood;
+   stop();
+   $('.viewer').dataset.mode=food?'food':'barcode';
+   for(const action of ['foodMode','barcodeMode']){
+     $('[data-action="'+action+'"]').setAttribute('aria-pressed',String((action==='foodMode')===food));
+   }
+   $('.scanTools [data-action="code"]').hidden=food;
+   $('[data-action="searchFood"]').hidden=!food;
+   $('.noCode').hidden=food;
+   $('[data-action="coverage"]').hidden=!food;
+   $('#aim').innerHTML=icon(food?'leaf':'barcode');
+   $('.privacy').textContent=food?'Analyse locale. L’appli ne conserve aucune photo.':
+     'Images traitées sur cet appareil. Seul le code est transmis à Open Food Facts.';
+ }
+ function identify(pixels){
+   return new Promise((resolve,reject)=>{
+     const worker=new Worker('recognize.js');
+     const finish=result=>{
+       clearTimeout(timeout);
+       worker.terminate();
+       cancelInference=null;
+       if(Array.isArray(result))resolve(result);else reject(Error(result?.stage||'chargement'));
+     };
+     cancelInference=()=>finish([]);
+     worker.onmessage=e=>finish(e.data);
+     worker.onerror=()=>finish(null);
+     timeout=setTimeout(()=>finish(null),20000);
+     worker.postMessage(pixels,[pixels.buffer]);
+   });
+ }
+ async function analyze(source,w,h){
+   const canvas=document.createElement('canvas');
+   canvas.width=canvas.height=224;
+   const ctx=canvas.getContext('2d'),side=Math.min(w,h);
+   ctx.drawImage(source,(w-side)/2,(h-side)/2,side,side,0,0,224,224);
+   const pixels=ctx.getImageData(0,0,224,224).data;
+   stop();
+   const token=generation;
+   status('Analyse en cours…','Recherche sur cet appareil.');
+   try{
+     const [answer]=await Scan.identify(pixels,{identify});
+     if(token!==generation||tab!=='scanner')return;
+     const food=Vision.foods.find(f=>f.name===answer?.name);
+     if(!food){
+       status('Aliment non reconnu','Essaie une autre photo ou recherche par nom.');return;
+     }
+     confirmFood(food);
+   }catch(error){
+     if(token===generation)status('Analyse indisponible','Réessaie ou recherche par nom.');
+   }
+ }
+ function shoot(){
+   const video=$('#camera');
+   if(!food||!stream)return;
+   if(video.readyState<2){status('Caméra en préparation','Réessaie dans un instant.');return}
+   analyze(video,video.videoWidth,video.videoHeight).catch(()=>{stop();status('Capture impossible','Essaie depuis la galerie.')});
  }
  function read(image,width,height,photo=false){
    decode??=Scan.decoder(ZXing);
@@ -46,7 +107,7 @@ const capture=(()=>{
    const token=generation;
    const video=$('#camera');
    if(!navigator.mediaDevices?.getUserMedia){
-     status('Caméra indisponible','Importe une photo du code ou saisis son numéro.');return;
+     status('Caméra indisponible',food?'Choisis une photo ou recherche par nom.':'Importe une photo du code ou saisis son numéro.');return;
    }
    status('Ouverture de la caméra…','Autorise la caméra pour scanner.');
    try{
@@ -58,6 +119,11 @@ const capture=(()=>{
      await video.play();
      if(token!==generation)return;
      $('#aim').hidden=true;$('#pauseCamera').hidden=false;$('[data-action="camera"]').hidden=true;
+     if(food){
+       $('[data-action="shoot"]').hidden=false;
+       status('Centre l’aliment','Appuie sur Photographier quand l’image est nette.');
+       return;
+     }
      $('.live').textContent='Lecture en cours';
      status('Vise le code-barres','Place les barres à la verticale, au centre du cadre.');
      let last=null;
@@ -75,7 +141,7 @@ const capture=(()=>{
    }catch(error){
      if(token!==generation)return;
      stop();
-     status(error.name==='NotAllowedError'?'Accès caméra refusé':'Caméra indisponible','Tu peux réessayer, importer une photo ou saisir le numéro.');
+     status(error.name==='NotAllowedError'?'Accès caméra refusé':'Caméra indisponible',food?'Choisis une photo ou recherche par nom.':'Tu peux réessayer, importer une photo ou saisir le numéro.');
    }
  }
  async function photo(file){
@@ -85,9 +151,10 @@ const capture=(()=>{
    let bitmap;
    try{
      if(file.size>20*1024*1024)throw Error('size');
-     status('Lecture de la photo…','Recherche du code-barres sur cet appareil.');
+     status('Lecture de la photo…',food?'Préparation sur cet appareil.':'Recherche du code-barres sur cet appareil.');
      bitmap=await createImageBitmap(file);
-     if(token!==generation)return;
+     if(token!==generation||document.hidden||tab!=='scanner')return;
+     if(food){await analyze(bitmap,bitmap.width,bitmap.height);return}
      const code=read(bitmap,bitmap.width,bitmap.height,true);
      if(code){stop();lookup(code)}
      else status('Aucun code lisible','Recadre la photo sur le code ou choisis « Sans code-barres ».');
@@ -95,6 +162,7 @@ const capture=(()=>{
      if(token===generation)status('Photo illisible',error.message==='size'?'Choisis une image de moins de 20 Mo.':'Essaie une photo nette en JPEG ou PNG.');
    }finally{bitmap?.close()}
  }
- function suspend(){if(stream)stop()}
- return {start,stop,photo,read,suspend};
+ // Android also pauses the activity while asking for camera permission.
+ function suspend(){if(stream||cancelInference)stop()}
+ return {start,stop,photo,read,suspend,mode,shoot};
 })();

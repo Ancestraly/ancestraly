@@ -96,11 +96,12 @@ public final class MainActivity extends Activity {
                     "GET".equals(req.getMethod()) && uri.getPath().matches("/product/[0-9]{8,13}"))
                     return products.get(uri.getLastPathSegment(),"refresh=1".equals(uri.getQuery()));
                 String file = uri.getLastPathSegment();
-                if (local(uri) && file != null && file.matches("[a-z]+\\.(html|js|css|png|svg)")) {
+                if (local(uri) && file != null && file.matches("[a-z]+\\.(html|js|css|png|svg|json|bin)")) {
                     String mime = file.endsWith(".css") ? "text/css" : file.endsWith(".js") ? "text/javascript"
+                        : file.endsWith(".json") ? "application/json" : file.endsWith(".bin") ? "application/octet-stream"
                         : file.endsWith(".svg") ? "image/svg+xml" : file.endsWith(".png") ? "image/png" : "text/html";
                     try {
-                        return new WebResourceResponse(mime, file.endsWith(".png") ? null : "UTF-8", 200, "OK",
+                        return new WebResourceResponse(mime, file.endsWith(".png") || file.endsWith(".bin") ? null : "UTF-8", 200, "OK",
                             Collections.singletonMap("Content-Security-Policy",
                               "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"),
                             getAssets().open(file));

@@ -30,10 +30,10 @@ const paths={
 };
 const icon=k=>`<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[k]}"/></svg>`;
 const escapeHTML=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const get=id=>foods.find(f=>f.id===id)||data.products[id];
+const get=id=>foods.find(f=>f.id===id)||Vision.foods.find(f=>f.id===id)||data.products[id];
 const num=v=>v===null?'—':String(v).replace('.',',');
 const rank=r=>`<span class="rank r${r==='?'?'X':r}" aria-label="${r==='?'?'Rang en attente':'Rang '+r}">${r}</span>`;
-const thumb=f=>f.external?`<span class="thumb packaged">${icon("barcode")}</span>`:`<span class="thumb" style="background:${f.color}">${artwork(f.id)}</span>`;
+const thumb=f=>f.generic?`<span class="thumb packaged">${icon("leaf")}</span>`:f.external?`<span class="thumb packaged">${icon("barcode")}</span>`:`<span class="thumb" style="background:${f.color}">${artwork(f.id)}</span>`;
 const tabs={accueil:['home','Accueil'],communaute:['people','Communauté'],scanner:['scan','Scanner'],forum:['forum','Forum'],profil:['profile','Profil']};
 const input=$('#search input'), dialog=$('dialog');
 let selected=foods[0],tab='scanner',type='Tous',matches=[],timer,temporary=false;
@@ -66,8 +66,8 @@ const pageTitles={...Object.fromEntries(Object.entries(tabs).map(([id,[,title]])
 const iconButton=(key,title,action)=>`<button class="tool" aria-label="${title}" data-action="${action}">${icon(key)}</button>`;
 const note=f=>score(f.points).total===null?'À préciser':num(score(f.points).total)+'/10';
 function row(f,index,editable=false){
- if(f.external)return `<div class="item"><button class="row" data-inspect="${f.id}">${thumb(f)}
- <span class="name">${escapeHTML(f.name)}<small>${escapeHTML(f.kind)} · Open Food Facts</small></span>${icon('right')}</button>
+ if(f.external||f.generic)return `<div class="item"><button class="row" data-inspect="${f.id}">${thumb(f)}
+ <span class="name">${escapeHTML(f.name)}<small>${escapeHTML(f.kind)} · ${f.generic?'Fiche générique':'Open Food Facts'}</small></span>${icon('right')}</button>
  ${editable?`<button class="remove" data-remove="${f.id}" aria-label="Retirer ${escapeHTML(f.name)}">${icon(tab==='favoris'?'star':'trash')}</button>`:''}</div>`;
  const r=score(f.points).rank;
  return `<div class="item"><button class="row" data-inspect="${f.id}">
@@ -105,7 +105,7 @@ function list(){
    return;
  }
  const editing=tab!=='recherche';
- const pool=editing?(tab==='favoris'?data.likes:data.history).map(get).filter(Boolean):[...Object.values(data.products),...foods];
+ const pool=editing?(tab==='favoris'?data.likes:data.history).map(get).filter(Boolean):[...Object.values(data.products),...Vision.foods,...foods];
  matches=findFoods(pool,input.value,type);
  if(!pool.length){
    box.innerHTML=tab==='favoris'?emptyState('favoris','Tes favoris','Touche le cœur d’une fiche pour la retrouver ici.','recherche','Chercher un aliment'):
@@ -183,7 +183,26 @@ function modal(title,body,back=false){
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;
 }
+function confirmFood(food){
+ modal('Photo · Analyse locale',`<div class="summary">${thumb(food)}<div><h3>${food.name} ?</h3><p>Suggestion à confirmer</p></div></div>
+ <p>Est-ce bien l’aliment sur la photo ?</p>
+ <button class="primary" data-food="${food.id}">Confirmer et voir la fiche</button>
+ <button class="outline" data-action="noCode">Corriger par nom</button>
+ <button class="text" data-action="close">Reprendre une photo</button>`);
+}
 function details(){
+ if(selected.generic){
+   const f=selected;
+   visit(f);list();
+   modal('Fiche générique',`<div class="summary">${thumb(f)}<div><h3>${f.name}</h3><p>${f.kind} · En vrac</p></div></div>
+   <button class="text saveFood" data-action="like" ${heart()} ${data.likes.includes(f.id)?'Retirer des favoris':'Ajouter aux favoris'}</button>
+   <div class="section"><h3>Score ancestral</h3><b>En attente</b></div>
+   <p>Pour évaluer ce lot, il manque des informations sur son origine et son mode de production. Une photo seule ne suffit pas.</p>
+   <button class="outline" data-action="origin">Documenter l’origine</button>
+   ${data.reports.filter(d=>d.id===f.id).map(d=>`<div class="source"><b>Brouillon local · ${escapeHTML(d.topic)}</b><p>${escapeHTML(d.note)}</p></div>`).join('')}
+   <button class="primary" data-action="again">Scanner un autre aliment</button>`);
+   return;
+ }
  if(selected.external){externalDetails();return}
  const f=selected,{rank:r,total}=score(f.points);
  visit(f);list();
@@ -227,12 +246,12 @@ function codeEntry(){
  $('#ean input').focus();
 }
 function noCode(){
- modal('Sans code-barres',`<p>Recherche par nom parmi les exemples et tes produits enregistrés.</p>
+ modal('Sans code-barres',`<p>Recherche par nom parmi les aliments et les produits enregistrés.</p>
  <label>Aliment<input type="search" id="rawSearch" placeholder="Orange, œuf, bœuf…" autocomplete="off"></label>
  <div id="rawResults"></div><button class="outline" data-contribute="food">Proposer un aliment</button>`);
  const field=$('#rawSearch');
  field.oninput=()=>{
-   const pool=field.value?[...foods,...Object.values(data.products)]:foods.filter(f=>rawIds.has(f.id));
+   const pool=field.value?[...Vision.foods,...foods,...Object.values(data.products)]:[...Vision.foods,...foods.filter(f=>rawIds.has(f.id))];
    $('#rawResults').innerHTML=findFoods(pool,field.value).map(f=>row(f)).join('')||'<p>Aucun aliment trouvé sur cet appareil.</p>';
  };
  field.oninput();field.focus();
@@ -299,7 +318,7 @@ function contribute(kind,index=-1,fromFood=false){
  const linked=kind==='fix'||kind==='origin';
  const id=draft?.id||(fromFood?selected.id:'');
  const options=['Recette modifiée','Origine incorrecte','Produit mal identifié','Calcul de la note','Autre'];
- const field=linked?`<select name="subject" required><option value="">Choisir un aliment</option>${[...foods,...Object.values(data.products)].map(f=>`<option value="${f.id}" ${f.id===id?'selected':''}>${escapeHTML(f.name)}</option>`).join('')}</select>`
+ const field=linked?`<select name="subject" required><option value="">Choisir un aliment</option>${[...Vision.foods,...foods,...Object.values(data.products)].map(f=>`<option value="${f.id}" ${f.id===id?'selected':''}>${escapeHTML(f.name)}</option>`).join('')}</select>`
    :`<input name="subject" required maxlength="100" value="${escapeHTML(draft?.subject||'')}">`;
  modal(title,`<form id="contribution">
  <label>${subject}${field}</label>
@@ -324,11 +343,14 @@ function contribute(kind,index=-1,fromFood=false){
 }
 const actions={
  camera:capture.start,stopCamera:capture.stop,noCode,
+ barcodeMode:()=>capture.mode(false),foodMode:()=>capture.mode(true),
+ coverage:()=>modal('Photo IA',`<p>Le scanner peut proposer ${Vision.foods.length} aliments. Choisis-en un pour voir sa fiche ou photographie-le seul, bien éclairé.</p>${Vision.foods.map(f=>row(f)).join('')}`),
+ shoot:capture.shoot,searchFood:noCode,origin:()=>contribute('origin',-1,true),
  photo:()=>{capture.stop();$('#photo').click()},
  again:()=>{dialog.close();if(tab==='scanner')capture.start();else location.hash='scanner'},
  suggestFood:button=>{contribute('food');$('#contribution textarea').value='Code-barres '+button.dataset.gtin+'\n'},
  close:()=>dialog.close(),details,report,code:codeEntry,method:()=>methodInfo(false),scale:()=>methodInfo(true),
- guide:()=>modal('Mode d’emploi',`<h3>1. Choisis un aliment</h3><p>Active la caméra, importe une photo ou saisis le code. Sans code-barres, recherche par nom. Seul le numéro du produit est envoyé à Open Food Facts.</p>
+ guide:()=>modal('Mode d’emploi',`<h3>1. Choisis un aliment</h3><p>Active la caméra, importe une photo ou saisis le code. Sans code-barres, choisis Photo IA pour identifier un fruit ou un légume, confirme la suggestion ou cherche par nom. Seul le numéro du produit est envoyé à Open Food Facts.</p>
  <h3>2. Vérifie le classement</h3><p>Ouvre l’analyse et touche un critère pour comprendre ses points. Compare deux fiches, puis teste l’entrecôte pour voir une note en attente.</p>
  <h3>3. Garde une trace</h3><p>Le cœur enregistre tes favoris. Retrouve-les dans Profil. Tes consultations et brouillons de correction restent dans ce navigateur.</p>
  <button class="primary" data-action="code">Saisir un code ${icon('barcode')}</button><button class="text" data-action="method">Comprendre le barème</button>`),
@@ -338,7 +360,7 @@ const actions={
  menu:()=>modal('Ancestraly',`<button class="sample" data-action="favorites">${icon('star')} Favoris ${icon('right')}</button>
  <button class="sample" data-action="method">${icon('info')} Barème ${icon('right')}</button>
  <button class="sample" data-action="guide">${icon('help')} Mode d’emploi ${icon('right')}</button>
- <p>Démo 0.5.0 · ${foods.length} fiches fictives<br>Les codes produits sont transmis à Open Food Facts.</p>`),
+ <p>Démo 0.6.0 · ${foods.length} fiches fictives<br>Les codes produits sont transmis à Open Food Facts.</p>`),
  back:mobileBack,
  like:()=>{
   const id=selected.id,was=data.likes.includes(id);
@@ -412,7 +434,7 @@ const replies=p=>[...p.replies,...(local.comments[p.id]||[]).map(t=>[local.name|
 function homeScreen(){
  const recent=data.history.map(get).filter(Boolean).slice(0,4);
  const picks=foods.filter(f=>!recent.includes(f)).slice(0,4);
- const preview=items=>`<div class="recent">${items.map(f=>`<button data-inspect="${f.id}">${thumb(f)}${f.external?'':rank(score(f.points).rank)}<span>${escapeHTML(f.name)}</span></button>`).join('')}</div>`;
+ const preview=items=>`<div class="recent">${items.map(f=>`<button data-inspect="${f.id}">${thumb(f)}${f.external||f.generic?'':rank(score(f.points).rank)}<span>${escapeHTML(f.name)}</span></button>`).join('')}</div>`;
  const count=alternatives(data.history).length;
  const post=allPosts()[0];
  return `<a href="#classement/bruts" class="feature">
@@ -477,7 +499,7 @@ function profileScreen(){
  <div class="group">${item('forum','Mes discussions',mine,'data-action="mine"')}
  ${item('bookmark','Discussions enregistrées',local.pins.length,'data-action="pinned"')}</div>
  <div class="group">${item('info','Barème','','data-action="method"')}${item('help','Mode d’emploi','','data-action="guide"')}</div>
- <p class="caption">Ancestraly 0.5.0 · Catalogue mixte<br>Codes produits consultés via Open Food Facts.</p>`;
+ <p class="caption">Ancestraly 0.6.0 · Catalogue mixte<br>Codes produits consultés via Open Food Facts.</p>`;
 }
 function postActions(p){
  const pinned=local.pins.includes(p.id);

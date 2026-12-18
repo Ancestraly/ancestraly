@@ -11,6 +11,7 @@
 <script defer src="aliments.js"></script>
 <script defer src="zxing.js"></script>
 <script defer src="scanner.js"></script>
+<script defer src="vision.js"></script>
 <script defer src="capture.js"></script>
 <script defer src="app.js"></script>
 </head>
@@ -30,15 +31,22 @@
 <button id="pauseCamera" data-action="stopCamera" hidden>Pause</button>
 </div>
 <div class="result">
+ <div class="scanModes" role="group" aria-label="Mode de lecture">
+   <button data-action="barcodeMode" aria-pressed="true">Code-barres</button>
+   <button data-action="foodMode" aria-pressed="false">Photo IA</button>
+ </div>
  <h2 id="scanTitle">Scanner un produit</h2>
  <p id="scanStatus" role="status">Cadre le code-barres pour retrouver sa fiche.</p>
  <button class="primary" data-action="camera"><span data-icon="scan"></span> Activer la caméra</button>
+ <button class="primary" data-action="shoot" hidden><span data-icon="photo"></span> Photographier</button>
  <div class="scanTools">
-   <button data-action="photo"><span data-icon="photo"></span> Photo</button>
+   <button data-action="photo"><span data-icon="photo"></span> Galerie</button>
    <button data-action="code"><span data-icon="barcode"></span> Saisir un code</button>
+   <button data-action="searchFood" hidden><span data-icon="search"></span> Par nom</button>
  </div>
  <input id="photo" type="file" accept="image/*" hidden>
  <button class="noCode" data-action="noCode">Sans code-barres <span data-icon="next"></span></button>
+ <button class="noCode" data-action="coverage" hidden>Aliments pris en charge <span data-icon="next"></span></button>
  <p class="privacy">Images traitées sur cet appareil. Seul le code est transmis à Open Food Facts.</p>
 </div>
 </section>

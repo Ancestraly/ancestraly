@@ -31,7 +31,7 @@ nav,nav a,nav button,.stage-top,.live,.summary,.rating,.trust,.heading,.text,.fi
 .scanTools{display:grid;grid-template-columns:1fr 1.24fr;gap:10px;margin-top:11px}
 .scanTools button,.noCode{border-radius:14px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;background:var(--light)}
 .noCode{margin:auto;background:none}
-.privacy{font-size:11.5px;margin:0 auto 4px;max-width:330px}
+.privacy{min-height:2.8em;font-size:11.5px;margin:0 auto 4px;max-width:330px}
 .packaged{background:#f6e5d4;color:#734529}
 .packaged>.icon,.recent .packaged>.icon{width:56%;height:56%}
 .recent button,.row .name{min-width:0;overflow-wrap:anywhere}
@@ -185,9 +185,9 @@ nav [aria-current] span{background:#e2efd2;border-radius:22px;width:50px}
 .tool{width:42px;height:44px;display:grid;place-items:center;flex:none}
 .tool .icon{width:23px;height:23px}
 .tool[data-action=menu] .icon{stroke-width:3}
-.segments:not(:empty){display:flex;background:#e8ede4;border-radius:14px;padding:4px;gap:4px;margin:4px 0 17px}
-.segments button{flex:1;padding:11px 2px;font-size:13px;font-weight:600;letter-spacing:-.2px;color:#577061;border-radius:11px}
-.segments [aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 5px #25403219}
+:is(.segments,.scanModes):not(:empty){display:flex;background:#e8ede4;border-radius:14px;padding:4px;gap:4px;margin:4px 0 17px}
+:is(.segments,.scanModes) button{flex:1;padding:11px 2px;font-size:13px;font-weight:600;letter-spacing:-.2px;color:#577061;border-radius:11px}
+:is(.segments,.scanModes) [aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 5px #25403219}
 .listTitle:empty,.filters:empty{display:none}
 .listTitle{margin:16px 0 10px}.listTitle h2{font-size:16px}
 .list{flex:1;display:flex;flex-direction:column}
@@ -368,3 +368,13 @@ body[data-palette]{
 [data-palette] :is(.shortcuts [href="#recos"],.tone1){background:#f8d7cb;color:#752e22}
 [data-palette] :is(.shortcuts [href="#classement"],.tone2){background:#f5e5bb;color:#5d411b}
 [data-palette] :is(.shortcuts [href="#recherche"],.tone3,.identity,.source){background:#eee3db;color:#4f352c}
+.viewer[data-mode=food] .frame{height:min(53%,245px);width:min(62%,245px)}
+.viewer .scanModes:not(:empty){margin:0 0 12px}
+.viewer .scanModes button{min-height:40px}
+@media(max-height:740px){
+ .viewer .result{padding-top:13px}
+ .viewer .scanModes:not(:empty){margin-bottom:7px}
+ .viewer .stage{flex-basis:248px}
+ .viewer .scanTools{margin-top:7px}
+ .viewer .noCode{min-height:40px}
+}
