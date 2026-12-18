@@ -6,9 +6,9 @@ Le rang indique à quel point l’aliment vendu correspond aux préférences d�
 
 [Manifeste](../MANIFESTE.md) · [Cas de contrôle pour le futur moteur](controle-v0.1.json) · [Précautions et sources](#precautions)
 
-## Les 207 décisions de référence
+## Les 211 décisions de référence
 
-Le tableau reprend les neuf premiers repères. Les sections [poissons et fruits de mer](#poissons), [œufs](#oeufs), [produits laitiers](#laitages), [fruits](#fruits), [tubercules](#tubercules), [autres végétaux](#legumes), [légumineuses](#legumineuses), [graines, fruits à coque et pseudo-céréales](#graines), [matières grasses](#matieres-grasses) et [sucres, miel et confiseries](#sucres) détaillent les arbitrages par famille. Les trois laitages du tableau sont inclus dans les 23 rangs laitiers.
+Le tableau reprend les neuf premiers repères. Les sections [poissons et fruits de mer](#poissons), [œufs](#oeufs), [produits laitiers](#laitages), [fruits](#fruits), [tubercules](#tubercules), [autres végétaux](#legumes), [légumineuses](#legumineuses), [graines, fruits à coque et pseudo-céréales](#graines), [matières grasses](#matieres-grasses), [sucres, miel et confiseries](#sucres) et [boissons](#boissons) détaillent les arbitrages par famille. Les trois laitages du tableau sont inclus dans les 23 rangs laitiers.
 
 | Rang | Produit de référence | Ce qui fait la différence |
 |---|---|---|
@@ -47,7 +47,7 @@ Une mention de pâturage renseigne sur l’accès à l’extérieur. Elle ne suf
 
 ## Revue des 14 thèmes
 
-Les 13 familles et le thème transversal des procédés rassemblent 256 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
+Les 13 familles et le thème transversal des procédés rassemblent 270 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
 
 [1. Viandes et abats](#viandes) · [2. Poissons et fruits de mer](#poissons) · [3. Œufs](#oeufs) · [4. Produits laitiers](#laitages) · [5. Fruits](#fruits) · [6. Tubercules et racines féculentes](#tubercules) · [7. Parties consommées et familles botaniques](#legumes) · [8. Céréales et produits céréaliers](#cereales) · [9. Légumineuses](#legumineuses) · [10. Graines, fruits à coque et pseudo-céréales](#graines) · [11. Matières grasses](#matieres-grasses) · [12. Sucres, miel et confiseries](#sucres) · [13. Boissons](#boissons) · [14. Additifs et transformations](#procedes)
 
@@ -478,12 +478,40 @@ Le traitement thermique considéré est celui effectué avant la vente. La menti
 
 Distinguer l’eau, le jus à ingrédient unique et la boisson reformulée. Une boisson lactée reste d’abord un laitage si le lait définit sa recette. Les rangs du jus fraîchement pressé, du pur jus industriel pasteurisé et du nectar industriel sucré figurent dans la [grille des fruits](#fruits).
 
+#### Eaux
+
+Les propositions S et A ci-dessous concernent uniquement des eaux potables hors bouteille. Distinguer l’origine, le conditionnement initial et la filtration à domicile. Un rang ne permet jamais de conclure qu’une eau est potable.
+
 | Cas | Rang | État | Justification ou information à obtenir |
 |---|:---:|---|---|
-| Eau nature sans ajout | — | À trancher | Décider si cette catégorie entre dans le périmètre du classement. |
+| Eau potable du robinet sans filtration domestique | C | **Décidé** | Le C concerne l’eau telle qu’elle sort du réseau, sans filtre ajouté par le consommateur. |
+| Eau potable du robinet filtrée à domicile | — | À trancher | Définir si le procédé utilisé modifie le rang. |
+| Eau potable du robinet, filtration domestique inconnue | — | Donnée manquante | Demander si un filtre a été utilisé à domicile. |
+| Eau de source potable hors bouteille | S | Proposé | Conditionnement vérifié. |
+| Eau minérale naturelle potable hors bouteille | S | Proposé | Conditionnement vérifié. |
+| Eau naturellement gazeuse potable hors bouteille | A | Proposé | Repère spécifique à l’effervescence naturelle. |
+| Eau en bouteille de verre | — | À trancher | Évaluer séparément le conditionnement en verre. |
+| Eau en bouteille de plastique | — | À trancher | Évaluer séparément le conditionnement en plastique. |
+| Eau de source, conditionnement inconnu | — | Donnée manquante | Vérifier si l’eau a été embouteillée. |
+
+#### Thés et autres boissons
+
+| Cas | Rang | État | Justification ou information à obtenir |
+|---|:---:|---|---|
+| Thé vert nature | D | **Décidé** | Thé seul, sans sucre ni lait. |
+| Thé noir nature | D | **Décidé** | Thé seul, sans sucre ni lait. |
+| Matcha nature | D | **Décidé** | Thé seul, sans sucre ni lait. |
 | Soda sucré aromatisé | F | Proposé | Tester une boisson fortement formulée en regard de la confiserie F. |
 
-**Question ouverte** — Faut-il afficher une note sur l’eau ou réserver le classement aux aliments et boissons composées ?
+#### Boissons alcoolisées
+
+Le rang Z sous F reste une piste. Les trois cas restent sans rang en attendant la décision sur l’échelle. Les versions sans alcool demandent un examen distinct.
+
+| Cas | Rang | État | Justification ou information à obtenir |
+|---|:---:|---|---|
+| Bière avec alcool | — | À trancher | Choix entre F et un éventuel rang Z. |
+| Vin avec alcool | — | À trancher | Choix entre F et un éventuel rang Z. |
+| Spiritueux avec alcool | — | À trancher | Choix entre F et un éventuel rang Z. |
 
 <a id="procedes"></a>
 
@@ -529,7 +557,7 @@ Axe transversal applicable aux treize familles. Relever la fonction des ingrédi
 | Œuf fermier de démonstration | S, 10/10 | Le registre mentionne le pâturage. Vérifier la diversité de la ration ou la qualité de l’élevage fermier avant de reprendre le S. |
 | Saumon frais de démonstration | A, 8/10 | Vérifier les conditions d’élevage avant de retenir A ou B. La fraîcheur seule ne tranche pas. |
 
-La V0.1 est un cahier de référence. Les tests de la démo continuent de décrire la V0.6. Pour la V0.7, rejouer les cas de contrôle à partir de leurs caractéristiques, en masquant le rang attendu. Le calcul doit reproduire les 207 décisions, suspendre les cas incomplets et conserver les résultats lors d’une variation d’usage culinaire ou d’une surgélation sans ajout. Les identifiants des cas, noms de marque et codes-barres ne doivent servir ni de pondération ni de raccourci de notation.
+La V0.1 est un cahier de référence. Les tests de la démo continuent de décrire la V0.6. Pour la V0.7, rejouer les cas de contrôle à partir de leurs caractéristiques, en masquant le rang attendu. Le calcul doit reproduire les 211 décisions, suspendre les cas incomplets et conserver les résultats lors d’une variation d’usage culinaire ou d’une surgélation sans ajout. Les identifiants des cas, noms de marque et codes-barres ne doivent servir ni de pondération ni de raccourci de notation.
 
 ### Historique des arbitrages
 
@@ -558,5 +586,7 @@ La V0.1 est un cahier de référence. Les tests de la démo continuent de décri
 **V0.1 · Revue des matières grasses.** Les 31 nouveaux repères complètent les quatre rangs déjà validés pour les beurres et le ghee. L’huile d’olive vierge extra vaut B. Le raffinage industriel attesté suffit à classer une huile de graines en F. Dix comparaisons isolent le raffinage et un cas sans indication de procédé reste en attente.
 
 **V0.1 · Sucres, miel et confiseries.** Les 19 nouveaux rangs complètent le cas du Kinder Bueno, déjà classé F. Le fondateur retient D pour les chocolats noirs à 100 %, 85 % et 70 % et pour le chocolat au lait classique. Le chocolat blanc industriel reste F. Le miel brut en rayon et le miel artisanal non chauffé sont classés S.
+
+**V0.1 · Première revue des boissons.** L’eau potable du robinet sans filtration domestique passe de A proposé à C. Les thés vert et noir passent de C proposé à D et le matcha reste D. Les propositions pour les eaux hors bouteille ne s’étendent ni au verre ni au plastique.
 
 Pour réviser la méthode, documenter le cas avant et après, les faits qui changent, l’arbitrage du fondateur et les impacts sur le classement et les alternatives. Conserver cette édition comme point de comparaison.

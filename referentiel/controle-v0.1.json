@@ -3,6 +3,167 @@
   "objet": "Cas de référence pour la conception du moteur. Seul le champ « entrees » est présenté au calcul. Aucun score numérique approuvé.",
   "cas": [
     {
+      "id": "eau-robinet-non-filtree",
+      "libelle": "Eau potable du robinet sans filtration domestique",
+      "entrees": {
+        "produit": "eau",
+        "origine": "robinet",
+        "potable": true,
+        "filtrationDomestique": false
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "eau-robinet-filtree",
+      "libelle": "Eau potable du robinet filtrée à domicile",
+      "entrees": {
+        "produit": "eau",
+        "origine": "robinet",
+        "potable": true,
+        "filtrationDomestique": true
+      },
+      "attendu": {
+        "etat": "methode-a-preciser",
+        "rang": null
+      }
+    },
+    {
+      "id": "eau-robinet-inconnue",
+      "libelle": "Eau potable du robinet, filtration domestique inconnue",
+      "entrees": {
+        "produit": "eau",
+        "origine": "robinet",
+        "potable": true,
+        "filtrationDomestique": null
+      },
+      "attendu": {
+        "etat": "donnee-manquante",
+        "rang": null,
+        "champ": "filtrationDomestique"
+      }
+    },
+    {
+      "id": "eau-bouteille-verre",
+      "libelle": "Eau en bouteille de verre",
+      "entrees": {
+        "produit": "eau",
+        "potable": true,
+        "conditionnement": "bouteille",
+        "materiau": "verre"
+      },
+      "attendu": {
+        "etat": "methode-a-preciser",
+        "rang": null
+      }
+    },
+    {
+      "id": "eau-bouteille-plastique",
+      "libelle": "Eau en bouteille de plastique",
+      "entrees": {
+        "produit": "eau",
+        "potable": true,
+        "conditionnement": "bouteille",
+        "materiau": "plastique"
+      },
+      "attendu": {
+        "etat": "methode-a-preciser",
+        "rang": null
+      }
+    },
+    {
+      "id": "eau-source-inconnue",
+      "libelle": "Eau de source, conditionnement inconnu",
+      "entrees": {
+        "produit": "eau",
+        "origine": "source",
+        "potable": true,
+        "conditionnement": null
+      },
+      "attendu": {
+        "etat": "donnee-manquante",
+        "rang": null,
+        "champ": "conditionnement"
+      }
+    },
+    {
+      "id": "the-vert",
+      "libelle": "Thé vert nature",
+      "entrees": {
+        "produit": "thé",
+        "type": "vert",
+        "ajouts": false
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "the-noir",
+      "libelle": "Thé noir nature",
+      "entrees": {
+        "produit": "thé",
+        "type": "noir",
+        "ajouts": false
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "the-matcha",
+      "libelle": "Matcha nature",
+      "entrees": {
+        "produit": "thé",
+        "type": "matcha",
+        "ajouts": false
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "biere",
+      "libelle": "Bière avec alcool",
+      "entrees": {
+        "produit": "bière",
+        "alcool": true
+      },
+      "attendu": {
+        "etat": "methode-a-preciser",
+        "rang": null
+      }
+    },
+    {
+      "id": "vin",
+      "libelle": "Vin avec alcool",
+      "entrees": {
+        "produit": "vin",
+        "alcool": true
+      },
+      "attendu": {
+        "etat": "methode-a-preciser",
+        "rang": null
+      }
+    },
+    {
+      "id": "spiritueux",
+      "libelle": "Spiritueux avec alcool",
+      "entrees": {
+        "produit": "spiritueux",
+        "alcool": true
+      },
+      "attendu": {
+        "etat": "methode-a-preciser",
+        "rang": null
+      }
+    },
+    {
       "id": "miel-rayon",
       "libelle": "Miel brut en rayon",
       "entrees": {
