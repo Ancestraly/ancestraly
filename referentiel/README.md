@@ -6,9 +6,9 @@ Le rang indique à quel point l’aliment vendu correspond aux préférences d�
 
 [Manifeste](../MANIFESTE.md) · [Cas de contrôle pour le futur moteur](controle-v0.1.json) · [Précautions et sources](#precautions)
 
-## Les 115 décisions de référence
+## Les 136 décisions de référence
 
-Le tableau reprend les neuf premiers repères. Les sections [poissons et fruits de mer](#poissons), [œufs](#oeufs), [produits laitiers](#laitages), [fruits](#fruits), [tubercules](#tubercules) et [autres végétaux](#legumes) détaillent les arbitrages par famille. Les trois laitages du tableau sont inclus dans les 23 rangs laitiers.
+Le tableau reprend les neuf premiers repères. Les sections [poissons et fruits de mer](#poissons), [œufs](#oeufs), [produits laitiers](#laitages), [fruits](#fruits), [tubercules](#tubercules), [autres végétaux](#legumes) et [légumineuses](#legumineuses) détaillent les arbitrages par famille. Les trois laitages du tableau sont inclus dans les 23 rangs laitiers.
 
 | Rang | Produit de référence | Ce qui fait la différence |
 |---|---|---|
@@ -47,7 +47,7 @@ Une mention de pâturage renseigne sur l’accès à l’extérieur. Elle ne suf
 
 ## Revue des 14 thèmes
 
-Les 13 familles et le thème transversal des procédés rassemblent 170 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
+Les 13 familles et le thème transversal des procédés rassemblent 189 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
 
 [1. Viandes et abats](#viandes) · [2. Poissons et fruits de mer](#poissons) · [3. Œufs](#oeufs) · [4. Produits laitiers](#laitages) · [5. Fruits](#fruits) · [6. Tubercules et racines féculentes](#tubercules) · [7. Parties consommées et familles botaniques](#legumes) · [8. Céréales et produits céréaliers](#cereales) · [9. Légumineuses](#legumineuses) · [10. Graines et oléagineux](#graines) · [11. Matières grasses](#matieres-grasses) · [12. Sucres, miel et confiseries](#sucres) · [13. Boissons](#boissons) · [14. Additifs et transformations](#procedes)
 
@@ -306,14 +306,33 @@ Le profil distingue la céréale, la forme vendue et le procédé. Le riz blanc 
 
 ### 9. Légumineuses
 
-Étudier les légumineuses séparément des céréales. Distinguer le grain, la préparation fermentée et l’isolat protéique.
+Les [Fabacées](https://nutritionsource.hsph.harvard.edu/legumes-pulses/) comprennent notamment les pois, les haricots, le soja et l’arachide. Distinguer la partie consommée et sa préparation. Le rang des steaks végétaux porte sur la formulation ultra-transformée, quelle que soit la famille botanique des ingrédients.
 
-| Cas | Rang | État | Justification ou information à obtenir |
+| Cas | Rang | État | Partie consommée et préparation |
 |---|:---:|---|---|
-| Lentilles sèches entières | C | Proposé | Tester le poids de la famille sur une référence à ingrédient unique. |
-| Pâtes de lentilles, 100 % farine de lentilles | — | À trancher | La forme du produit ne suffit pas pour appliquer le D des pâtes de blé. |
+| Haricots verts | C | **Décidé** | Gousse immature. |
+| Pois mange-tout | C | **Décidé** | Gousse immature. |
+| Petits pois | C | **Décidé** | Graines immatures. |
+| Lentilles vertes | D | **Décidé** | Graines. |
+| Lentilles corail | D | **Décidé** | Graines, décorticage. |
+| Pois chiches | D | **Décidé** | Graines. |
+| Haricots rouges | D | **Décidé** | Graines. |
+| Haricots blancs | D | **Décidé** | Graines. |
+| Haricots noirs | D | **Décidé** | Graines. |
+| Fèves | D | **Décidé** | Graines. |
+| Cacahuètes | D | **Décidé** | Graines. |
+| Soja | D | **Décidé** | Graines. |
+| Edamame | D | **Décidé** | Graines immatures. |
+| Tofu | D | **Décidé** | Graines, coagulation du lait de soja. |
+| Tempeh | C | **Décidé** | Graines, fermentation en grains. |
+| Miso traditionnel | C | **Décidé** | Graines, fermentation en pâte. |
+| Houmous traditionnel | D | **Décidé** | Graines, purée avec sésame. |
+| Beurre de cacahuète 100 % | D | **Décidé** | Graines, broyage sans ajout. |
+| Pâtes de lentilles, 100 % farine de lentilles | D | **Décidé** | Graines, farine façonnée en pâtes. |
+| Protéines de soja texturées | F | **Décidé** | Graines, texturation des protéines. |
+| Steaks végétaux ultra-transformés | F | **Décidé** | Recette ultra-transformée à vérifier sur la fiche du produit. |
 
-**Question ouverte** — Les légumineuses entières relèvent-elles pour toi de la règle défavorable aux graines ?
+**Cas à distinguer.** Les petits pois sont C et l’edamame D, bien que les deux soient des graines immatures. Le tempeh et le miso traditionnel sont C. Le tofu reste D. Ces rangs spécifiques ne créent aucun bonus automatique pour toute graine immature ou toute fermentation.
 
 <a id="graines"></a>
 
@@ -410,7 +429,7 @@ Axe transversal applicable aux treize familles. Relever la fonction des ingrédi
 | Œuf fermier de démonstration | S, 10/10 | Le registre mentionne le pâturage. Vérifier la diversité de la ration ou la qualité de l’élevage fermier avant de reprendre le S. |
 | Saumon frais de démonstration | A, 8/10 | Vérifier les conditions d’élevage avant de retenir A ou B. La fraîcheur seule ne tranche pas. |
 
-La V0.1 est un cahier de référence. Les tests de la démo continuent de décrire la V0.6. Pour la V0.7, rejouer les cas de contrôle à partir de leurs caractéristiques, en masquant le rang attendu. Le calcul doit reproduire les 115 décisions, suspendre les cas incomplets et conserver les résultats lors d’une variation d’usage culinaire ou d’une surgélation sans ajout. Les identifiants des cas, noms de marque et codes-barres ne doivent servir ni de pondération ni de raccourci de notation.
+La V0.1 est un cahier de référence. Les tests de la démo continuent de décrire la V0.6. Pour la V0.7, rejouer les cas de contrôle à partir de leurs caractéristiques, en masquant le rang attendu. Le calcul doit reproduire les 136 décisions, suspendre les cas incomplets et conserver les résultats lors d’une variation d’usage culinaire ou d’une surgélation sans ajout. Les identifiants des cas, noms de marque et codes-barres ne doivent servir ni de pondération ni de raccourci de notation.
 
 ### Historique des arbitrages
 
@@ -431,5 +450,7 @@ La V0.1 est un cahier de référence. Les tests de la démo continuent de décri
 **V0.1 · Revue des autres végétaux.** Le fondateur valide 22 repères. Le poivron et l’aubergine passent de B à C. L’oignon, l’ail et l’asperge passent de B à D. Le poireau, la laitue et la choucroute nature passent de C à D. Les autres rangs proposés sont confirmés.
 
 **V0.1 · Revue des céréales.** Accord de principe sur les 22 nouveaux repères. Les pâtes de blé simples conservent le D déjà décidé. Pour les pâtes de riz, le D indicatif reste hors du calcul tant que la règle reste provisoire.
+
+**V0.1 · Revue des légumineuses.** Les 21 rangs sont retenus, dont cinq C, quatorze D et deux F. Les pâtes de lentilles rejoignent les lentilles vertes et corail en D. Les pâtes de riz restent en discussion dans la section céréales.
 
 Pour réviser la méthode, documenter le cas avant et après, les faits qui changent, l’arbitrage du fondateur et les impacts sur le classement et les alternatives. Conserver cette édition comme point de comparaison.

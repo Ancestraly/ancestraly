@@ -3,6 +3,284 @@
   "objet": "Cas de référence pour la conception du moteur. Seul le champ « entrees » est présenté au calcul. Aucun score numérique approuvé.",
   "cas": [
     {
+      "id": "haricots-verts",
+      "libelle": "Haricots verts",
+      "entrees": {
+        "produit": "haricot",
+        "familleBotanique": "Fabacées",
+        "partieConsommee": "Gousse immature",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "pois-mange-tout",
+      "libelle": "Pois mange-tout",
+      "entrees": {
+        "produit": "pois",
+        "familleBotanique": "Fabacées",
+        "partieConsommee": "Gousse immature",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "petits-pois",
+      "libelle": "Petits pois",
+      "entrees": {
+        "produit": "pois",
+        "familleBotanique": "Fabacées",
+        "partieConsommee": "Graines immatures",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "lentilles-vertes",
+      "libelle": "Lentilles vertes",
+      "entrees": {
+        "produit": "lentille-verte",
+        "familleBotanique": "Fabacées",
+        "partieConsommee": "Graines",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "lentilles-corail",
+      "libelle": "Lentilles corail",
+      "entrees": {
+        "produit": "lentille-corail",
+        "familleBotanique": "Fabacées",
+        "partieConsommee": "Graines",
+        "preparation": "décorticage"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "pois-chiches",
+      "libelle": "Pois chiches",
+      "entrees": {
+        "produit": "pois-chiche",
+        "familleBotanique": "Fabacées",
+        "partieConsommee": "Graines",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "haricots-rouges",
+      "libelle": "Haricots rouges",
+      "entrees": {
+        "produit": "haricot-rouge",
+        "familleBotanique": "Fabacées",
+        "partieConsommee": "Graines",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "haricots-blancs",
+      "libelle": "Haricots blancs",
+      "entrees": {
+        "produit": "haricot-blanc",
+        "familleBotanique": "Fabacées",
+        "partieConsommee": "Graines",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "haricots-noirs",
+      "libelle": "Haricots noirs",
+      "entrees": {
+        "produit": "haricot-noir",
+        "familleBotanique": "Fabacées",
+        "partieConsommee": "Graines",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "feves",
+      "libelle": "Fèves",
+      "entrees": {
+        "produit": "feve",
+        "familleBotanique": "Fabacées",
+        "partieConsommee": "Graines",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "cacahuetes",
+      "libelle": "Cacahuètes",
+      "entrees": {
+        "produit": "arachide",
+        "familleBotanique": "Fabacées",
+        "partieConsommee": "Graines",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "soja",
+      "libelle": "Soja",
+      "entrees": {
+        "produit": "soja",
+        "familleBotanique": "Fabacées",
+        "partieConsommee": "Graines",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "edamame",
+      "libelle": "Edamame",
+      "entrees": {
+        "produit": "soja",
+        "familleBotanique": "Fabacées",
+        "partieConsommee": "Graines immatures",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "tofu",
+      "libelle": "Tofu",
+      "entrees": {
+        "produit": "soja",
+        "familleBotanique": "Fabacées",
+        "partieConsommee": "Graines",
+        "preparation": "coagulation du lait de soja"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "tempeh",
+      "libelle": "Tempeh",
+      "entrees": {
+        "produit": "soja",
+        "familleBotanique": "Fabacées",
+        "partieConsommee": "Graines",
+        "preparation": "fermentation en grains"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "miso",
+      "libelle": "Miso traditionnel",
+      "entrees": {
+        "produit": "soja",
+        "familleBotanique": "Fabacées",
+        "partieConsommee": "Graines",
+        "preparation": "fermentation en pâte"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "houmous",
+      "libelle": "Houmous traditionnel",
+      "entrees": {
+        "produit": "pois-chiche",
+        "familleBotanique": "Fabacées",
+        "partieConsommee": "Graines",
+        "preparation": "purée avec sésame"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "beurre-cacahuete",
+      "libelle": "Beurre de cacahuète 100 %",
+      "entrees": {
+        "produit": "arachide",
+        "familleBotanique": "Fabacées",
+        "partieConsommee": "Graines",
+        "preparation": "broyage sans ajout"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "soja-texture",
+      "libelle": "Protéines de soja texturées",
+      "entrees": {
+        "produit": "soja",
+        "familleBotanique": "Fabacées",
+        "partieConsommee": "Graines",
+        "preparation": "texturation des protéines"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
+      "id": "steak-vegetal",
+      "libelle": "Steaks végétaux ultra-transformés",
+      "entrees": {
+        "produit": "steak-vegetal",
+        "preparation": "formulation ultra-transformée"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
       "id": "concombre",
       "libelle": "Concombre",
       "entrees": {
@@ -1271,11 +1549,14 @@
         "produit": "pates-seches",
         "ingredients": [
           "farine-de-lentilles"
-        ]
+        ],
+        "familleBotanique": "Fabacées",
+        "partieConsommee": "Graines",
+        "preparation": "farine façonnée en pâtes"
       },
       "attendu": {
-        "etat": "methode-a-preciser",
-        "rang": null
+        "etat": "decide",
+        "rang": "D"
       }
     },
     {
@@ -1751,6 +2032,42 @@
     }
   ],
   "comparaisons": [
+    {
+      "avant": "soja",
+      "apres": "tempeh",
+      "variation": "preparation",
+      "rangs": [
+        "D",
+        "C"
+      ]
+    },
+    {
+      "avant": "soja",
+      "apres": "tofu",
+      "variation": "preparation",
+      "rangs": [
+        "D",
+        "D"
+      ]
+    },
+    {
+      "avant": "soja",
+      "apres": "soja-texture",
+      "variation": "preparation",
+      "rangs": [
+        "D",
+        "F"
+      ]
+    },
+    {
+      "avant": "cacahuetes",
+      "apres": "beurre-cacahuete",
+      "variation": "preparation",
+      "rangs": [
+        "D",
+        "D"
+      ]
+    },
     {
       "avant": "pomme-de-terre",
       "apres": "pomme-de-terre-surgelee",
