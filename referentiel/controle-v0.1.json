@@ -3,6 +3,357 @@
   "objet": "Cas de référence pour la conception du moteur. Seul le champ « entrees » est présenté au calcul. Aucun score numérique approuvé.",
   "cas": [
     {
+      "id": "concombre",
+      "libelle": "Concombre",
+      "entrees": {
+        "produit": "concombre",
+        "familleBotanique": "Cucurbitacées",
+        "partieConsommee": "Fruit",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "courgette",
+      "libelle": "Courgette",
+      "entrees": {
+        "produit": "courgette",
+        "familleBotanique": "Cucurbitacées",
+        "partieConsommee": "Fruit",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "courge",
+      "libelle": "Courges, dont potiron et butternut",
+      "entrees": {
+        "produit": "courge",
+        "familleBotanique": "Cucurbitacées",
+        "partieConsommee": "Fruit",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "potiron",
+      "libelle": "Courges, dont potiron et butternut",
+      "entrees": {
+        "produit": "potiron",
+        "familleBotanique": "Cucurbitacées",
+        "partieConsommee": "Fruit",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "butternut",
+      "libelle": "Courges, dont potiron et butternut",
+      "entrees": {
+        "produit": "butternut",
+        "familleBotanique": "Cucurbitacées",
+        "partieConsommee": "Fruit",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "tomate-mure",
+      "libelle": "Tomate mûre",
+      "entrees": {
+        "produit": "tomate",
+        "familleBotanique": "Solanacées",
+        "partieConsommee": "Fruit",
+        "preparation": "nature",
+        "maturite": "mure"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "poivron",
+      "libelle": "Poivron",
+      "entrees": {
+        "produit": "poivron",
+        "familleBotanique": "Solanacées",
+        "partieConsommee": "Fruit",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "aubergine",
+      "libelle": "Aubergine",
+      "entrees": {
+        "produit": "aubergine",
+        "familleBotanique": "Solanacées",
+        "partieConsommee": "Fruit",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "carotte",
+      "libelle": "Carotte",
+      "entrees": {
+        "produit": "carotte",
+        "familleBotanique": "Apiacées",
+        "partieConsommee": "Racine de réserve",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "betterave",
+      "libelle": "Betterave rouge",
+      "entrees": {
+        "produit": "betterave",
+        "familleBotanique": "Amaranthacées",
+        "partieConsommee": "Racine et base de la tige épaissies",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
+      "id": "radis",
+      "libelle": "Radis",
+      "entrees": {
+        "produit": "radis",
+        "familleBotanique": "Brassicacées",
+        "partieConsommee": "Racine et base de la tige épaissies",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "oignon",
+      "libelle": "Oignon",
+      "entrees": {
+        "produit": "oignon",
+        "familleBotanique": "Amaryllidacées",
+        "partieConsommee": "Bulbe",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "ail",
+      "libelle": "Ail",
+      "entrees": {
+        "produit": "ail",
+        "familleBotanique": "Amaryllidacées",
+        "partieConsommee": "Bulbe composé de gousses",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "asperge",
+      "libelle": "Asperge",
+      "entrees": {
+        "produit": "asperge",
+        "familleBotanique": "Asparagacées",
+        "partieConsommee": "Jeune pousse, appelée turion",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "poireau",
+      "libelle": "Poireau",
+      "entrees": {
+        "produit": "poireau",
+        "familleBotanique": "Amaryllidacées",
+        "partieConsommee": "Gaines des feuilles emboîtées et feuilles vertes",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "laitue",
+      "libelle": "Laitue",
+      "entrees": {
+        "produit": "laitue",
+        "familleBotanique": "Astéracées",
+        "partieConsommee": "Feuilles",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "epinards",
+      "libelle": "Épinards",
+      "entrees": {
+        "produit": "epinards",
+        "familleBotanique": "Amaranthacées",
+        "partieConsommee": "Feuilles",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "blettes",
+      "libelle": "Blettes",
+      "entrees": {
+        "produit": "blettes",
+        "familleBotanique": "Amaranthacées",
+        "partieConsommee": "Feuilles et pétioles, les côtes",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "kale",
+      "libelle": "Chou kale",
+      "entrees": {
+        "produit": "kale",
+        "familleBotanique": "Brassicacées",
+        "partieConsommee": "Feuilles",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "chou-blanc",
+      "libelle": "Chou blanc ou rouge",
+      "entrees": {
+        "produit": "chou-blanc",
+        "familleBotanique": "Brassicacées",
+        "partieConsommee": "Feuilles de chou",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "chou-rouge",
+      "libelle": "Chou blanc ou rouge",
+      "entrees": {
+        "produit": "chou-rouge",
+        "familleBotanique": "Brassicacées",
+        "partieConsommee": "Feuilles de chou",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "choux-bruxelles",
+      "libelle": "Choux de Bruxelles",
+      "entrees": {
+        "produit": "choux-bruxelles",
+        "familleBotanique": "Brassicacées",
+        "partieConsommee": "Bourgeons latéraux feuillés",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "brocoli",
+      "libelle": "Brocoli",
+      "entrees": {
+        "produit": "brocoli",
+        "familleBotanique": "Brassicacées",
+        "partieConsommee": "Boutons floraux et tiges",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "chou-fleur",
+      "libelle": "Chou-fleur",
+      "entrees": {
+        "produit": "chou-fleur",
+        "familleBotanique": "Brassicacées",
+        "partieConsommee": "Inflorescence immature compacte",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "choucroute",
+      "libelle": "Choucroute nature",
+      "entrees": {
+        "produit": "chou-blanc",
+        "familleBotanique": "Brassicacées",
+        "partieConsommee": "Feuilles de chou",
+        "preparation": "lactofermentee"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
       "id": "patate-douce",
       "libelle": "Patate douce entière",
       "entrees": {
@@ -32,7 +383,10 @@
       "entrees": {
         "produit": "pomme-de-terre",
         "forme": "nature",
-        "surgeleSansAjout": false
+        "surgeleSansAjout": false,
+        "familleBotanique": "Solanacées",
+        "partieConsommee": "Tubercule",
+        "preparation": "nature"
       },
       "attendu": {
         "etat": "decide",
@@ -81,7 +435,10 @@
       "entrees": {
         "produit": "pomme-de-terre",
         "forme": "nature",
-        "surgeleSansAjout": true
+        "surgeleSansAjout": true,
+        "familleBotanique": "Solanacées",
+        "partieConsommee": "Tubercule",
+        "preparation": "nature"
       },
       "attendu": {
         "etat": "decide",
@@ -218,7 +575,10 @@
       "libelle": "Pastèque",
       "entrees": {
         "produit": "pasteque",
-        "forme": "entier"
+        "forme": "entier",
+        "familleBotanique": "Cucurbitacées",
+        "partieConsommee": "Fruit",
+        "preparation": "nature"
       },
       "attendu": {
         "etat": "decide",
@@ -230,7 +590,10 @@
       "libelle": "Melon",
       "entrees": {
         "produit": "melon",
-        "forme": "entier"
+        "forme": "entier",
+        "familleBotanique": "Cucurbitacées",
+        "partieConsommee": "Fruit",
+        "preparation": "nature"
       },
       "attendu": {
         "etat": "decide",
@@ -1547,6 +1910,15 @@
       "rangs": [
         "S",
         "A"
+      ]
+    },
+    {
+      "avant": "chou-blanc",
+      "apres": "choucroute",
+      "variation": "preparation",
+      "rangs": [
+        "D",
+        "D"
       ]
     }
   ],

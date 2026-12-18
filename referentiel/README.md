@@ -6,9 +6,9 @@ Le rang indique à quel point l’aliment vendu correspond aux préférences d�
 
 [Manifeste](../MANIFESTE.md) · [Cas de contrôle pour le futur moteur](controle-v0.1.json) · [Précautions et sources](#precautions)
 
-## Les 93 décisions de référence
+## Les 115 décisions de référence
 
-Le tableau reprend les neuf premiers repères. Les sections [poissons et fruits de mer](#poissons), [œufs](#oeufs), [produits laitiers](#laitages), [fruits](#fruits) et [tubercules](#tubercules) détaillent les arbitrages par famille. Les trois laitages du tableau sont inclus dans les 23 rangs laitiers.
+Le tableau reprend les neuf premiers repères. Les sections [poissons et fruits de mer](#poissons), [œufs](#oeufs), [produits laitiers](#laitages), [fruits](#fruits), [tubercules](#tubercules) et [autres végétaux](#legumes) détaillent les arbitrages par famille. Les trois laitages du tableau sont inclus dans les 23 rangs laitiers.
 
 | Rang | Produit de référence | Ce qui fait la différence |
 |---|---|---|
@@ -234,34 +234,36 @@ Favoriser les aliments entiers. Ranger ici la patate douce par usage culinaire. 
 
 ### 7. Parties consommées et familles botaniques
 
-« Légume » désigne ici un usage en cuisine. Pour chaque produit, distinguer la partie de la plante que l’on mange, sa famille botanique et sa préparation. Le concombre et le melon sont tous deux des fruits de la famille des Cucurbitacées. Dans ce profil, ils peuvent néanmoins recevoir des rangs différents.
+« Légume » désigne un usage en cuisine. Les [cas de contrôle](controle-v0.1.json) distinguent la famille botanique, la partie consommée et la préparation. Le rang attendu reste séparé de ces caractéristiques.
 
-Les **Brassicacées**, aussi appelées **crucifères**, comprennent le radis, les choux et le brocoli. La grille proposée baisse d’un rang les feuilles et les crucifères, une seule fois lorsqu’un produit réunit les deux critères. La choucroute conserve un rang de plus que le chou blanc dans cette proposition. Ces préférences restent à valider et ne mesurent aucun risque sanitaire.
+Une famille ne détermine pas le rang. Chez les Cucurbitacées, le melon et la pastèque sont S, le concombre et la courgette A. Chez les Solanacées, la tomate mûre et la pomme de terre sont A, le poivron et l’aubergine C. La pomme de terre est un tubercule, les trois autres sont des fruits. Voir les [familles botaniques de l’université de Californie](https://ucanr.edu/sites/default/files/2025-03/vegetable_gardening_handbook_for_beginners.pdf#page=16).
+
+Les **Brassicacées**, aussi appelées **crucifères**, comprennent le radis C et les choux D. Le chou blanc et la choucroute nature restent tous deux D. La lactofermentation est enregistrée séparément. Ces rangs expriment les préférences du profil et ne mesurent aucun risque sanitaire.
 
 | Cas | Rang | État | Partie consommée | Famille botanique |
 |---|:---:|---|---|---|
-| Concombre | A | Proposé | Fruit | Cucurbitacées |
-| Courgette | A | Proposé | Fruit | Cucurbitacées |
-| Courges, dont potiron et butternut | A | Proposé | Fruit | Cucurbitacées |
-| Tomate mûre | A | Proposé | Fruit | Solanacées |
-| Poivron | B | Proposé | Fruit | Solanacées |
-| Aubergine | B | Proposé | Fruit | Solanacées |
-| Carotte | A | Proposé | Racine de réserve | Apiacées |
-| Betterave rouge | B | Proposé | Racine et base de la tige épaissies | Amaranthacées |
-| Radis | C | Proposé | Racine et base de la tige épaissies | Brassicacées |
-| Oignon | B | Proposé | Bulbe | Amaryllidacées |
-| Ail | B | Proposé | Bulbe composé de gousses | Amaryllidacées |
-| Asperge | B | Proposé | Jeune pousse, appelée turion | Asparagacées |
-| Poireau | C | Proposé | Gaines des feuilles emboîtées et feuilles vertes | Amaryllidacées |
-| Laitue | C | Proposé | Feuilles | Astéracées |
-| Épinards | D | Proposé | Feuilles | Amaranthacées |
-| Blettes | D | Proposé | Feuilles et pétioles, les côtes | Amaranthacées |
-| Chou kale | D | Proposé | Feuilles | Brassicacées |
-| Chou blanc ou rouge | D | Proposé | Feuilles serrées en pomme | Brassicacées |
-| Choux de Bruxelles | D | Proposé | Bourgeons latéraux feuillés | Brassicacées |
-| Brocoli | D | Proposé | Boutons floraux et tiges | Brassicacées |
-| Chou-fleur | D | Proposé | Inflorescence immature compacte | Brassicacées |
-| Choucroute nature | C | Proposé | Feuilles de chou lactofermentées | Brassicacées |
+| Concombre | A | **Décidé** | Fruit | Cucurbitacées |
+| Courgette | A | **Décidé** | Fruit | Cucurbitacées |
+| Courges, dont potiron et butternut | A | **Décidé** | Fruit | Cucurbitacées |
+| Tomate mûre | A | **Décidé** | Fruit | Solanacées |
+| Poivron | C | **Décidé** | Fruit | Solanacées |
+| Aubergine | C | **Décidé** | Fruit | Solanacées |
+| Carotte | A | **Décidé** | Racine de réserve | Apiacées |
+| Betterave rouge | B | **Décidé** | Racine et base de la tige épaissies | Amaranthacées |
+| Radis | C | **Décidé** | Racine et base de la tige épaissies | Brassicacées |
+| Oignon | D | **Décidé** | Bulbe | Amaryllidacées |
+| Ail | D | **Décidé** | Bulbe composé de gousses | Amaryllidacées |
+| Asperge | D | **Décidé** | Jeune pousse, appelée turion | Asparagacées |
+| Poireau | D | **Décidé** | Gaines des feuilles emboîtées et feuilles vertes | Amaryllidacées |
+| Laitue | D | **Décidé** | Feuilles | Astéracées |
+| Épinards | D | **Décidé** | Feuilles | Amaranthacées |
+| Blettes | D | **Décidé** | Feuilles et pétioles, les côtes | Amaranthacées |
+| Chou kale | D | **Décidé** | Feuilles | Brassicacées |
+| Chou blanc ou rouge | D | **Décidé** | Feuilles serrées en pomme | Brassicacées |
+| Choux de Bruxelles | D | **Décidé** | Bourgeons latéraux feuillés | Brassicacées |
+| Brocoli | D | **Décidé** | Boutons floraux et tiges | Brassicacées |
+| Chou-fleur | D | **Décidé** | Inflorescence immature compacte | Brassicacées |
+| Choucroute nature | D | **Décidé** | Feuilles de chou | Brassicacées |
 
 Les descriptions botaniques s’appuient sur les ressources suivantes — [fruits en botanique, université de Géorgie](https://fieldreport.caes.uga.edu/news/when-is-a-vegetable-really-a-fruit/), [familles, université de Californie](https://ucanr.edu/sites/CEStanislausCo/files/319672.pdf#page=11), [organes végétatifs, Oregon State University](https://extension.oregonstate.edu/catalog/em-9904-vegetative-plant-parts) et [parties comestibles, université du Minnesota](https://open.lib.umn.edu/horticulture/open/download?type=print_pdf#page=53).
 
@@ -384,10 +386,11 @@ Axe transversal applicable aux treize familles. Relever la fonction des ingrédi
 | Entrecôte sans mode d’élevage | Rang en attente | Conserver l’attente. Distinguer une information absente d’un élevage de mauvaise qualité documenté. |
 | Orange Navel de démonstration | S, 9,5/10 | S confirmé pour l’orange entière. La note numérique reste à calibrer. |
 | Avocat Hass de démonstration | B, 7,5/10 | A pour l’avocat entier de référence. Examiner séparément les conditions de production du lot fictif. |
+| Carotte de démonstration | S, 9/10 | A pour la carotte entière dans le référentiel. Revoir la position de la carotte dans le classement des aliments bruts. |
 | Œuf fermier de démonstration | S, 10/10 | Le registre mentionne le pâturage. Vérifier la diversité de la ration ou la qualité de l’élevage fermier avant de reprendre le S. |
 | Saumon frais de démonstration | A, 8/10 | Vérifier les conditions d’élevage avant de retenir A ou B. La fraîcheur seule ne tranche pas. |
 
-La V0.1 est un cahier de référence. Les tests de la démo continuent de décrire la V0.6. Pour la V0.7, rejouer les cas de contrôle à partir de leurs caractéristiques, en masquant le rang attendu. Le calcul doit reproduire les 93 décisions, suspendre les cas incomplets et conserver les résultats lors d’une variation d’usage culinaire ou d’une surgélation sans ajout. Les identifiants des cas, noms de marque et codes-barres ne doivent servir ni de pondération ni de raccourci de notation.
+La V0.1 est un cahier de référence. Les tests de la démo continuent de décrire la V0.6. Pour la V0.7, rejouer les cas de contrôle à partir de leurs caractéristiques, en masquant le rang attendu. Le calcul doit reproduire les 115 décisions, suspendre les cas incomplets et conserver les résultats lors d’une variation d’usage culinaire ou d’une surgélation sans ajout. Les identifiants des cas, noms de marque et codes-barres ne doivent servir ni de pondération ni de raccourci de notation.
 
 ### Historique des arbitrages
 
@@ -404,5 +407,7 @@ La V0.1 est un cahier de référence. Les tests de la démo continuent de décri
 **V0.1 · Revue des fruits.** Les 25 repères validés comprennent l’orange entière et la banane mûre en S, ainsi que la compote sans sucre ajouté en C. Le citron entier reste à trancher. Les rangs partagés entre plusieurs fruits comptent chacun pour une décision.
 
 **V0.1 · Revue des tubercules.** Le fondateur retient A pour la patate douce et l’igname au lieu du S proposé. Les dix autres rangs sont confirmés. Aucun tubercule de cette édition ne reçoit S.
+
+**V0.1 · Revue des autres végétaux.** Le fondateur valide 22 repères. Le poivron et l’aubergine passent de B à C. L’oignon, l’ail et l’asperge passent de B à D. Le poireau, la laitue et la choucroute nature passent de C à D. Les autres rangs proposés sont confirmés.
 
 Pour réviser la méthode, documenter le cas avant et après, les faits qui changent, l’arbitrage du fondateur et les impacts sur le classement et les alternatives. Conserver cette édition comme point de comparaison.
