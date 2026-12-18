@@ -26,8 +26,8 @@
         "filtrationDomestique": true
       },
       "attendu": {
-        "etat": "methode-a-preciser",
-        "rang": null
+        "etat": "decide",
+        "rang": "B"
       }
     },
     {
@@ -55,8 +55,8 @@
         "materiau": "verre"
       },
       "attendu": {
-        "etat": "methode-a-preciser",
-        "rang": null
+        "etat": "decide",
+        "rang": "A"
       }
     },
     {
@@ -69,8 +69,8 @@
         "materiau": "plastique"
       },
       "attendu": {
-        "etat": "methode-a-preciser",
-        "rang": null
+        "etat": "decide",
+        "rang": "B"
       }
     },
     {
@@ -135,8 +135,8 @@
         "alcool": true
       },
       "attendu": {
-        "etat": "methode-a-preciser",
-        "rang": null
+        "etat": "decide",
+        "rang": "Z"
       }
     },
     {
@@ -147,8 +147,8 @@
         "alcool": true
       },
       "attendu": {
-        "etat": "methode-a-preciser",
-        "rang": null
+        "etat": "decide",
+        "rang": "Z"
       }
     },
     {
@@ -157,6 +157,102 @@
       "entrees": {
         "produit": "spiritueux",
         "alcool": true
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "Z"
+      }
+    },
+    {
+      "id": "eau-source",
+      "libelle": "Eau de source potable hors bouteille",
+      "entrees": {
+        "produit": "eau",
+        "potable": true,
+        "origine": "source",
+        "conditionnement": "hors bouteille",
+        "gazeuseNaturellement": false
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "eau-minerale",
+      "libelle": "Eau minérale naturelle potable hors bouteille",
+      "entrees": {
+        "produit": "eau",
+        "potable": true,
+        "origine": "minérale naturelle",
+        "conditionnement": "hors bouteille",
+        "gazeuseNaturellement": false
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "eau-gazeuse",
+      "libelle": "Eau naturellement gazeuse potable hors bouteille",
+      "entrees": {
+        "produit": "eau",
+        "potable": true,
+        "conditionnement": "hors bouteille",
+        "gazeuseNaturellement": true
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "eau-bouteille-inconnue",
+      "libelle": "Eau en bouteille, matériau inconnu",
+      "entrees": {
+        "produit": "eau",
+        "potable": true,
+        "conditionnement": "bouteille",
+        "materiau": null
+      },
+      "attendu": {
+        "etat": "donnee-manquante",
+        "rang": null,
+        "champ": "materiau"
+      }
+    },
+    {
+      "id": "champagne",
+      "libelle": "Champagne avec alcool",
+      "entrees": {
+        "produit": "champagne",
+        "alcool": true
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "Z"
+      }
+    },
+    {
+      "id": "cocktail-alcoolise",
+      "libelle": "Cocktail alcoolisé industriel",
+      "entrees": {
+        "produit": "cocktail",
+        "alcool": true,
+        "fabrication": "industrielle"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "Z"
+      }
+    },
+    {
+      "id": "biere-sans-alcool",
+      "libelle": "Bière sans alcool",
+      "entrees": {
+        "produit": "bière",
+        "alcool": false
       },
       "attendu": {
         "etat": "methode-a-preciser",
@@ -3259,6 +3355,24 @@
     }
   ],
   "comparaisons": [
+    {
+      "avant": "eau-bouteille-verre",
+      "apres": "eau-bouteille-plastique",
+      "variation": "materiau",
+      "rangs": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "avant": "eau-robinet-non-filtree",
+      "apres": "eau-robinet-filtree",
+      "variation": "filtrationDomestique",
+      "rangs": [
+        "C",
+        "B"
+      ]
+    },
     {
       "avant": "miel-brut",
       "apres": "miel-chauffe",

@@ -16,7 +16,7 @@ Le **score ancestral** mesurera la compatibilité avec ce référentiel. La ques
 
 ## Ce que l’on doit comprendre en un scan
 
-La première lecture tient sur un écran. On y voit **l’aliment identifié, son rang S, A, B, C, D ou F, sa note sur 10, la raison principale et la fiabilité des informations utilisées**. Nous empruntons la tier list à la culture du jeu parce qu’elle se lit vite et se partage facilement. Le vocabulaire peut être direct. La personne qui achète le produit doit pouvoir demander pourquoi il a reçu ce rang et obtenir une réponse précise.
+La première lecture tient sur un écran. On y voit **l’aliment identifié, son rang S, A, B, C, D, F ou Z, sa note sur 10, la raison principale et la fiabilité des informations utilisées**. Nous empruntons la tier list à la culture du jeu parce qu’elle se lit vite et se partage facilement. Le vocabulaire peut être direct. La personne qui achète le produit doit pouvoir demander pourquoi il a reçu ce rang et obtenir une réponse précise.
 
 La deuxième lecture explique le calcul. En ouvrant la fiche, on doit pouvoir retrouver les ingrédients ou caractéristiques pris en compte, le poids de chaque critère, les points attribués ou retirés, les sources et la version de la règle. À données, profil et version identiques, le moteur doit rendre le même résultat. Les seuils exacts entre les rangs et les pondérations sont des choix méthodologiques à publier et à éprouver sur des aliments de référence.
 
