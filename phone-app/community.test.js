@@ -29,6 +29,22 @@ function launch(storage = new Map()) {
   return {run,submit,element};
 }
 
+test('L’accueil conserve ses quatre raccourcis et les découvertes après une consultation', () => {
+  const {run} = launch();
+  for (const id of [null,'biscuit','orange','yaourt','miel']) {
+    if (id) run(`visit(get('${id}'))`);
+    const home = run('homeScreen()');
+    const links = [...home.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]);
+    assert.deepEqual(links.slice(0,5),['historique','recos','classement','recherche','classement/bruts']);
+    assert.match(home,/À explorer/);
+    assert.equal(home.includes('Vus récemment'),Boolean(id));
+    assert.equal(home.includes('1 alternative'),Boolean(id));
+    const items = [...home.matchAll(/data-inspect="([^"]+)"/g)].map(m=>m[1]);
+    assert.equal(new Set(items).size,4+run('data.history.length'));
+    assert.equal(items.length,new Set(items).size);
+  }
+});
+
 test('Un fil et sa réponse restent lisibles après relance et le texte reste échappé', () => {
   const storage = new Map();
   const {run,submit,element} = launch(storage);

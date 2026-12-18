@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="app.ancestraly.mobile" android:versionCode="4" android:versionName="0.4">
+    package="app.ancestraly.mobile" android:versionCode="5" android:versionName="0.4.1">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
     <application android:label="Ancestraly" android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:icon="@drawable/ancestraly" android:allowBackup="false" android:usesCleartextTraffic="false">

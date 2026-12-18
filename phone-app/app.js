@@ -250,7 +250,7 @@ const actions={
  menu:()=>modal('Ancestraly',`<button class="sample" data-action="favorites">${icon('star')} Favoris ${icon('right')}</button>
  <button class="sample" data-action="method">${icon('info')} Barème ${icon('right')}</button>
  <button class="sample" data-action="guide">${icon('help')} Mode d’emploi ${icon('right')}</button>
- <p>Démo 0.4 · ${foods.length} fiches fictives<br>Les données restent sur cet appareil.</p>`),
+ <p>Démo 0.4.1 · ${foods.length} fiches fictives<br>Les données restent sur cet appareil.</p>`),
  back:mobileBack,
  prev:()=>choose(foods[(foods.indexOf(selected)+foods.length-1)%foods.length]),
  next:()=>choose(foods[(foods.indexOf(selected)+1)%foods.length]),
@@ -332,21 +332,25 @@ const author=p=>escapeHTML(p.mine?(local.name||'Moi'):p.author);
 const tally=p=>p.votes+(local.votes[p.id]||0);
 const replies=p=>[...p.replies,...(local.comments[p.id]||[]).map(t=>[local.name||'Moi',t])];
 function homeScreen(){
- const recent=data.history.map(get).filter(Boolean);
- const picks=(recent.length?recent:['miel','orange','yaourt','biscuit'].map(get)).slice(0,4);
+ const recent=data.history.map(get).filter(Boolean).slice(0,4);
+ const picks=foods.filter(f=>!recent.includes(f)).slice(0,4);
+ const preview=items=>`<div class="recent">${items.map(f=>`<button data-inspect="${f.id}">${thumb(f)}${rank(score(f.points).rank)}<span>${f.name}</span></button>`).join('')}</div>`;
  const count=alternatives(data.history).length;
  const post=allPosts()[0];
- return `<a class="lookup" href="#recherche">${icon('search')} Rechercher un aliment ${icon('barcode')}</a>
+ return `<div class="shortcuts" role="group" aria-label="Accès rapides">
+   <a href="#historique"><span>${icon('clock')}</span>Historique</a>
+   <a href="#recos"><span>${icon('compare')}${count?`<b aria-label="${count} alternative${count>1?'s':''}">${count}</b>`:''}</span>Recos</a>
+   <a href="#classement"><span>${icon('trophy')}</span>Classement</a>
+   <a href="#recherche"><span>${icon('search')}</span>Recherche</a>
+ </div>
  <a href="#classement/bruts" class="feature">
    <div><small>À DÉCOUVRIR</small><h2>Le top des<br>aliments bruts</h2><span>Voir la tier list ${icon('next')}</span></div>
    <div class="produce" aria-hidden="true">${artwork('orange')}${artwork('avocat')}${artwork('oeuf')}</div>
  </a>
- <div class="shortcuts">
-   <a href="#recos">${icon('compare')}<strong>Mes recos</strong><small>${count?count+' alternative'+(count>1?'s':''):'Comparer les produits'}</small></a>
-   <a href="#classement">${icon('trophy')}<strong>Classements</strong><small>Par catégorie</small></a>
- </div>
- <div class="blockTitle"><h2>${recent.length?'Vus récemment':'À explorer'}</h2><a href="#historique">Historique ${icon('right')}</a></div>
- <div class="recent">${picks.map(f=>`<button data-inspect="${f.id}">${thumb(f)}${rank(score(f.points).rank)}<span>${f.name}</span></button>`).join('')}</div>
+ <div class="blockTitle"><h2>À explorer</h2><a href="#recherche">Tout voir ${icon('right')}</a></div>
+ ${preview(picks)}
+ ${recent.length?`<div class="blockTitle"><h2>Vus récemment</h2><a href="#historique">Historique ${icon('right')}</a></div>
+ ${recent.length<3?recent.map(f=>row(f)).join(''):preview(recent)}`:''}
  <div class="blockTitle"><h2>Dans le forum</h2><a href="#forum">Tout voir ${icon('right')}</a></div>
  <button class="teaser" data-thread="${post.id}"><span class="byline">${avatar(post)}${author(post)} · ${escapeHTML(post.topic)}</span><strong>${escapeHTML(post.title)}</strong></button>`;
 }
@@ -365,7 +369,7 @@ function profileScreen(){
  <div class="group">${item('forum','Mes discussions',mine,'data-action="mine"')}
  ${item('bookmark','Discussions enregistrées',local.pins.length,'data-action="pinned"')}</div>
  <div class="group">${item('info','Barème','','data-action="method"')}${item('help','Mode d’emploi','','data-action="guide"')}</div>
- <p class="caption">Ancestraly 0.4 · Démo hors ligne<br>Les données restent sur cet appareil.</p>`;
+ <p class="caption">Ancestraly 0.4.1 · Démo hors ligne<br>Les données restent sur cet appareil.</p>`;
 }
 function postActions(p){
  const pinned=local.pins.includes(p.id);
