@@ -31,6 +31,32 @@
       }
     },
     {
+      "id": "boeuf-intensif",
+      "libelle": "Bœuf brut issu d’un élevage intensif",
+      "entrees": {
+        "produit": "boeuf",
+        "etat": "brut",
+        "elevage": "intensif"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
+      "id": "poulet-industriel",
+      "libelle": "Poulet brut issu d’un élevage industriel",
+      "entrees": {
+        "produit": "poulet",
+        "etat": "brut",
+        "elevage": "industriel"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
       "id": "fromage-cru",
       "libelle": "Fromage nature au lait cru",
       "entrees": {

@@ -6,13 +6,15 @@ Le rang indique à quel point l’aliment vendu correspond aux préférences d�
 
 [Manifeste](../MANIFESTE.md) · [Cas de contrôle pour le futur moteur](controle-v0.1.json) · [Précautions et sources](#precautions)
 
-## Les sept décisions de départ
+## Les neuf décisions de départ
 
 | Rang | Produit de référence | Ce qui fait la différence |
 |---|---|---|
 | **S** | Côte de bœuf brute, animal nourri à l’herbe | Élevage de qualité documenté |
 | **A** | Côte de bœuf brute, ration mixte herbe et céréales | Même qualité d’élevage que le cas S |
 | **A** | Fromage au lait cru | Repère pour un fromage nature |
+| **B** | Bœuf brut issu d’un élevage intensif | Viande nature, mode d’élevage connu |
+| **B** | Poulet brut issu d’un élevage industriel | Viande nature, sans panure ni préparation |
 | **B** | Fromage au lait pasteurisé | Comparaison à type de fromage équivalent |
 | **C** | Yaourt nature au lait pasteurisé | Lait et ferments, sans sucre ajouté |
 | **D** | Pâtes de blé simples | Semoule de blé dur et eau suffisent pour ce cas |
@@ -39,11 +41,11 @@ Le rang indique à quel point l’aliment vendu correspond aux préférences d�
 >
 > À conditions comparables, une ration à l’herbe correspond à S et une ration mixte à A.
 
-Une mention de pâturage renseigne sur l’accès à l’extérieur. Elle ne suffit pas pour déduire la ration sur toute la vie. Une mention « grass-fed » seule laisse ouvertes les conditions d’élevage. Pour les deux exemples de bœuf, la qualité de l’élevage est une hypothèse du cas de référence. Les justificatifs admissibles restent à définir.
+Une mention de pâturage renseigne sur l’accès à l’extérieur. Elle ne suffit pas pour déduire la ration sur toute la vie. Une mention « grass-fed » seule laisse ouvertes les conditions d’élevage. Pour les exemples de bœuf S et A, la qualité de l’élevage est une hypothèse du cas de référence. Les justificatifs admissibles restent à définir.
 
 ## Revue des 14 thèmes
 
-Les 13 familles et le thème transversal des procédés rassemblent 46 cas. **Décidé** reprend les arbitrages du fondateur. **Proposé** indique une piste à discuter, exclue du calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
+Les 13 familles et le thème transversal des procédés rassemblent 54 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
 
 [1. Viandes et abats](#viandes) · [2. Poissons et fruits de mer](#poissons) · [3. Œufs](#oeufs) · [4. Produits laitiers](#laitages) · [5. Fruits](#fruits) · [6. Tubercules et racines féculentes](#tubercules) · [7. Légumes](#legumes) · [8. Céréales et produits céréaliers](#cereales) · [9. Légumineuses](#legumineuses) · [10. Graines et oléagineux](#graines) · [11. Matières grasses](#matieres-grasses) · [12. Sucres, miel et confiseries](#sucres) · [13. Boissons](#boissons) · [14. Additifs et transformations](#procedes)
 
@@ -57,9 +59,17 @@ Privilégier la pièce brute et documenter séparément ce que mange l’animal 
 |---|:---:|---|---|
 | Côte de bœuf brute, animal nourri à l’herbe, élevage de qualité documenté | S | **Décidé** | La pièce brute, la ration à l’herbe et les conditions d’élevage réunissent les critères recherchés. |
 | Même côte de bœuf, même qualité documentée, ration mixte herbe et céréales | A | **Décidé** | Seule la ration change. Elle fait perdre un rang. |
-| Côte de bœuf brute, alimentation de l’animal inconnue | — | Donnée manquante | Demander ce que mangeait l’animal. La pièce seule ne tranche pas entre S et A. |
+| Bœuf brut issu d’un élevage intensif | B | **Décidé** | Le mode d’élevage limite le rang de cette pièce nature. |
+| Poulet brut issu d’un élevage industriel | B | **Décidé** | Le B concerne la viande nature. Une préparation panée demande sa propre analyse. |
+| Côte de bœuf brute, alimentation de l’animal inconnue | — | Donnée manquante | Pour un élevage de qualité documenté, demander la ration afin de départager S et A. Une absence d’information ne justifie jamais B par défaut. |
 | Côte avec mention « grass-fed » seule, conditions de vie inconnues | — | Donnée manquante | Rechercher un justificatif sur les conditions de vie. L’alimentation renseigne un seul volet. |
-| Foie de bœuf brut, ration à l’herbe et élevage documentés | S | Proposé | Tester si un abat bénéficie du même rang que la côte. |
+| Foie de bœuf brut, ration à l’herbe et élevage documentés | S | Accord de principe | Confirmer les mêmes critères que pour la côte. |
+| Cœur et autres abats de qualité | S | Accord de principe | Préciser les espèces et les conditions d’élevage. |
+| Agneau élevé à l’herbe | S | Accord de principe | Préciser les preuves sur la ration et les conditions de vie. |
+| Gibier sauvage | S | Accord de principe | Définir les critères de provenance. |
+| Poulet fermier plein air | A | Accord de principe | Vérifier les conditions d’accès à l’extérieur. |
+| Porc plein air | A | Accord de principe | Préciser les critères de qualité d’élevage. |
+| Nuggets industriels | F | Accord de principe | Examiner la recette et les procédés de fabrication. |
 | Bœuf nourri à l’herbe, atteintes au bien-être documentées | — | À trancher | Le critère éthique s’oppose au S. Définir la gravité et le plafond de rang avant de noter. |
 
 **Question ouverte** — Quel niveau de preuve faut-il pour distinguer herbe toute la vie, finition à l’herbe et ration mixte ?
@@ -268,10 +278,12 @@ Axe transversal applicable aux treize familles. Relever la fonction des ingrédi
 | Orange Navel de démonstration | S, 9,5/10 | A proposé pour une orange entière de référence. Préciser ce qui permettrait S. |
 | Œuf fermier de démonstration | S, 10/10 | S proposé sous conditions. Établir ce qui prouve la qualité de vie des poules. |
 
-La V0.1 est un cahier de référence. Les tests de la démo continuent de décrire la V0.6. Pour la V0.7, rejouer les cas de contrôle à partir de leurs caractéristiques, en masquant le rang attendu. Le calcul doit retrouver les sept rangs, suspendre les cas incomplets et conserver les résultats quand seule la cuisson domestique change. Les identifiants des cas, noms de marque et codes-barres ne doivent servir ni de pondération ni de raccourci de notation.
+La V0.1 est un cahier de référence. Les tests de la démo continuent de décrire la V0.6. Pour la V0.7, rejouer les cas de contrôle à partir de leurs caractéristiques, en masquant le rang attendu. Le calcul doit reproduire les neuf décisions, suspendre les cas incomplets et conserver les résultats quand seule la cuisson domestique change. Les identifiants des cas, noms de marque et codes-barres ne doivent servir ni de pondération ni de raccourci de notation.
 
 ### Historique des arbitrages
 
 **V0.1 · 18 décembre 2026.** Le yaourt nature au lait pasteurisé passe de l’hypothèse B à C. Les fromages au lait cru et au lait pasteurisé ont deux repères distincts, A et B. La ration mixte à qualité d’élevage égale fixe A, un rang sous le bœuf à l’herbe. Les pâtes de blé simples sont D dès la recette semoule et eau. Cette décision remplace la fourchette C ou D envisagée au départ.
+
+**V0.1 · Revue des viandes.** Le fondateur fixe le bœuf intensif et le poulet industriel à B pour les viandes brutes. Ces décisions remplacent les propositions initiales C et D respectivement. Les autres suggestions de cette revue restent à confirmer individuellement.
 
 Pour réviser la méthode, documenter le cas avant et après, les faits qui changent, l’arbitrage du fondateur et les impacts sur le classement et les alternatives. Conserver cette édition comme point de comparaison.
