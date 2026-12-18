@@ -3,6 +3,537 @@
   "objet": "Cas de référence pour la conception du moteur. Seul le champ « entrees » est présenté au calcul. Aucun score numérique approuvé.",
   "cas": [
     {
+      "id": "suif-herbe",
+      "libelle": "Graisse de bœuf grass-fed (suif)",
+      "entrees": {
+        "produit": "suif de bœuf",
+        "ration": "herbe"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "moelle-herbe",
+      "libelle": "Moelle osseuse de bœuf grass-fed",
+      "entrees": {
+        "produit": "moelle de bœuf",
+        "ration": "herbe"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "suif",
+      "libelle": "Graisse de bœuf classique (suif)",
+      "entrees": {
+        "produit": "suif de bœuf",
+        "ration": "classique"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "graisse-agneau",
+      "libelle": "Graisse d’agneau",
+      "entrees": {
+        "produit": "graisse animale",
+        "espece": "agneau",
+        "composition": "pure"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "graisse-canard",
+      "libelle": "Graisse de canard",
+      "entrees": {
+        "produit": "graisse animale",
+        "espece": "canard",
+        "composition": "pure"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
+      "id": "graisse-oie",
+      "libelle": "Graisse d’oie",
+      "entrees": {
+        "produit": "graisse animale",
+        "espece": "oie",
+        "composition": "pure"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
+      "id": "graisse-poulet",
+      "libelle": "Graisse de poulet",
+      "entrees": {
+        "produit": "graisse animale",
+        "espece": "poulet",
+        "composition": "pure"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "saindoux-plein-air",
+      "libelle": "Saindoux de porc élevé en plein air",
+      "entrees": {
+        "produit": "saindoux",
+        "elevage": "plein air"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
+      "id": "saindoux-raffine",
+      "libelle": "Saindoux industriel raffiné",
+      "entrees": {
+        "produit": "saindoux",
+        "raffinage": "industriel"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "huile-olive",
+      "libelle": "Huile d’olive vierge extra",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "olive",
+        "raffinage": "aucun",
+        "qualite": "vierge extra"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
+      "id": "huile-coco",
+      "libelle": "Huile de coco vierge",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "coco",
+        "raffinage": "aucun",
+        "qualite": "vierge"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
+      "id": "huile-avocat",
+      "libelle": "Huile d’avocat vierge",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "avocat",
+        "raffinage": "aucun",
+        "qualite": "vierge"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
+      "id": "huile-palme",
+      "libelle": "Huile de palme rouge non raffinée",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "palme",
+        "raffinage": "aucun",
+        "qualite": "rouge non raffinée"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "huile-macadamia",
+      "libelle": "Huile de macadamia vierge",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "macadamia",
+        "raffinage": "aucun",
+        "qualite": "vierge"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "huile-olive-raffinee",
+      "libelle": "Huile d’olive raffinée",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "olive",
+        "raffinage": "raffiné"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "huile-coco-raffinee",
+      "libelle": "Huile de coco raffinée",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "coco",
+        "raffinage": "raffiné"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "huile-palme-raffinee",
+      "libelle": "Huile de palme raffinée",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "palme",
+        "raffinage": "raffiné"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "huile-noix",
+      "libelle": "Huile de noix non raffinée",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "noix",
+        "raffinage": "aucun"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "huile-lin",
+      "libelle": "Huile de lin non raffinée",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "lin",
+        "raffinage": "aucun"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "huile-sesame",
+      "libelle": "Huile de sésame non raffinée",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "sésame",
+        "raffinage": "aucun"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "huile-colza",
+      "libelle": "Huile de colza non raffinée",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "colza",
+        "raffinage": "aucun"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "huile-tournesol",
+      "libelle": "Huile de tournesol non raffinée",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "tournesol",
+        "raffinage": "aucun"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "huile-arachide",
+      "libelle": "Huile d’arachide non raffinée",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "arachide",
+        "raffinage": "aucun"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "huile-soja",
+      "libelle": "Huile de soja non raffinée",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "soja",
+        "raffinage": "aucun"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "huile-mais",
+      "libelle": "Huile de maïs non raffinée",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "maïs",
+        "raffinage": "aucun"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "huile-pepins-raisin",
+      "libelle": "Huile de pépins de raisin non raffinée",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "pépins de raisin",
+        "raffinage": "aucun"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "huile-coton",
+      "libelle": "Huile de coton non raffinée",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "coton",
+        "raffinage": "aucun"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "huile-noix-raffinee",
+      "libelle": "Huiles de graines raffinées industriellement",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "noix",
+        "raffinage": "industriel"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
+      "id": "huile-lin-raffinee",
+      "libelle": "Huiles de graines raffinées industriellement",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "lin",
+        "raffinage": "industriel"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
+      "id": "huile-sesame-raffinee",
+      "libelle": "Huiles de graines raffinées industriellement",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "sésame",
+        "raffinage": "industriel"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
+      "id": "huile-colza-raffinee",
+      "libelle": "Huiles de graines raffinées industriellement",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "colza",
+        "raffinage": "industriel"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
+      "id": "huile-tournesol-raffinee",
+      "libelle": "Huiles de graines raffinées industriellement",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "tournesol",
+        "raffinage": "industriel"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
+      "id": "huile-arachide-raffinee",
+      "libelle": "Huiles de graines raffinées industriellement",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "arachide",
+        "raffinage": "industriel"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
+      "id": "huile-soja-raffinee",
+      "libelle": "Huiles de graines raffinées industriellement",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "soja",
+        "raffinage": "industriel"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
+      "id": "huile-mais-raffinee",
+      "libelle": "Huiles de graines raffinées industriellement",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "maïs",
+        "raffinage": "industriel"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
+      "id": "huile-pepins-raisin-raffinee",
+      "libelle": "Huiles de graines raffinées industriellement",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "pépins de raisin",
+        "raffinage": "industriel"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
+      "id": "huile-coton-raffinee",
+      "libelle": "Huiles de graines raffinées industriellement",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "coton",
+        "raffinage": "industriel"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
+      "id": "huile-tournesol-inconnue",
+      "libelle": "Huile de tournesol, raffinage inconnu",
+      "entrees": {
+        "produit": "huile",
+        "matierePremiere": "tournesol",
+        "raffinage": null
+      },
+      "attendu": {
+        "etat": "donnee-manquante",
+        "rang": null,
+        "champ": "raffinage"
+      }
+    },
+    {
+      "id": "margarine",
+      "libelle": "Margarine industrielle",
+      "entrees": {
+        "produit": "margarine",
+        "fabrication": "industrielle"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
+      "id": "melange-tartiner",
+      "libelle": "Mélange industriel de matières grasses à tartiner",
+      "entrees": {
+        "produit": "mélange de matières grasses à tartiner",
+        "fabrication": "industrielle"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
+      "id": "graisse-hydrogenee-partielle",
+      "libelle": "Graisse partiellement hydrogénée",
+      "entrees": {
+        "produit": "graisse",
+        "hydrogenation": "partielle"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
       "id": "tournesol",
       "libelle": "Graines de tournesol nature",
       "entrees": {
@@ -2305,6 +2836,105 @@
     }
   ],
   "comparaisons": [
+    {
+      "avant": "suif",
+      "apres": "suif-herbe",
+      "variation": "ration",
+      "rangs": [
+        "A",
+        "S"
+      ]
+    },
+    {
+      "avant": "huile-noix",
+      "apres": "huile-noix-raffinee",
+      "variation": "raffinage",
+      "rangs": [
+        "D",
+        "F"
+      ]
+    },
+    {
+      "avant": "huile-lin",
+      "apres": "huile-lin-raffinee",
+      "variation": "raffinage",
+      "rangs": [
+        "D",
+        "F"
+      ]
+    },
+    {
+      "avant": "huile-sesame",
+      "apres": "huile-sesame-raffinee",
+      "variation": "raffinage",
+      "rangs": [
+        "D",
+        "F"
+      ]
+    },
+    {
+      "avant": "huile-colza",
+      "apres": "huile-colza-raffinee",
+      "variation": "raffinage",
+      "rangs": [
+        "D",
+        "F"
+      ]
+    },
+    {
+      "avant": "huile-tournesol",
+      "apres": "huile-tournesol-raffinee",
+      "variation": "raffinage",
+      "rangs": [
+        "D",
+        "F"
+      ]
+    },
+    {
+      "avant": "huile-arachide",
+      "apres": "huile-arachide-raffinee",
+      "variation": "raffinage",
+      "rangs": [
+        "D",
+        "F"
+      ]
+    },
+    {
+      "avant": "huile-soja",
+      "apres": "huile-soja-raffinee",
+      "variation": "raffinage",
+      "rangs": [
+        "D",
+        "F"
+      ]
+    },
+    {
+      "avant": "huile-mais",
+      "apres": "huile-mais-raffinee",
+      "variation": "raffinage",
+      "rangs": [
+        "D",
+        "F"
+      ]
+    },
+    {
+      "avant": "huile-pepins-raisin",
+      "apres": "huile-pepins-raisin-raffinee",
+      "variation": "raffinage",
+      "rangs": [
+        "D",
+        "F"
+      ]
+    },
+    {
+      "avant": "huile-coton",
+      "apres": "huile-coton-raffinee",
+      "variation": "raffinage",
+      "rangs": [
+        "D",
+        "F"
+      ]
+    },
     {
       "avant": "sesame",
       "apres": "tahini",

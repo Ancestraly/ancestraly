@@ -6,9 +6,9 @@ Le rang indique à quel point l’aliment vendu correspond aux préférences d�
 
 [Manifeste](../MANIFESTE.md) · [Cas de contrôle pour le futur moteur](controle-v0.1.json) · [Précautions et sources](#precautions)
 
-## Les 157 décisions de référence
+## Les 188 décisions de référence
 
-Le tableau reprend les neuf premiers repères. Les sections [poissons et fruits de mer](#poissons), [œufs](#oeufs), [produits laitiers](#laitages), [fruits](#fruits), [tubercules](#tubercules), [autres végétaux](#legumes), [légumineuses](#legumineuses) et [graines, fruits à coque et pseudo-céréales](#graines) détaillent les arbitrages par famille. Les trois laitages du tableau sont inclus dans les 23 rangs laitiers.
+Le tableau reprend les neuf premiers repères. Les sections [poissons et fruits de mer](#poissons), [œufs](#oeufs), [produits laitiers](#laitages), [fruits](#fruits), [tubercules](#tubercules), [autres végétaux](#legumes), [légumineuses](#legumineuses), [graines, fruits à coque et pseudo-céréales](#graines) et [matières grasses](#matieres-grasses) détaillent les arbitrages par famille. Les trois laitages du tableau sont inclus dans les 23 rangs laitiers.
 
 | Rang | Produit de référence | Ce qui fait la différence |
 |---|---|---|
@@ -47,7 +47,7 @@ Une mention de pâturage renseigne sur l’accès à l’extérieur. Elle ne suf
 
 ## Revue des 14 thèmes
 
-Les 13 familles et le thème transversal des procédés rassemblent 208 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
+Les 13 familles et le thème transversal des procédés rassemblent 238 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
 
 [1. Viandes et abats](#viandes) · [2. Poissons et fruits de mer](#poissons) · [3. Œufs](#oeufs) · [4. Produits laitiers](#laitages) · [5. Fruits](#fruits) · [6. Tubercules et racines féculentes](#tubercules) · [7. Parties consommées et familles botaniques](#legumes) · [8. Céréales et produits céréaliers](#cereales) · [9. Légumineuses](#legumineuses) · [10. Graines, fruits à coque et pseudo-céréales](#graines) · [11. Matières grasses](#matieres-grasses) · [12. Sucres, miel et confiseries](#sucres) · [13. Boissons](#boissons) · [14. Additifs et transformations](#procedes)
 
@@ -191,7 +191,7 @@ Favoriser le fruit entier. Distinguer une découpe, un séchage sans ajout, une 
 | Kiwi | A | **Décidé** | Les pépins présents naturellement restent dans le fruit. |
 | Cerise | A | **Décidé** | Fruit entier. |
 | Figue fraîche | A | **Décidé** | Distinguer la figue séchée. |
-| Avocat | A | **Décidé** | Le rang concerne le fruit, son huile est à étudier séparément. |
+| Avocat | A | **Décidé** | Le fruit vaut A et [son huile vierge](#matieres-grasses) vaut B. |
 | Dattes entières | A | **Décidé** | Un séchage déclaré pose la question du chevauchement avec les fruits séchés. |
 | Citron entier | — | À trancher | Rang en discussion. Une préférence gustative ne suffit pas à établir un risque sanitaire. |
 | Fruits séchés sans ajout | B | **Décidé** | Séchage sans sucre ni autre ingrédient ajouté. |
@@ -370,14 +370,63 @@ Dans cette édition, la macadamia et la châtaigne ont le meilleur rang du group
 
 ### 11. Matières grasses
 
-Identifier la matière première, l’extraction, le raffinage et les mélanges. Examiner séparément graisses animales, huiles de fruits et huiles de graines. Les rangs du beurre et du ghee figurent dans les [produits laitiers](#laitages).
+**Une huile de graines raffinée industriellement est classée directement F.** Vérifier le procédé sur l’étiquette ou la fiche du fabricant. Si seul le nom de la graine est connu, suspendre le classement. La présence d’une huile dans une recette ne transfère pas automatiquement son rang au produit fini. Les sardines à l’huile de tournesol restent C et les frites industrielles préfrites dans une huile de graines restent D.
+
+#### Graisses animales
+
+Les [produits laitiers](#laitages) couvrent déjà le beurre cru grass-fed (S), le beurre cru classique (A), le beurre pasteurisé (B) et le ghee traditionnel (B).
 
 | Cas | Rang | État | Justification ou information à obtenir |
 |---|:---:|---|---|
-| Huile d’olive vierge extra | B | Proposé | Tester séparément une huile issue de la pulpe du fruit. |
-| Huile de tournesol raffinée | D | Proposé | Cumule une origine graine et un raffinage. Leur poids relatif reste ouvert. |
+| Graisse de bœuf grass-fed (suif) | S | **Décidé** | Alimentation à l’herbe documentée. |
+| Moelle osseuse de bœuf grass-fed | S | **Décidé** | Même condition sur l’alimentation que pour le suif S. |
+| Graisse de bœuf classique (suif) | A | **Décidé** | Repère classique, sans revendication grass-fed. |
+| Graisse d’agneau | A | **Décidé** | Graisse seule, sans mélange. |
+| Graisse de canard | B | **Décidé** | Graisse seule, sans mélange. |
+| Graisse d’oie | B | **Décidé** | Graisse seule, sans mélange. |
+| Graisse de poulet | C | **Décidé** | Graisse seule, sans mélange. |
+| Saindoux de porc élevé en plein air | B | **Décidé** | Élevage en plein air documenté. |
+| Saindoux industriel raffiné | C | **Décidé** | Repère spécifique au saindoux. |
 
-**Question ouverte** — Où placer le suif et l’huile d’olive vierge par rapport aux beurres et au ghee ?
+#### Huiles issues de la pulpe des fruits
+
+| Cas | Rang | État | Justification ou information à obtenir |
+|---|:---:|---|---|
+| Huile d’olive vierge extra | B | **Décidé** | Qualité indiquée sur la fiche du produit. |
+| Huile de coco vierge | B | **Décidé** | Qualité indiquée sur la fiche du produit. |
+| Huile d’avocat vierge | B | **Décidé** | Qualité indiquée sur la fiche du produit. |
+| Huile de palme rouge non raffinée | C | **Décidé** | Qualité indiquée sur la fiche du produit. |
+| Huile d’olive raffinée | C | **Décidé** | Huile issue de la pulpe du fruit. |
+| Huile de coco raffinée | C | **Décidé** | Huile issue de la pulpe du fruit. |
+| Huile de palme raffinée | D | **Décidé** | Huile issue de la pulpe du fruit. |
+
+#### Huiles de graines et autres oléagineux
+
+| Cas | Rang | État | Justification ou information à obtenir |
+|---|:---:|---|---|
+| Huile de macadamia vierge | C | **Décidé** | L’huile vierge se distingue de la noix entière, classée B. |
+| Huile de noix non raffinée | D | **Décidé** | Huile seule, sans raffinage. |
+| Huile de lin non raffinée | D | **Décidé** | Huile seule, sans raffinage. |
+| Huile de sésame non raffinée | D | **Décidé** | Huile seule, sans raffinage. |
+| Huile de colza non raffinée | D | **Décidé** | Huile seule, sans raffinage. |
+| Huile de tournesol non raffinée | D | **Décidé** | Huile seule, sans raffinage. |
+| Huile d’arachide non raffinée | D | **Décidé** | Huile seule, sans raffinage. |
+| Huile de soja non raffinée | D | **Décidé** | Huile seule, sans raffinage. |
+| Huile de maïs non raffinée | D | **Décidé** | Huile seule, sans raffinage. |
+| Huile de pépins de raisin non raffinée | D | **Décidé** | Huile seule, sans raffinage. |
+| Huile de coton non raffinée | D | **Décidé** | Huile seule, sans raffinage. |
+| Huiles de graines raffinées industriellement | F | **Décidé** | Raffinage industriel établi pour l’huile vendue seule. |
+| Huile de tournesol, raffinage inconnu | — | Donnée manquante | Demander la fiche du fabricant ou une mention précise du procédé. |
+
+#### Autres matières grasses industrielles
+
+| Cas | Rang | État | Justification ou information à obtenir |
+|---|:---:|---|---|
+| Margarine industrielle | F | **Décidé** | Margarine vendue comme telle. |
+| Mélange industriel de matières grasses à tartiner | F | **Décidé** | Le rang porte sur le mélange fini. |
+| Graisse partiellement hydrogénée | F | **Décidé** | Hydrogénation partielle explicitement indiquée. |
+
+**Repère nutritionnel distinct.** Les rangs expriment les préférences d’Ancestraly. [Santé publique France recommande de privilégier les huiles de colza, de noix et d’olive](https://www.mangerbouger.fr/l-essentiel/les-recommandations-sur-l-alimentation-l-activite-physique-et-la-sedentarite/aller-vers/aller-vers-l-huile-de-colza-de-noix-et-d-olive). Cette recommandation générale ne distingue pas ici les procédés de raffinage.
 
 <a id="sucres"></a>
 
@@ -449,7 +498,7 @@ Axe transversal applicable aux treize familles. Relever la fonction des ingrédi
 | Œuf fermier de démonstration | S, 10/10 | Le registre mentionne le pâturage. Vérifier la diversité de la ration ou la qualité de l’élevage fermier avant de reprendre le S. |
 | Saumon frais de démonstration | A, 8/10 | Vérifier les conditions d’élevage avant de retenir A ou B. La fraîcheur seule ne tranche pas. |
 
-La V0.1 est un cahier de référence. Les tests de la démo continuent de décrire la V0.6. Pour la V0.7, rejouer les cas de contrôle à partir de leurs caractéristiques, en masquant le rang attendu. Le calcul doit reproduire les 157 décisions, suspendre les cas incomplets et conserver les résultats lors d’une variation d’usage culinaire ou d’une surgélation sans ajout. Les identifiants des cas, noms de marque et codes-barres ne doivent servir ni de pondération ni de raccourci de notation.
+La V0.1 est un cahier de référence. Les tests de la démo continuent de décrire la V0.6. Pour la V0.7, rejouer les cas de contrôle à partir de leurs caractéristiques, en masquant le rang attendu. Le calcul doit reproduire les 188 décisions, suspendre les cas incomplets et conserver les résultats lors d’une variation d’usage culinaire ou d’une surgélation sans ajout. Les identifiants des cas, noms de marque et codes-barres ne doivent servir ni de pondération ni de raccourci de notation.
 
 ### Historique des arbitrages
 
@@ -474,5 +523,7 @@ La V0.1 est un cahier de référence. Les tests de la démo continuent de décri
 **V0.1 · Revue des légumineuses.** Les 21 rangs sont retenus, dont cinq C, quatorze D et deux F. Les pâtes de lentilles rejoignent les lentilles vertes et corail en D. Les pâtes de riz restent en discussion dans la section céréales.
 
 **V0.1 · Graines, fruits à coque et pseudo-céréales.** Les 21 repères sont retenus, dont deux B, cinq C et quatorze D. Les rangs expriment une préférence de classement et ne constituent pas une conclusion clinique.
+
+**V0.1 · Revue des matières grasses.** Les 31 nouveaux repères complètent les quatre rangs déjà validés pour les beurres et le ghee. L’huile d’olive vierge extra vaut B. Le raffinage industriel attesté suffit à classer une huile de graines en F. Dix comparaisons isolent le raffinage et un cas sans indication de procédé reste en attente.
 
 Pour réviser la méthode, documenter le cas avant et après, les faits qui changent, l’arbitrage du fondateur et les impacts sur le classement et les alternatives. Conserver cette édition comme point de comparaison.
