@@ -3,6 +3,386 @@
   "objet": "Cas de référence pour la conception du moteur. Seul le champ « entrees » est présenté au calcul. Aucun score numérique approuvé.",
   "cas": [
     {
+      "id": "mangue",
+      "libelle": "Mangue",
+      "entrees": {
+        "produit": "mangue",
+        "forme": "entier"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "papaye",
+      "libelle": "Papaye",
+      "entrees": {
+        "produit": "papaye",
+        "forme": "entier"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "banane-mure",
+      "libelle": "Banane mûre",
+      "entrees": {
+        "produit": "banane",
+        "forme": "entier",
+        "maturite": "mure"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "orange",
+      "libelle": "Orange entière",
+      "entrees": {
+        "produit": "orange",
+        "forme": "entier"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "mandarine",
+      "libelle": "Mandarine",
+      "entrees": {
+        "produit": "mandarine",
+        "forme": "entier"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "pasteque",
+      "libelle": "Pastèque",
+      "entrees": {
+        "produit": "pasteque",
+        "forme": "entier"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "melon",
+      "libelle": "Melon",
+      "entrees": {
+        "produit": "melon",
+        "forme": "entier"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "ananas",
+      "libelle": "Ananas",
+      "entrees": {
+        "produit": "ananas",
+        "forme": "entier"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "noix-coco",
+      "libelle": "Noix de coco fraîche",
+      "entrees": {
+        "produit": "noix-de-coco",
+        "forme": "fraiche"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "raisin",
+      "libelle": "Raisin",
+      "entrees": {
+        "produit": "raisin",
+        "forme": "entier"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "pomme",
+      "libelle": "Pomme",
+      "entrees": {
+        "produit": "pomme",
+        "forme": "entier"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "poire",
+      "libelle": "Poire",
+      "entrees": {
+        "produit": "poire",
+        "forme": "entier"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "peche",
+      "libelle": "Pêche ou nectarine",
+      "entrees": {
+        "produit": "peche",
+        "forme": "entier"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "nectarine",
+      "libelle": "Pêche ou nectarine",
+      "entrees": {
+        "produit": "nectarine",
+        "forme": "entier"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "fraise",
+      "libelle": "Fraise, framboise ou myrtille",
+      "entrees": {
+        "produit": "fraise",
+        "forme": "entier"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "framboise",
+      "libelle": "Fraise, framboise ou myrtille",
+      "entrees": {
+        "produit": "framboise",
+        "forme": "entier"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "myrtille",
+      "libelle": "Fraise, framboise ou myrtille",
+      "entrees": {
+        "produit": "myrtille",
+        "forme": "entier"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "kiwi",
+      "libelle": "Kiwi",
+      "entrees": {
+        "produit": "kiwi",
+        "forme": "entier"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "cerise",
+      "libelle": "Cerise",
+      "entrees": {
+        "produit": "cerise",
+        "forme": "entier"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "figue",
+      "libelle": "Figue fraîche",
+      "entrees": {
+        "produit": "figue",
+        "forme": "fraiche"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "avocat",
+      "libelle": "Avocat",
+      "entrees": {
+        "produit": "avocat",
+        "forme": "entier"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "dattes",
+      "libelle": "Dattes entières",
+      "entrees": {
+        "produit": "datte",
+        "forme": "entier"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "citron",
+      "libelle": "Citron entier",
+      "entrees": {
+        "produit": "citron",
+        "forme": "entier"
+      },
+      "attendu": {
+        "etat": "methode-a-preciser",
+        "rang": null
+      }
+    },
+    {
+      "id": "fruits-seches",
+      "libelle": "Fruits séchés sans ajout",
+      "entrees": {
+        "produit": "fruit",
+        "forme": "seche",
+        "ajouts": false
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
+      "id": "jus-frais",
+      "libelle": "Jus fraîchement pressé",
+      "entrees": {
+        "produit": "fruit",
+        "forme": "jus-fraichement-presse",
+        "ajouts": false
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
+      "id": "compote",
+      "libelle": "Compote sans sucre ajouté",
+      "entrees": {
+        "produit": "fruit",
+        "forme": "compote",
+        "sucreAjoute": false
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "pur-jus",
+      "libelle": "Pur jus industriel pasteurisé",
+      "entrees": {
+        "produit": "fruit",
+        "forme": "pur-jus-industriel-pasteurise",
+        "ajouts": false
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "fruits-sirop",
+      "libelle": "Fruits au sirop",
+      "entrees": {
+        "produit": "fruit",
+        "forme": "au-sirop"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "nectar-sucre",
+      "libelle": "Nectar industriel sucré",
+      "entrees": {
+        "produit": "fruit",
+        "forme": "nectar-industriel",
+        "sucreAjoute": true
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "orange-decoupee",
+      "libelle": "Orange pelée et découpée sans ajout",
+      "entrees": {
+        "produit": "orange",
+        "forme": "decoupee",
+        "ajouts": false
+      },
+      "attendu": {
+        "etat": "methode-a-preciser",
+        "rang": null
+      }
+    },
+    {
+      "id": "datte-sechee",
+      "libelle": "Datte entière vendue séchée sans ajout",
+      "entrees": {
+        "produit": "datte",
+        "forme": "entiere-sechee",
+        "ajouts": false
+      },
+      "attendu": {
+        "etat": "methode-a-preciser",
+        "rang": null
+      }
+    },
+    {
       "id": "oeuf-paturage",
       "libelle": "Œufs de poules au pâturage, alimentation diversifiée",
       "entrees": {
@@ -858,6 +1238,15 @@
   ],
   "comparaisons": [
     {
+      "avant": "jus-frais",
+      "apres": "pur-jus",
+      "variation": "forme",
+      "rangs": [
+        "B",
+        "C"
+      ]
+    },
+    {
       "avant": "oeuf-sol",
       "apres": "oeuf-cage",
       "variation": "elevage",
@@ -994,6 +1383,24 @@
     }
   ],
   "invariants": [
+    {
+      "cas": "fraise",
+      "champHorsCalcul": "surgeleSansAjout",
+      "valeurs": [
+        false,
+        true
+      ],
+      "rang": "A"
+    },
+    {
+      "cas": "pomme",
+      "champHorsCalcul": "cuissonDomestique",
+      "valeurs": [
+        "aucune",
+        "compote-maison"
+      ],
+      "rang": "A"
+    },
     {
       "cas": "boeuf-herbe",
       "champHorsCalcul": "cuissonDomestique",

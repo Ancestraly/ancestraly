@@ -6,9 +6,9 @@ Le rang indique à quel point l’aliment vendu correspond aux préférences d�
 
 [Manifeste](../MANIFESTE.md) · [Cas de contrôle pour le futur moteur](controle-v0.1.json) · [Précautions et sources](#precautions)
 
-## Les 56 décisions de référence
+## Les 81 décisions de référence
 
-Le tableau reprend les neuf premiers repères. Les sections [poissons et fruits de mer](#poissons), [œufs](#oeufs) et [produits laitiers](#laitages) détaillent les arbitrages par famille. Les trois laitages du tableau sont inclus dans les 23 rangs laitiers.
+Le tableau reprend les neuf premiers repères. Les sections [poissons et fruits de mer](#poissons), [œufs](#oeufs), [produits laitiers](#laitages) et [fruits](#fruits) détaillent les arbitrages par famille. Les trois laitages du tableau sont inclus dans les 23 rangs laitiers.
 
 | Rang | Produit de référence | Ce qui fait la différence |
 |---|---|---|
@@ -47,7 +47,7 @@ Une mention de pâturage renseigne sur l’accès à l’extérieur. Elle ne suf
 
 ## Revue des 14 thèmes
 
-Les 13 familles et le thème transversal des procédés rassemblent 99 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
+Les 13 familles et le thème transversal des procédés rassemblent 121 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
 
 [1. Viandes et abats](#viandes) · [2. Poissons et fruits de mer](#poissons) · [3. Œufs](#oeufs) · [4. Produits laitiers](#laitages) · [5. Fruits](#fruits) · [6. Tubercules et racines féculentes](#tubercules) · [7. Légumes](#legumes) · [8. Céréales et produits céréaliers](#cereales) · [9. Légumineuses](#legumineuses) · [10. Graines et oléagineux](#graines) · [11. Matières grasses](#matieres-grasses) · [12. Sucres, miel et confiseries](#sucres) · [13. Boissons](#boissons) · [14. Additifs et transformations](#procedes)
 
@@ -174,13 +174,38 @@ Favoriser le fruit entier. Distinguer une découpe, un séchage sans ajout, une 
 
 | Cas | Rang | État | Justification ou information à obtenir |
 |---|:---:|---|---|
-| Orange entière, lot identifié | A | Proposé | Retenir le fruit entier comme référence de départ. |
-| Même orange pelée et découpée, sans ajout | A | Proposé | Tester la neutralité d’une découpe. |
-| Banane entière, lot identifié | A | Proposé | Comparer deux fruits entiers sans présumer une hiérarchie entre espèces. |
-| Citron entier | — | À trancher | Évaluer le fruit vendu entier séparément du jus pressé. |
-| Compote sans sucre ajouté | C | Proposé | La cuisson et la réduction en purée ont déjà eu lieu à l’achat. Une pomme achetée entière puis cuite à la maison conserve son propre rang. |
+| Mangue | S | **Décidé** | Fruit entier. |
+| Papaye | S | **Décidé** | Fruit entier. |
+| Banane mûre | S | **Décidé** | Le repère concerne la banane mûre. |
+| Orange entière | S | **Décidé** | Le jus pressé suit un autre repère. |
+| Mandarine | S | **Décidé** | Fruit entier. |
+| Pastèque | S | **Décidé** | Fruit entier. |
+| Melon | S | **Décidé** | Fruit entier. |
+| Ananas | S | **Décidé** | Distinguer l’ananas au sirop. |
+| Noix de coco fraîche | S | **Décidé** | La noix de coco fraîche a son propre repère. |
+| Raisin | A | **Décidé** | Distinguer les raisins secs. |
+| Pomme | A | **Décidé** | La cuisson domestique ne change pas le rang de la pomme achetée entière. |
+| Poire | A | **Décidé** | Fruit entier. |
+| Pêche ou nectarine | A | **Décidé** | Même rang pour les deux fruits. |
+| Fraise, framboise ou myrtille | A | **Décidé** | Le rang reste A si le fruit est surgelé sans ajout. |
+| Kiwi | A | **Décidé** | Les pépins présents naturellement restent dans le fruit. |
+| Cerise | A | **Décidé** | Fruit entier. |
+| Figue fraîche | A | **Décidé** | Distinguer la figue séchée. |
+| Avocat | A | **Décidé** | Le rang concerne le fruit, son huile est à étudier séparément. |
+| Dattes entières | A | **Décidé** | Un séchage déclaré pose la question du chevauchement avec les fruits séchés. |
+| Citron entier | — | À trancher | Rang en discussion. Une préférence gustative ne suffit pas à établir un risque sanitaire. |
+| Fruits séchés sans ajout | B | **Décidé** | Séchage sans sucre ni autre ingrédient ajouté. |
+| Jus fraîchement pressé | B | **Décidé** | Exemple de référence, une orange pressée sans ajout. |
+| Compote sans sucre ajouté | C | **Décidé** | La cuisson et la réduction en purée ont déjà eu lieu à l’achat. |
+| Pur jus industriel pasteurisé | C | **Décidé** | Distinguer le jus fraîchement pressé de la version pasteurisée. |
+| Fruits au sirop | D | **Décidé** | Vérifier le liquide de couverture. |
+| Nectar industriel sucré | D | **Décidé** | Distinguer le nectar sucré du pur jus. |
+| Orange pelée et découpée sans ajout | — | À trancher | La neutralité de la découpe commerciale reste à confirmer. |
+| Datte entière vendue séchée sans ajout | — | À trancher | Départager le repère des dattes entières A et celui des fruits séchés B. |
 
-**Question ouverte** — Quels fruits entiers méritent S et quelle différence faire entre fruit entier, purée et jus ?
+**Citron et acidité.** L’exposition fréquente des dents aux boissons acides, notamment les jus d’agrumes, peut favoriser l’érosion de l’émail. L’usage d’un peu de citron pendant un repas et le fait de siroter du jus toute la journée exposent les dents différemment. Cette précaution concerne la fréquence et la durée du contact. Elle ne justifie pas à elle seule une pénalité sur le fruit entier. [American Dental Association, érosion dentaire](https://www.ada.org/resources/ada-library/oral-health-topics/dental-erosion).
+
+**Maturité.** Le S de la banane est fixé pour le fruit mûr. Les autres degrés de maturité restent à évaluer.
 
 <a id="tubercules"></a>
 
@@ -281,12 +306,11 @@ Séparer le miel, les sucres isolés et les confiseries composées. Le cas d’u
 
 ### 13. Boissons
 
-Distinguer l’eau, le jus à ingrédient unique et la boisson reformulée. Une boisson lactée reste d’abord un laitage si le lait définit sa recette.
+Distinguer l’eau, le jus à ingrédient unique et la boisson reformulée. Une boisson lactée reste d’abord un laitage si le lait définit sa recette. Les rangs du jus fraîchement pressé, du pur jus industriel pasteurisé et du nectar industriel sucré figurent dans la [grille des fruits](#fruits).
 
 | Cas | Rang | État | Justification ou information à obtenir |
 |---|:---:|---|---|
 | Eau nature sans ajout | — | À trancher | Décider si cette catégorie entre dans le périmètre du classement. |
-| Jus d’orange pressé, sans ajout | B | Proposé | Mesurer l’écart avec l’orange entière A proposée. |
 | Soda sucré aromatisé | F | Proposé | Tester une boisson fortement formulée en regard de la confiserie F. |
 
 **Question ouverte** — Faut-il afficher une note sur l’eau ou réserver le classement aux aliments et boissons composées ?
@@ -327,11 +351,12 @@ Axe transversal applicable aux treize familles. Relever la fonction des ingrédi
 | Yaourt nature au lait pasteurisé | B, 7,5/10 | C. Définir les points du futur barème avant de publier une note chiffrée. |
 | Yaourt aux fruits | C, 5/10 | D pour la version industrielle sucrée. Vérifier le mode de fabrication et la recette avant de recalculer la recommandation. |
 | Entrecôte sans mode d’élevage | Rang en attente | Conserver l’attente. Distinguer une information absente d’un élevage de mauvaise qualité documenté. |
-| Orange Navel de démonstration | S, 9,5/10 | A proposé pour une orange entière de référence. Préciser ce qui permettrait S. |
+| Orange Navel de démonstration | S, 9,5/10 | S confirmé pour l’orange entière. La note numérique reste à calibrer. |
+| Avocat Hass de démonstration | B, 7,5/10 | A pour l’avocat entier de référence. Examiner séparément les conditions de production du lot fictif. |
 | Œuf fermier de démonstration | S, 10/10 | Le registre mentionne le pâturage. Vérifier la diversité de la ration ou la qualité de l’élevage fermier avant de reprendre le S. |
 | Saumon frais de démonstration | A, 8/10 | Vérifier les conditions d’élevage avant de retenir A ou B. La fraîcheur seule ne tranche pas. |
 
-La V0.1 est un cahier de référence. Les tests de la démo continuent de décrire la V0.6. Pour la V0.7, rejouer les cas de contrôle à partir de leurs caractéristiques, en masquant le rang attendu. Le calcul doit reproduire les 56 décisions, suspendre les cas incomplets et conserver les résultats lors d’une variation d’usage culinaire ou d’une surgélation sans ajout. Les identifiants des cas, noms de marque et codes-barres ne doivent servir ni de pondération ni de raccourci de notation.
+La V0.1 est un cahier de référence. Les tests de la démo continuent de décrire la V0.6. Pour la V0.7, rejouer les cas de contrôle à partir de leurs caractéristiques, en masquant le rang attendu. Le calcul doit reproduire les 81 décisions, suspendre les cas incomplets et conserver les résultats lors d’une variation d’usage culinaire ou d’une surgélation sans ajout. Les identifiants des cas, noms de marque et codes-barres ne doivent servir ni de pondération ni de raccourci de notation.
 
 ### Historique des arbitrages
 
@@ -344,5 +369,7 @@ La V0.1 est un cahier de référence. Les tests de la démo continuent de décri
 **V0.1 · Revue des œufs.** Le fondateur valide onze rangs. Les œufs de poules élevées en cage passent de la proposition B à C. Les œufs au sol en bâtiment restent B. La mention plein air suffit désormais à attribuer A pour les œufs de poule en coquille.
 
 **V0.1 · Revue des produits laitiers.** Le lait entier pasteurisé passe de C proposé à B et le lait entier UHT de D proposé à C. Le yaourt nature au lait cru conserve A uniquement en version entière. Les versions demi-écrémée et écrémée valent B et C. Le ghee traditionnel reste B quel que soit son usage. Les 23 rangs laitiers comprennent les trois repères initiaux.
+
+**V0.1 · Revue des fruits.** Les 25 repères validés comprennent l’orange entière et la banane mûre en S, ainsi que la compote sans sucre ajouté en C. Le citron entier reste à trancher. Les rangs partagés entre plusieurs fruits comptent chacun pour une décision.
 
 Pour réviser la méthode, documenter le cas avant et après, les faits qui changent, l’arbitrage du fondateur et les impacts sur le classement et les alternatives. Conserver cette édition comme point de comparaison.
