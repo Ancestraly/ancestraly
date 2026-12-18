@@ -6,9 +6,9 @@ Le rang indique à quel point l’aliment vendu correspond aux préférences d�
 
 [Manifeste](../MANIFESTE.md) · [Cas de contrôle pour le futur moteur](controle-v0.1.json) · [Précautions et sources](#precautions)
 
-## Les 36 décisions de référence
+## Les 56 décisions de référence
 
-Les neuf premiers repères figurent ci-dessous. Les [16 rangs des poissons et fruits de mer](#poissons) et les [11 rangs des œufs](#oeufs) complètent cette liste.
+Le tableau reprend les neuf premiers repères. Les sections [poissons et fruits de mer](#poissons), [œufs](#oeufs) et [produits laitiers](#laitages) détaillent les arbitrages par famille. Les trois laitages du tableau sont inclus dans les 23 rangs laitiers.
 
 | Rang | Produit de référence | Ce qui fait la différence |
 |---|---|---|
@@ -47,7 +47,7 @@ Une mention de pâturage renseigne sur l’accès à l’extérieur. Elle ne suf
 
 ## Revue des 14 thèmes
 
-Les 13 familles et le thème transversal des procédés rassemblent 79 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
+Les 13 familles et le thème transversal des procédés rassemblent 97 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
 
 [1. Viandes et abats](#viandes) · [2. Poissons et fruits de mer](#poissons) · [3. Œufs](#oeufs) · [4. Produits laitiers](#laitages) · [5. Fruits](#fruits) · [6. Tubercules et racines féculentes](#tubercules) · [7. Légumes](#legumes) · [8. Céréales et produits céréaliers](#cereales) · [9. Légumineuses](#legumineuses) · [10. Graines et oléagineux](#graines) · [11. Matières grasses](#matieres-grasses) · [12. Sucres, miel et confiseries](#sucres) · [13. Boissons](#boissons) · [14. Additifs et transformations](#procedes)
 
@@ -136,14 +136,35 @@ Commencer par le type de produit, puis lire le traitement du lait. Pour un froma
 
 | Cas | Rang | État | Justification ou information à obtenir |
 |---|:---:|---|---|
-| Fromage nature au lait cru | A | **Décidé** | Repère laitier pour le lait cru. Conserver l’information sanitaire sur la fiche. |
-| Fromage nature comparable au lait pasteurisé | B | **Décidé** | À fromage comparable, le traitement du lait fait perdre un rang. |
-| Yaourt nature au lait pasteurisé, lait et ferments | C | **Décidé** | Le yaourt nature a son propre repère, même avec une recette courte. |
+| Lait cru entier grass-fed | S | **Décidé** | Le S demande une ration à l’herbe documentée. |
+| Lait cru entier classique | A | **Décidé** | Repère du lait cru entier classique. |
+| Lait entier pasteurisé | B | **Décidé** | À teneur en matière grasse comparable, ce lait précède le lait UHT. |
+| Lait entier UHT | C | **Décidé** | Le traitement UHT fait perdre un rang par rapport au lait entier pasteurisé. |
+| Lait écrémé UHT | D | **Décidé** | À traitement UHT identique, l’écrémage fait perdre un rang. |
+| Kéfir au lait cru | A | **Décidé** | Vérifier le traitement du lait avant fermentation. |
+| Yaourt nature au lait cru entier | A | **Décidé** | Le A exige la conservation de toute la matière grasse du lait. |
+| Yaourt nature au lait cru demi-écrémé | B | **Décidé** | La matière grasse a été partiellement retirée. |
+| Yaourt nature au lait cru écrémé | C | **Décidé** | Le lait est écrémé. |
+| Yaourt nature au lait cru, écrémage inconnu | — | Donnée manquante | Chercher la mention entier, demi-écrémé ou écrémé. Suspendre le rang si la fiche ne permet pas de trancher. |
+| Yaourt nature au lait pasteurisé, lait et ferments | C | **Décidé** | Ce repère reste distinct du lait entier pasteurisé B. |
+| Yaourt industriel aux fruits avec sucre ajouté | D | **Décidé** | Évaluer la recette vendue avec le sucre ajouté. |
+| Skyr nature | C | **Décidé** | Repère pour la recette nature. |
+| Fromage blanc nature | C | **Décidé** | Le fromage blanc nature possède son propre repère. |
+| Fromage nature au lait cru | A | **Décidé** | Conserver les précautions sanitaires sur la fiche. |
+| Fromage au lait thermisé | B | **Décidé** | Traitement distinct de la pasteurisation, même rang pour ce cas. |
+| Fromage nature comparable au lait pasteurisé | B | **Décidé** | À fromage comparable, le traitement du lait fait perdre un rang par rapport au cru. |
 | Fromage nature, traitement du lait absent de la fiche | — | Donnée manquante | Demander une photo de la mention sur le lait. Une mention « pâte cuite » ne tranche pas ce point. |
-| Fromage au lait thermisé | — | À trancher | Traitement connu, rang à décider. Éviter de le classer automatiquement comme cru ou pasteurisé. |
-| Yaourt aux fruits avec sucre et amidon ajoutés | D | Proposé | Comparer cette recette au yaourt nature C. Le fruit ne neutralise pas les autres ajouts. |
+| Fromage fondu industriel | D | **Décidé** | Distinguer ce produit du fromage fondu à la maison. |
+| Beurre cru grass-fed | S | **Décidé** | Vérifier la crème crue et la ration à l’herbe. |
+| Beurre cru classique | A | **Décidé** | Repère du beurre de crème crue classique. |
+| Beurre de crème pasteurisée | B | **Décidé** | Le traitement concerne la crème avant barattage. |
+| Crème fraîche au lait cru | A | **Décidé** | Vérifier la mention de lait cru. |
+| Ghee traditionnel | B | **Décidé** | La clarification fait partie de sa fabrication. Son usage en cuisine reste hors du calcul. |
+| Dessert lacté ultra-transformé | F | **Décidé** | Vérifier la formulation du dessert avant d’appliquer ce repère. |
 
-**Question ouverte** — Où placer les fromages au lait thermisé et les yaourts au lait cru ?
+**Yaourt au lait cru.** Vérifier séparément le traitement du lait et la conservation de sa matière grasse. La mention « nature » seule ne prouve ni l’un ni l’autre. La gradation A, B, C selon l’écrémage concerne ici uniquement les yaourts nature au lait cru.
+
+**Ghee traditionnel.** Le rang B reste identique à froid et à chaud. La fiche peut indiquer « adapté à la cuisson à feu vif ». Lors de la clarification, l’eau s’évapore et les solides du lait sont retirés. Cela permet de chauffer le ghee davantage que le beurre ordinaire avant qu’il brûle. [Explication culinaire de l’école Escoffier](https://www.escoffier.edu/blog/culinary-arts/cooking-with-ghee/).
 
 <a id="fruits"></a>
 
@@ -231,15 +252,14 @@ Distinguer les graines consommées comme aliment principal, les fruits à coque 
 
 ### 11. Matières grasses
 
-Identifier la matière première, l’extraction, le raffinage et les mélanges. Examiner séparément graisses animales, huiles de fruits et huiles de graines.
+Identifier la matière première, l’extraction, le raffinage et les mélanges. Examiner séparément graisses animales, huiles de fruits et huiles de graines. Les rangs du beurre et du ghee figurent dans les [produits laitiers](#laitages).
 
 | Cas | Rang | État | Justification ou information à obtenir |
 |---|:---:|---|---|
-| Beurre doux de crème pasteurisée | B | Proposé | Tester le cas du beurre indépendamment des deux repères fromagers. |
 | Huile d’olive vierge extra | B | Proposé | Tester séparément une huile issue de la pulpe du fruit. |
 | Huile de tournesol raffinée | D | Proposé | Cumule une origine graine et un raffinage. Leur poids relatif reste ouvert. |
 
-**Question ouverte** — Comment départager beurre, ghee, suif et huile d’olive vierge ?
+**Question ouverte** — Où placer le suif et l’huile d’olive vierge par rapport aux beurres et au ghee ?
 
 <a id="sucres"></a>
 
@@ -292,7 +312,8 @@ Axe transversal applicable aux treize familles. Relever la fonction des ingrédi
 
 **Brut décrit l’état du produit à l’achat.** Un rang élevé ne recommande jamais de le manger cru. Le rang, la fiabilité des données et la sécurité sanitaire occupent trois champs distincts sur la fiche. Une précaution pertinente doit rester visible quel que soit le rang.
 
-- **Fromage au lait cru classé A.** L’[Anses sur les fromages au lait cru](https://www.anses.fr/fr/actualite/fromage-lait-cru-nouvelles-pistes-eviter-intoxications) recommande aux jeunes enfants, aux femmes enceintes, aux personnes immunodéprimées et aux personnes de plus de 65 ans d’éviter ces fromages, à l’exception des fromages à pâte pressée cuite. La [pasteurisation du lait réduit les risques microbiologiques](https://www.cdc.gov/food-safety/foods/raw-milk.html). La préférence donnée au cru relève de la doctrine Ancestraly.
+- **Lait cru et produits laitiers.** Les rangs élevés de cette grille traduisent une préférence. Le lait cru peut contenir des agents pathogènes, même dans un élevage de qualité. Les [CDC recommandent le lait et les produits laitiers pasteurisés](https://www.cdc.gov/food-safety/foods/raw-milk.html). Maintenir cet avertissement sur les fiches concernées.
+- **Fromage au lait cru classé A.** L’[Anses sur les fromages au lait cru](https://www.anses.fr/fr/actualite/fromage-lait-cru-nouvelles-pistes-eviter-intoxications) recommande aux jeunes enfants, aux femmes enceintes, aux personnes immunodéprimées et aux personnes de plus de 65 ans d’éviter ces fromages, à l’exception des fromages à pâte pressée cuite.
 - **Pâtes de blé classées D.** Cette préférence coexiste avec la [recommandation de l’OMS sur les céréales complètes](https://www.who.int/fr/news-room/fact-sheets/detail/healthy-diet). Le rang ne permet aucune conclusion médicale sur le blé ou sur une personne qui en consomme.
 - **Bien-être animal.** L’[Anses sur les critères d’évaluation](https://www.anses.fr/fr/actualite/bien-etre-animaux-quels-criteres-scientifiques-construire-etiquetage-produits) insiste sur les observations réalisées sur les animaux. Documenter les conditions de vie et les indicateurs disponibles en plus de la ration.
 - **Inspiration éditoriale.** [Dav Natur](https://www.youtube.com/@dav_natur) et [la vidéo discutée](https://www.youtube.com/watch?v=5TEVK9eNkOM) ont alimenté la réflexion du fondateur. Les rangs et arbitrages appartiennent à Ancestraly. Les sources sanitaires ci-dessus étayent les précautions, sans valider le classement.
@@ -302,13 +323,13 @@ Axe transversal applicable aux treize familles. Relever la fonction des ingrédi
 | Cas du [catalogue fictif de la V0.6](../phone-app/catalogue.js) | Comportement actuel | Cible ou question |
 |---|---|---|
 | Yaourt nature au lait pasteurisé | B, 7,5/10 | C. Définir les points du futur barème avant de publier une note chiffrée. |
-| Yaourt aux fruits | C, 5/10 | D proposé. Vérifier la recommandation entre les deux yaourts après arbitrage. |
+| Yaourt aux fruits | C, 5/10 | D pour la version industrielle sucrée. Vérifier le mode de fabrication et la recette avant de recalculer la recommandation. |
 | Entrecôte sans mode d’élevage | Rang en attente | Conserver l’attente. Distinguer une information absente d’un élevage de mauvaise qualité documenté. |
 | Orange Navel de démonstration | S, 9,5/10 | A proposé pour une orange entière de référence. Préciser ce qui permettrait S. |
 | Œuf fermier de démonstration | S, 10/10 | Le registre mentionne le pâturage. Vérifier la diversité de la ration ou la qualité de l’élevage fermier avant de reprendre le S. |
 | Saumon frais de démonstration | A, 8/10 | Vérifier les conditions d’élevage avant de retenir A ou B. La fraîcheur seule ne tranche pas. |
 
-La V0.1 est un cahier de référence. Les tests de la démo continuent de décrire la V0.6. Pour la V0.7, rejouer les cas de contrôle à partir de leurs caractéristiques, en masquant le rang attendu. Le calcul doit reproduire les 36 décisions, suspendre les cas incomplets et conserver les résultats lors d’une variation de cuisson domestique ou d’une surgélation sans ajout. Les identifiants des cas, noms de marque et codes-barres ne doivent servir ni de pondération ni de raccourci de notation.
+La V0.1 est un cahier de référence. Les tests de la démo continuent de décrire la V0.6. Pour la V0.7, rejouer les cas de contrôle à partir de leurs caractéristiques, en masquant le rang attendu. Le calcul doit reproduire les 56 décisions, suspendre les cas incomplets et conserver les résultats lors d’une variation d’usage culinaire ou d’une surgélation sans ajout. Les identifiants des cas, noms de marque et codes-barres ne doivent servir ni de pondération ni de raccourci de notation.
 
 ### Historique des arbitrages
 
@@ -319,5 +340,7 @@ La V0.1 est un cahier de référence. Les tests de la démo continuent de décri
 **V0.1 · Revue des poissons et fruits de mer.** Le fondateur valide les 16 rangs et la neutralité de la surgélation sans ajout. La sardine sauvage nature passe de la proposition A à S, la conserve au naturel vaut B et la conserve à l’huile de tournesol C.
 
 **V0.1 · Revue des œufs.** Le fondateur valide onze rangs. Les œufs de poules élevées en cage passent de la proposition B à C. Les œufs au sol en bâtiment restent B. La mention plein air suffit désormais à attribuer A pour les œufs de poule en coquille.
+
+**V0.1 · Revue des produits laitiers.** Le lait entier pasteurisé passe de C proposé à B et le lait entier UHT de D proposé à C. Le yaourt nature au lait cru conserve A uniquement en version entière. Les versions demi-écrémée et écrémée valent B et C. Le ghee traditionnel reste B quel que soit son usage. Les 23 rangs laitiers comprennent les trois repères initiaux.
 
 Pour réviser la méthode, documenter le cas avant et après, les faits qui changent, l’arbitrage du fondateur et les impacts sur le classement et les alternatives. Conserver cette édition comme point de comparaison.

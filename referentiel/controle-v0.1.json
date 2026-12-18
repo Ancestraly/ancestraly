@@ -351,8 +351,8 @@
         "traitementLait": "thermise"
       },
       "attendu": {
-        "etat": "methode-a-preciser",
-        "rang": null
+        "etat": "decide",
+        "rang": "B"
       }
     },
     {
@@ -601,6 +601,259 @@
         "rang": null,
         "champ": "origine"
       }
+    },
+    {
+      "id": "lait-cru-herbe",
+      "libelle": "Lait cru entier grass-fed",
+      "entrees": {
+        "produit": "lait",
+        "traitementLait": "cru",
+        "matiereGrasse": "entier",
+        "ration": "herbe"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "lait-cru",
+      "libelle": "Lait cru entier classique",
+      "entrees": {
+        "produit": "lait",
+        "traitementLait": "cru",
+        "matiereGrasse": "entier",
+        "ration": "classique"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "lait-pasteurise",
+      "libelle": "Lait entier pasteurisé",
+      "entrees": {
+        "produit": "lait",
+        "traitementLait": "pasteurise",
+        "matiereGrasse": "entier"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
+      "id": "lait-uht",
+      "libelle": "Lait entier UHT",
+      "entrees": {
+        "produit": "lait",
+        "traitementLait": "uht",
+        "matiereGrasse": "entier"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "lait-ecreme-uht",
+      "libelle": "Lait écrémé UHT",
+      "entrees": {
+        "produit": "lait",
+        "traitementLait": "uht",
+        "matiereGrasse": "ecreme"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "kefir-cru",
+      "libelle": "Kéfir au lait cru",
+      "entrees": {
+        "produit": "kefir",
+        "traitementLait": "cru"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "yaourt-cru-entier",
+      "libelle": "Yaourt nature au lait cru entier",
+      "entrees": {
+        "produit": "yaourt-nature",
+        "traitementLait": "cru",
+        "matiereGrasse": "entiere"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "yaourt-cru-demi",
+      "libelle": "Yaourt nature au lait cru demi-écrémé",
+      "entrees": {
+        "produit": "yaourt-nature",
+        "traitementLait": "cru",
+        "matiereGrasse": "demi-ecremee"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
+      "id": "yaourt-cru-ecreme",
+      "libelle": "Yaourt nature au lait cru écrémé",
+      "entrees": {
+        "produit": "yaourt-nature",
+        "traitementLait": "cru",
+        "matiereGrasse": "ecremee"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "yaourt-cru-inconnu",
+      "libelle": "Yaourt nature au lait cru, écrémage inconnu",
+      "entrees": {
+        "produit": "yaourt-nature",
+        "traitementLait": "cru",
+        "matiereGrasse": null
+      },
+      "attendu": {
+        "etat": "donnee-manquante",
+        "rang": null,
+        "champ": "matiereGrasse"
+      }
+    },
+    {
+      "id": "yaourt-fruits",
+      "libelle": "Yaourt industriel aux fruits avec sucre ajouté",
+      "entrees": {
+        "produit": "yaourt-aux-fruits",
+        "fabrication": "industrielle",
+        "sucreAjoute": true
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "skyr",
+      "libelle": "Skyr nature",
+      "entrees": {
+        "produit": "skyr-nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "fromage-blanc",
+      "libelle": "Fromage blanc nature",
+      "entrees": {
+        "produit": "fromage-blanc-nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "fromage-fondu",
+      "libelle": "Fromage fondu industriel",
+      "entrees": {
+        "produit": "fromage-fondu",
+        "fabrication": "industrielle"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "beurre-cru-herbe",
+      "libelle": "Beurre cru grass-fed",
+      "entrees": {
+        "produit": "beurre",
+        "traitementCreme": "crue",
+        "ration": "herbe"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "beurre-cru",
+      "libelle": "Beurre cru classique",
+      "entrees": {
+        "produit": "beurre",
+        "traitementCreme": "crue",
+        "ration": "classique"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "beurre-pasteurise",
+      "libelle": "Beurre de crème pasteurisée",
+      "entrees": {
+        "produit": "beurre",
+        "traitementCreme": "pasteurisee"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
+      "id": "creme-crue",
+      "libelle": "Crème fraîche au lait cru",
+      "entrees": {
+        "produit": "creme-fraiche",
+        "traitementLait": "cru"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "ghee",
+      "libelle": "Ghee traditionnel",
+      "entrees": {
+        "produit": "ghee",
+        "fabrication": "traditionnelle"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
+      "id": "dessert-lacte",
+      "libelle": "Dessert lacté ultra-transformé",
+      "entrees": {
+        "produit": "dessert-lacte",
+        "transformation": "ultra-transforme"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
     }
   ],
   "comparaisons": [
@@ -675,6 +928,69 @@
         "B",
         "C"
       ]
+    },
+    {
+      "avant": "yaourt-cru-entier",
+      "apres": "yaourt-cru-demi",
+      "variation": "matiereGrasse",
+      "rangs": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "avant": "yaourt-cru-demi",
+      "apres": "yaourt-cru-ecreme",
+      "variation": "matiereGrasse",
+      "rangs": [
+        "B",
+        "C"
+      ]
+    },
+    {
+      "avant": "lait-pasteurise",
+      "apres": "lait-uht",
+      "variation": "traitementLait",
+      "rangs": [
+        "B",
+        "C"
+      ]
+    },
+    {
+      "avant": "lait-uht",
+      "apres": "lait-ecreme-uht",
+      "variation": "matiereGrasse",
+      "rangs": [
+        "C",
+        "D"
+      ]
+    },
+    {
+      "avant": "fromage-thermise",
+      "apres": "fromage-pasteurise",
+      "variation": "traitementLait",
+      "rangs": [
+        "B",
+        "B"
+      ]
+    },
+    {
+      "avant": "beurre-cru-herbe",
+      "apres": "beurre-cru",
+      "variation": "ration",
+      "rangs": [
+        "S",
+        "A"
+      ]
+    },
+    {
+      "avant": "lait-cru-herbe",
+      "apres": "lait-cru",
+      "variation": "ration",
+      "rangs": [
+        "S",
+        "A"
+      ]
     }
   ],
   "invariants": [
@@ -732,6 +1048,16 @@
         true
       ],
       "rang": null
+    },
+    {
+      "cas": "ghee",
+      "champHorsCalcul": "usageCulinaire",
+      "valeurs": [
+        "a-froid",
+        "cuisson-douce",
+        "saisie-a-feu-vif"
+      ],
+      "rang": "B"
     }
   ]
 }
