@@ -4,6 +4,8 @@ Ce dossier accueille l’application mobile Ancestraly. Son objectif est de scan
 
 ## Android 0.6.0
 
+Les notes fictives de cette version utilisent la grille de démonstration. Le [référentiel alimentaire V0.1](../referentiel/README.md) prépare la V0.7 et recense les écarts connus, dont le yaourt nature au lait pasteurisé.
+
 L’application hybride embarque son interface mobile et ses quinze exemples dans une WebView Android. La barre du bas donne accès à cinq onglets.
 
 - **Accueil** propose quatre cartes carrées sous « À découvrir », dans l’ordre Historique, Recos, Classement et Recherche. Recos indique le nombre d’alternatives disponibles. « À découvrir » ouvre la tier list et « À explorer » propose quatre aliments distincts de ceux affichés dans « Vus récemment ». L’aperçu du forum suit ces rubriques.

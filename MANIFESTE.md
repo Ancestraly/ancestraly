@@ -2,6 +2,8 @@
 
 *Texte fondateur du projet de Lounes · 12 décembre 2026*
 
+[Consulter le référentiel alimentaire V0.1 et ses cas de référence](referentiel/README.md)
+
 Au supermarché, un paquet de biscuits porte un code-barres et une liste d’ingrédients. Au marché, une orange tient dans la main et sa provenance tient parfois en deux mots sur une ardoise. Chez le boucher, on peut demander de quelle ferme vient une entrecôte. Dans les trois cas, la question est la même. **Qu’est-ce que j’achète, que sait-on de cet aliment et sur quoi puis-je m’appuyer pour le choisir ?**
 
 Nous voulons construire Ancestraly pour les gens qui se posent cette question au moment de faire leurs courses. Notre point de départ est personnel. Lounes voulait un outil qu’il aurait envie d’utiliser lui-même pour manger selon une sensibilité ancestrale, avec la liberté de regarder sous le capot. Notre ambition est que chacun puisse lire le résultat en quelques secondes, en examiner les raisons s’il le souhaite et corriger une erreur avec une preuve.
