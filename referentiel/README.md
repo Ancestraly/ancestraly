@@ -6,9 +6,9 @@ Le rang indique à quel point l’aliment vendu correspond aux préférences d�
 
 [Manifeste](../MANIFESTE.md) · [Cas de contrôle pour le futur moteur](controle-v0.1.json) · [Précautions et sources](#precautions)
 
-## Les 136 décisions de référence
+## Les 157 décisions de référence
 
-Le tableau reprend les neuf premiers repères. Les sections [poissons et fruits de mer](#poissons), [œufs](#oeufs), [produits laitiers](#laitages), [fruits](#fruits), [tubercules](#tubercules), [autres végétaux](#legumes) et [légumineuses](#legumineuses) détaillent les arbitrages par famille. Les trois laitages du tableau sont inclus dans les 23 rangs laitiers.
+Le tableau reprend les neuf premiers repères. Les sections [poissons et fruits de mer](#poissons), [œufs](#oeufs), [produits laitiers](#laitages), [fruits](#fruits), [tubercules](#tubercules), [autres végétaux](#legumes), [légumineuses](#legumineuses) et [graines, fruits à coque et pseudo-céréales](#graines) détaillent les arbitrages par famille. Les trois laitages du tableau sont inclus dans les 23 rangs laitiers.
 
 | Rang | Produit de référence | Ce qui fait la différence |
 |---|---|---|
@@ -47,9 +47,9 @@ Une mention de pâturage renseigne sur l’accès à l’extérieur. Elle ne suf
 
 ## Revue des 14 thèmes
 
-Les 13 familles et le thème transversal des procédés rassemblent 189 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
+Les 13 familles et le thème transversal des procédés rassemblent 208 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
 
-[1. Viandes et abats](#viandes) · [2. Poissons et fruits de mer](#poissons) · [3. Œufs](#oeufs) · [4. Produits laitiers](#laitages) · [5. Fruits](#fruits) · [6. Tubercules et racines féculentes](#tubercules) · [7. Parties consommées et familles botaniques](#legumes) · [8. Céréales et produits céréaliers](#cereales) · [9. Légumineuses](#legumineuses) · [10. Graines et oléagineux](#graines) · [11. Matières grasses](#matieres-grasses) · [12. Sucres, miel et confiseries](#sucres) · [13. Boissons](#boissons) · [14. Additifs et transformations](#procedes)
+[1. Viandes et abats](#viandes) · [2. Poissons et fruits de mer](#poissons) · [3. Œufs](#oeufs) · [4. Produits laitiers](#laitages) · [5. Fruits](#fruits) · [6. Tubercules et racines féculentes](#tubercules) · [7. Parties consommées et familles botaniques](#legumes) · [8. Céréales et produits céréaliers](#cereales) · [9. Légumineuses](#legumineuses) · [10. Graines, fruits à coque et pseudo-céréales](#graines) · [11. Matières grasses](#matieres-grasses) · [12. Sucres, miel et confiseries](#sucres) · [13. Boissons](#boissons) · [14. Additifs et transformations](#procedes)
 
 <a id="viandes"></a>
 
@@ -300,7 +300,7 @@ Le profil distingue la céréale, la forme vendue et le procédé. Le riz blanc 
 | Céréales chocolatées industrielles | F | Accord de principe | Recette formulée du petit-déjeuner. |
 | Pâtes de blé en plat préparé avec sauce | — | À trancher | Évaluer la recette complète avant de fixer un déclassement supplémentaire. |
 
-**À examiner séparément.** Le quinoa, le sarrasin et l’amarante feront l’objet d’une grille de pseudo-céréales. Aucun rang ne leur est attribué ici.
+Le quinoa, le sarrasin et l’amarante figurent dans la [grille des pseudo-céréales](#graines).
 
 <a id="legumineuses"></a>
 
@@ -336,16 +336,35 @@ Les [Fabacées](https://nutritionsource.hsph.harvard.edu/legumes-pulses/) compre
 
 <a id="graines"></a>
 
-### 10. Graines et oléagineux
+### 10. Graines, fruits à coque et pseudo-céréales
 
-Distinguer les graines consommées comme aliment principal, les fruits à coque et les graines en petite quantité dans une recette. Étudier l’huile extraite avec les matières grasses.
+Ces groupes sont culinaires. Le rang s’applique au produit désigné. Une graine consommée seule, l’huile qu’on en extrait et une recette contenant quelques graines sont trois cas distincts. La chair de courge reste A et ses graines sont D. La noix de coco fraîche reste classée avec les fruits et la cacahuète avec les légumineuses.
 
-| Cas | Rang | État | Justification ou information à obtenir |
+| Cas | Rang | État | Groupe et préparation |
 |---|:---:|---|---|
-| Graines de tournesol nature | D | Proposé | La préférence défavorable aux graines porte ici sur l’aliment principal. |
-| Amandes entières sans ajout | — | À trancher | Déterminer si la règle des graines doit couvrir les fruits à coque. |
+| Graines de tournesol nature | D | **Décidé** | Graines · nature |
+| Graines de courge | D | **Décidé** | Graines · nature |
+| Graines de chia | D | **Décidé** | Graines · nature |
+| Graines de lin | D | **Décidé** | Graines · nature |
+| Graines de sésame | D | **Décidé** | Graines · nature |
+| Graines de chanvre | D | **Décidé** | Graines · nature |
+| Tahini, purée de sésame | D | **Décidé** | Graines · purée |
+| Noix de macadamia | B | **Décidé** | Fruits à coque · nature |
+| Châtaignes | B | **Décidé** | Fruits à coque · nature |
+| Noisettes | C | **Décidé** | Fruits à coque · nature |
+| Noix de Grenoble | C | **Décidé** | Fruits à coque · nature |
+| Noix de pécan | C | **Décidé** | Fruits à coque · nature |
+| Noix du Brésil | C | **Décidé** | Fruits à coque · nature |
+| Pistaches | C | **Décidé** | Fruits à coque · nature |
+| Amandes entières sans ajout | D | **Décidé** | Fruits à coque · nature |
+| Noix de cajou | D | **Décidé** | Fruits à coque · nature |
+| Pignons de pin | D | **Décidé** | Fruits à coque · nature |
+| Purée d’amandes | D | **Décidé** | Fruits à coque · purée |
+| Quinoa | D | **Décidé** | Pseudo-céréales · nature |
+| Sarrasin | D | **Décidé** | Pseudo-céréales · nature |
+| Amarante | D | **Décidé** | Pseudo-céréales · nature |
 
-**Question ouverte** — Veux-tu traiter les amandes et les noix comme les graines de tournesol ?
+Dans cette édition, la macadamia et la châtaigne ont le meilleur rang du groupe, B. Le sésame et l’amande gardent chacun leur D lorsqu’ils sont réduits en purée sans ajout. Examiner toute recette enrichie séparément.
 
 <a id="matieres-grasses"></a>
 
@@ -426,10 +445,11 @@ Axe transversal applicable aux treize familles. Relever la fonction des ingrédi
 | Orange Navel de démonstration | S, 9,5/10 | S confirmé pour l’orange entière. La note numérique reste à calibrer. |
 | Avocat Hass de démonstration | B, 7,5/10 | A pour l’avocat entier de référence. Examiner séparément les conditions de production du lot fictif. |
 | Carotte de démonstration | S, 9/10 | A pour la carotte entière dans le référentiel. Revoir la position de la carotte dans le classement des aliments bruts. |
+| Amandes de démonstration | B, 7,5/10 | D pour les amandes nature. Revoir la tier list des aliments bruts à la migration. |
 | Œuf fermier de démonstration | S, 10/10 | Le registre mentionne le pâturage. Vérifier la diversité de la ration ou la qualité de l’élevage fermier avant de reprendre le S. |
 | Saumon frais de démonstration | A, 8/10 | Vérifier les conditions d’élevage avant de retenir A ou B. La fraîcheur seule ne tranche pas. |
 
-La V0.1 est un cahier de référence. Les tests de la démo continuent de décrire la V0.6. Pour la V0.7, rejouer les cas de contrôle à partir de leurs caractéristiques, en masquant le rang attendu. Le calcul doit reproduire les 136 décisions, suspendre les cas incomplets et conserver les résultats lors d’une variation d’usage culinaire ou d’une surgélation sans ajout. Les identifiants des cas, noms de marque et codes-barres ne doivent servir ni de pondération ni de raccourci de notation.
+La V0.1 est un cahier de référence. Les tests de la démo continuent de décrire la V0.6. Pour la V0.7, rejouer les cas de contrôle à partir de leurs caractéristiques, en masquant le rang attendu. Le calcul doit reproduire les 157 décisions, suspendre les cas incomplets et conserver les résultats lors d’une variation d’usage culinaire ou d’une surgélation sans ajout. Les identifiants des cas, noms de marque et codes-barres ne doivent servir ni de pondération ni de raccourci de notation.
 
 ### Historique des arbitrages
 
@@ -452,5 +472,7 @@ La V0.1 est un cahier de référence. Les tests de la démo continuent de décri
 **V0.1 · Revue des céréales.** Accord de principe sur les 22 nouveaux repères. Les pâtes de blé simples conservent le D déjà décidé. Pour les pâtes de riz, le D indicatif reste hors du calcul tant que la règle reste provisoire.
 
 **V0.1 · Revue des légumineuses.** Les 21 rangs sont retenus, dont cinq C, quatorze D et deux F. Les pâtes de lentilles rejoignent les lentilles vertes et corail en D. Les pâtes de riz restent en discussion dans la section céréales.
+
+**V0.1 · Graines, fruits à coque et pseudo-céréales.** Les 21 repères sont retenus, dont deux B, cinq C et quatorze D. Les rangs expriment une préférence de classement et ne constituent pas une conclusion clinique.
 
 Pour réviser la méthode, documenter le cas avant et après, les faits qui changent, l’arbitrage du fondateur et les impacts sur le classement et les alternatives. Conserver cette édition comme point de comparaison.

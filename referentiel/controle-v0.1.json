@@ -3,6 +3,279 @@
   "objet": "Cas de référence pour la conception du moteur. Seul le champ « entrees » est présenté au calcul. Aucun score numérique approuvé.",
   "cas": [
     {
+      "id": "tournesol",
+      "libelle": "Graines de tournesol nature",
+      "entrees": {
+        "produit": "tournesol",
+        "groupeCulinaire": "Graines",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "courge-graines",
+      "libelle": "Graines de courge",
+      "entrees": {
+        "produit": "courge",
+        "groupeCulinaire": "Graines",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "chia",
+      "libelle": "Graines de chia",
+      "entrees": {
+        "produit": "chia",
+        "groupeCulinaire": "Graines",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "lin",
+      "libelle": "Graines de lin",
+      "entrees": {
+        "produit": "lin",
+        "groupeCulinaire": "Graines",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "sesame",
+      "libelle": "Graines de sésame",
+      "entrees": {
+        "produit": "sesame",
+        "groupeCulinaire": "Graines",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "chanvre",
+      "libelle": "Graines de chanvre",
+      "entrees": {
+        "produit": "chanvre",
+        "groupeCulinaire": "Graines",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "tahini",
+      "libelle": "Tahini, purée de sésame",
+      "entrees": {
+        "produit": "sesame",
+        "groupeCulinaire": "Graines",
+        "preparation": "purée"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "macadamia",
+      "libelle": "Noix de macadamia",
+      "entrees": {
+        "produit": "macadamia",
+        "groupeCulinaire": "Fruits à coque",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
+      "id": "chataigne",
+      "libelle": "Châtaignes",
+      "entrees": {
+        "produit": "chataigne",
+        "groupeCulinaire": "Fruits à coque",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
+      "id": "noisette",
+      "libelle": "Noisettes",
+      "entrees": {
+        "produit": "noisette",
+        "groupeCulinaire": "Fruits à coque",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "noix-grenoble",
+      "libelle": "Noix de Grenoble",
+      "entrees": {
+        "produit": "noix-de-grenoble",
+        "groupeCulinaire": "Fruits à coque",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "pecan",
+      "libelle": "Noix de pécan",
+      "entrees": {
+        "produit": "noix-de-pecan",
+        "groupeCulinaire": "Fruits à coque",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "noix-bresil",
+      "libelle": "Noix du Brésil",
+      "entrees": {
+        "produit": "noix-du-bresil",
+        "groupeCulinaire": "Fruits à coque",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "pistache",
+      "libelle": "Pistaches",
+      "entrees": {
+        "produit": "pistache",
+        "groupeCulinaire": "Fruits à coque",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "amande",
+      "libelle": "Amandes entières sans ajout",
+      "entrees": {
+        "produit": "amande",
+        "groupeCulinaire": "Fruits à coque",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "cajou",
+      "libelle": "Noix de cajou",
+      "entrees": {
+        "produit": "noix-de-cajou",
+        "groupeCulinaire": "Fruits à coque",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "pignons",
+      "libelle": "Pignons de pin",
+      "entrees": {
+        "produit": "pignon-de-pin",
+        "groupeCulinaire": "Fruits à coque",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "puree-amandes",
+      "libelle": "Purée d’amandes",
+      "entrees": {
+        "produit": "amande",
+        "groupeCulinaire": "Fruits à coque",
+        "preparation": "purée"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "quinoa",
+      "libelle": "Quinoa",
+      "entrees": {
+        "produit": "quinoa",
+        "groupeCulinaire": "Pseudo-céréales",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "sarrasin",
+      "libelle": "Sarrasin",
+      "entrees": {
+        "produit": "sarrasin",
+        "groupeCulinaire": "Pseudo-céréales",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "amarante",
+      "libelle": "Amarante",
+      "entrees": {
+        "produit": "amarante",
+        "groupeCulinaire": "Pseudo-céréales",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
       "id": "haricots-verts",
       "libelle": "Haricots verts",
       "entrees": {
@@ -2032,6 +2305,24 @@
     }
   ],
   "comparaisons": [
+    {
+      "avant": "sesame",
+      "apres": "tahini",
+      "variation": "preparation",
+      "rangs": [
+        "D",
+        "D"
+      ]
+    },
+    {
+      "avant": "amande",
+      "apres": "puree-amandes",
+      "variation": "preparation",
+      "rangs": [
+        "D",
+        "D"
+      ]
+    },
     {
       "avant": "soja",
       "apres": "tempeh",
