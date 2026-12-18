@@ -3,6 +3,174 @@
   "objet": "Cas de référence pour la conception du moteur. Seul le champ « entrees » est présenté au calcul. Aucun score numérique approuvé.",
   "cas": [
     {
+      "id": "oeuf-paturage",
+      "libelle": "Œufs de poules au pâturage, alimentation diversifiée",
+      "entrees": {
+        "produit": "oeuf",
+        "forme": "coquille",
+        "espece": "poule",
+        "elevage": "paturage",
+        "alimentation": "diversifiee"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "oeuf-fermier",
+      "libelle": "Œufs fermiers de qualité documentée",
+      "entrees": {
+        "produit": "oeuf",
+        "forme": "coquille",
+        "espece": "poule",
+        "elevage": "fermier-qualite-documentee"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "oeuf-bio",
+      "libelle": "Œufs bio",
+      "entrees": {
+        "produit": "oeuf",
+        "forme": "coquille",
+        "espece": "poule",
+        "elevage": "bio"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "oeuf-plein-air",
+      "libelle": "Œufs plein air",
+      "entrees": {
+        "produit": "oeuf",
+        "forme": "coquille",
+        "espece": "poule",
+        "elevage": "plein-air"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "oeuf-sol",
+      "libelle": "Œufs de poules élevées au sol en bâtiment",
+      "entrees": {
+        "produit": "oeuf",
+        "forme": "coquille",
+        "espece": "poule",
+        "elevage": "sol-en-batiment"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
+      "id": "oeuf-cage",
+      "libelle": "Œufs de poules élevées en cage",
+      "entrees": {
+        "produit": "oeuf",
+        "forme": "coquille",
+        "espece": "poule",
+        "elevage": "cage"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "oeuf-caille",
+      "libelle": "Œufs de caille de qualité",
+      "entrees": {
+        "produit": "oeuf",
+        "forme": "coquille",
+        "espece": "caille",
+        "elevage": "qualite-documentee"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "oeuf-canard",
+      "libelle": "Œufs de canard de qualité",
+      "entrees": {
+        "produit": "oeuf",
+        "forme": "coquille",
+        "espece": "canard",
+        "elevage": "qualite-documentee"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "oeuf-liquide",
+      "libelle": "Œufs entiers liquides pasteurisés",
+      "entrees": {
+        "produit": "oeuf",
+        "forme": "liquide",
+        "fraction": "entier",
+        "traitement": "pasteurisation"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "blanc-liquide",
+      "libelle": "Blancs d’œufs liquides pasteurisés",
+      "entrees": {
+        "produit": "oeuf",
+        "forme": "liquide",
+        "fraction": "blanc",
+        "traitement": "pasteurisation"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "oeuf-poudre",
+      "libelle": "Œufs en poudre",
+      "entrees": {
+        "produit": "oeuf",
+        "forme": "poudre"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "oeuf-inconnu",
+      "libelle": "Œufs de poule en coquille, mode d’élevage inconnu",
+      "entrees": {
+        "produit": "oeuf",
+        "forme": "coquille",
+        "espece": "poule",
+        "elevage": null
+      },
+      "attendu": {
+        "etat": "donnee-manquante",
+        "rang": null,
+        "champ": "elevage"
+      }
+    },
+    {
       "id": "boeuf-herbe",
       "libelle": "Côte de bœuf brute, animal nourri à l’herbe, élevage de qualité documenté",
       "entrees": {
@@ -436,6 +604,24 @@
     }
   ],
   "comparaisons": [
+    {
+      "avant": "oeuf-sol",
+      "apres": "oeuf-cage",
+      "variation": "elevage",
+      "rangs": [
+        "B",
+        "C"
+      ]
+    },
+    {
+      "avant": "oeuf-liquide",
+      "apres": "blanc-liquide",
+      "variation": "fraction",
+      "rangs": [
+        "C",
+        "C"
+      ]
+    },
     {
       "avant": "boeuf-herbe",
       "apres": "boeuf-mixte",

@@ -6,9 +6,9 @@ Le rang indique à quel point l’aliment vendu correspond aux préférences d�
 
 [Manifeste](../MANIFESTE.md) · [Cas de contrôle pour le futur moteur](controle-v0.1.json) · [Précautions et sources](#precautions)
 
-## Les 25 décisions de référence
+## Les 36 décisions de référence
 
-Les neuf premiers repères figurent ci-dessous. Les [16 rangs des poissons et fruits de mer](#poissons) complètent cette liste.
+Les neuf premiers repères figurent ci-dessous. Les [16 rangs des poissons et fruits de mer](#poissons) et les [11 rangs des œufs](#oeufs) complètent cette liste.
 
 | Rang | Produit de référence | Ce qui fait la différence |
 |---|---|---|
@@ -47,7 +47,7 @@ Une mention de pâturage renseigne sur l’accès à l’extérieur. Elle ne suf
 
 ## Revue des 14 thèmes
 
-Les 13 familles et le thème transversal des procédés rassemblent 69 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
+Les 13 familles et le thème transversal des procédés rassemblent 79 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
 
 [1. Viandes et abats](#viandes) · [2. Poissons et fruits de mer](#poissons) · [3. Œufs](#oeufs) · [4. Produits laitiers](#laitages) · [5. Fruits](#fruits) · [6. Tubercules et racines féculentes](#tubercules) · [7. Légumes](#legumes) · [8. Céréales et produits céréaliers](#cereales) · [9. Légumineuses](#legumineuses) · [10. Graines et oléagineux](#graines) · [11. Matières grasses](#matieres-grasses) · [12. Sucres, miel et confiseries](#sucres) · [13. Boissons](#boissons) · [14. Additifs et transformations](#procedes)
 
@@ -113,10 +113,20 @@ Distinguer l’œuf en coquille des préparations à base d’œuf. Vérifier l�
 
 | Cas | Rang | État | Justification ou information à obtenir |
 |---|:---:|---|---|
-| Œuf en coquille, accès au pâturage et bonnes conditions de vie documentés | S | Proposé | Cas haut proposé pour les œufs. |
-| Œuf en coquille avec seule mention « plein air » | — | Donnée manquante | Demander les éléments sur l’élevage qui permettraient de départager les lots. |
+| Œufs de poules au pâturage, alimentation diversifiée | S | **Décidé** | Vérifier le pâturage et la diversité de la ration. |
+| Œufs fermiers de qualité documentée | S | **Décidé** | Relier les preuves de qualité au lot. |
+| Œufs bio | A | **Décidé** | Le bio seul donne A. |
+| Œufs plein air | A | **Décidé** | La mention plein air suffit pour A. |
+| Œufs de poules élevées au sol en bâtiment | B | **Décidé** | Le mode au sol en bâtiment reste B. |
+| Œufs de poules élevées en cage | C | **Décidé** | Le mode en cage fait perdre un rang par rapport au sol en bâtiment. |
+| Œufs de caille de qualité | S | **Décidé** | Vérifier la qualité pour ce lot de caille. |
+| Œufs de canard de qualité | S | **Décidé** | Vérifier la qualité pour ce lot de canard. |
+| Œufs entiers liquides pasteurisés | C | **Décidé** | Appliquer le repère du produit liquide pasteurisé. |
+| Blancs d’œufs liquides pasteurisés | C | **Décidé** | La séparation du blanc conserve ici le même rang. |
+| Œufs en poudre | D | **Décidé** | Le produit déshydraté a son propre repère. |
+| Œufs de poule en coquille, mode d’élevage inconnu | — | Donnée manquante | Vérifier le mode d’élevage avant de donner un rang. |
 
-**Question ouverte** — Quelles preuves justifient le passage de A à S pour un œuf ?
+**Du A au S.** Pour les œufs de poule en coquille, le bio ou le plein air seuls donnent A. Pour atteindre S, documenter le pâturage avec une alimentation diversifiée ou la qualité de l’élevage fermier.
 
 <a id="laitages"></a>
 
@@ -295,10 +305,10 @@ Axe transversal applicable aux treize familles. Relever la fonction des ingrédi
 | Yaourt aux fruits | C, 5/10 | D proposé. Vérifier la recommandation entre les deux yaourts après arbitrage. |
 | Entrecôte sans mode d’élevage | Rang en attente | Conserver l’attente. Distinguer une information absente d’un élevage de mauvaise qualité documenté. |
 | Orange Navel de démonstration | S, 9,5/10 | A proposé pour une orange entière de référence. Préciser ce qui permettrait S. |
-| Œuf fermier de démonstration | S, 10/10 | S proposé sous conditions. Établir ce qui prouve la qualité de vie des poules. |
+| Œuf fermier de démonstration | S, 10/10 | Le registre mentionne le pâturage. Vérifier la diversité de la ration ou la qualité de l’élevage fermier avant de reprendre le S. |
 | Saumon frais de démonstration | A, 8/10 | Vérifier les conditions d’élevage avant de retenir A ou B. La fraîcheur seule ne tranche pas. |
 
-La V0.1 est un cahier de référence. Les tests de la démo continuent de décrire la V0.6. Pour la V0.7, rejouer les cas de contrôle à partir de leurs caractéristiques, en masquant le rang attendu. Le calcul doit reproduire les 25 décisions, suspendre les cas incomplets et conserver les résultats lors d’une variation de cuisson domestique ou d’une surgélation sans ajout. Les identifiants des cas, noms de marque et codes-barres ne doivent servir ni de pondération ni de raccourci de notation.
+La V0.1 est un cahier de référence. Les tests de la démo continuent de décrire la V0.6. Pour la V0.7, rejouer les cas de contrôle à partir de leurs caractéristiques, en masquant le rang attendu. Le calcul doit reproduire les 36 décisions, suspendre les cas incomplets et conserver les résultats lors d’une variation de cuisson domestique ou d’une surgélation sans ajout. Les identifiants des cas, noms de marque et codes-barres ne doivent servir ni de pondération ni de raccourci de notation.
 
 ### Historique des arbitrages
 
@@ -307,5 +317,7 @@ La V0.1 est un cahier de référence. Les tests de la démo continuent de décri
 **V0.1 · Revue des viandes.** Le fondateur fixe le bœuf intensif et le poulet industriel à B pour les viandes brutes. Ces décisions remplacent les propositions initiales C et D respectivement. Les autres suggestions de cette revue restent à confirmer individuellement.
 
 **V0.1 · Revue des poissons et fruits de mer.** Le fondateur valide les 16 rangs et la neutralité de la surgélation sans ajout. La sardine sauvage nature passe de la proposition A à S, la conserve au naturel vaut B et la conserve à l’huile de tournesol C.
+
+**V0.1 · Revue des œufs.** Le fondateur valide onze rangs. Les œufs de poules élevées en cage passent de la proposition B à C. Les œufs au sol en bâtiment restent B. La mention plein air suffit désormais à attribuer A pour les œufs de poule en coquille.
 
 Pour réviser la méthode, documenter le cas avant et après, les faits qui changent, l’arbitrage du fondateur et les impacts sur le classement et les alternatives. Conserver cette édition comme point de comparaison.
