@@ -18,7 +18,7 @@ if not JDK or not PLATFORM.is_file() or not (TOOLS/'aapt2.exe').is_file():
 BIN = Path(JDK) / 'bin'
 ASSETS = ('index.html','app.js','style.css','miel.svg','contours.svg','grain.svg','logo.png','catalogue.js','aliments.js')
 KEY = BUILD / 'debug.jks'
-APK = BUILD / 'Ancestraly-0.3-debug.apk'
+APK = BUILD / 'Ancestraly-0.4-debug.apk'
 
 def run(*args):
     subprocess.run(list(map(str, args)), check=True, cwd=ROOT)

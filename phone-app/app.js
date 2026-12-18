@@ -1,5 +1,13 @@
 const $=s=>document.querySelector(s);
 const paths={
+ home:'M3 10.4 12 3l9 7.4V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z',
+ forum:'M18 10a7.5 7.5 0 0 1-10.6 6.8L3 18l1.2-4A7.5 7.5 0 1 1 18 10Zm2.3-.1A6.5 6.5 0 0 1 21 18l.6 3.5L18 20.3a7 7 0 0 1-7-1',
+ profile:'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0Z',
+ bell:'M6 9a6 6 0 0 1 12 0c0 6 2.5 6 2.5 8H3.5C3.5 15 6 15 6 9Zm4 11q2 2.5 4 0',
+ bookmark:'M6 3h12v18l-6-4-6 4Z',
+ up:'m5 11 7-7 7 7m-7-6v15',plus:'M4 12h16M12 4v16',
+ pencil:'M4 16 16.8 3.2a2 2 0 0 1 2.8 0l1.2 1.2a2 2 0 0 1 0 2.8L8 20l-5 1ZM15 5l4 4',
+ leaf:'M12 22V10M12 15Q1 15 2 4Q13 4 12 15M12 12Q12 2 22 2Q22 12 12 12',
  scan:'M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M3 12h18',
  trophy:'M8 5h13M8 12h13M8 19h13M3 4v2m-1 5h2l-2 2h2m-2 5h2l-1 1 1 1H2',
  star:'M12 2l3.1 6.4 7.1 1-5.2 5.1 1.3 7-6.3-3.3-6.3 3.3 1.3-7-5.2-5.1 7.1-1z',
@@ -24,7 +32,7 @@ const get=id=>foods.find(f=>f.id===id);
 const num=v=>v===null?'—':String(v).replace('.',',');
 const rank=r=>`<span class="rank r${r==='?'?'X':r}" aria-label="${r==='?'?'Rang en attente':'Rang '+r}">${r}</span>`;
 const thumb=f=>`<span class="thumb" style="background:${f.color}">${artwork(f.id)}</span>`;
-const tabs={historique:['clock','Historique'],recos:['compare','Recos'],scanner:['scan','Scanner'],classement:['trophy','Classement'],recherche:['search','Recherche']};
+const tabs={accueil:['home','Accueil'],scanner:['scan','Scanner'],forum:['forum','Forum'],profil:['profile','Profil']};
 const input=$('#search input'), dialog=$('dialog');
 let selected=foods[0],tab='scanner',type='Tous',matches=[],timer,temporary=false;
 let data={history:[],likes:[],reports:[]};
@@ -42,7 +50,7 @@ function toast(msg){
 }
 function visit(f){
  data.history=[f.id,...data.history.filter(id=>id!==f.id)];
- save();
+ save();updateBell();
 }
 function heart(){
  const yes=data.likes.includes(selected.id);
@@ -51,11 +59,10 @@ function heart(){
 function hero(animate=false){
  const f=selected,{rank:r,total}=score(f.points);
  $('#art').innerHTML=artwork(f.id);
- $('.heart').outerHTML='<button class="heart" data-action="like" '+heart()+'</button>';
  $('.dots').innerHTML=foods.filter((_,i)=>Math.abs(i-Math.max(2,Math.min(foods.length-3,foods.indexOf(f))))<=2).map(a=>`<button data-food="${a.id}" aria-label="Scanner ${a.name}" aria-pressed="${a===f}"></button>`).join('');
  $('.result').innerHTML=`<div class="summary"><div><h2>${f.name}</h2><p>${f.kind} · ${f.size}</p></div><div class="rating">${rank(r)}<strong>${num(total)}<small>/10</small></strong></div></div>
  <p class="reason">${f.why}</p>
- <div class="trust">${icon('check')} Fiabilité ${f.trust.toLowerCase()}</div>
+ <div class="trust">${icon('check')} Fiabilité ${f.trust.toLowerCase()}<button class="heart" data-action="like" ${heart()}</button></div>
  <button class="primary" data-action="details">Voir l’analyse ${icon('next')}</button>
  <button class="text barcode" data-action="code">${icon('barcode')} Saisir un code-barres</button>`;
  if(animate){
@@ -64,7 +71,7 @@ function hero(animate=false){
  }
 }
 const sections=['Produits emballés','Aliments bruts'];
-const pageTitles={historique:'Historique',favoris:'Favoris',recos:'Recommandations',classement:'Classements',recherche:'Recherche',scanner:'Scanner'};
+const pageTitles={accueil:'Accueil',forum:'Forum',profil:'Profil',historique:'Historique',favoris:'Favoris',recos:'Recommandations',classement:'Classements',recherche:'Recherche',scanner:'Scanner'};
 const iconButton=(key,title,action)=>`<button class="tool" aria-label="${title}" data-action="${action}">${icon(key)}</button>`;
 const note=f=>score(f.points).total===null?'À préciser':num(score(f.points).total)+'/10';
 function row(f,index,editable=false){
@@ -84,6 +91,9 @@ function list(){
  if(tab==='scanner')return;
  const box=$('.list'),heading=$('.listTitle');
  heading.innerHTML='';
+ if(tab==='accueil'){box.innerHTML=homeScreen();return}
+ if(tab==='forum'){box.innerHTML=forumScreen();return}
+ if(tab==='profil'){box.innerHTML=profileScreen();return}
  if(tab==='classement'){
    box.innerHTML=rankings();
    return;
@@ -142,7 +152,8 @@ function filters(){
 let rawTier=false,category=null;
 function navigate(){
  const [page,kind]=location.hash.slice(1).split('/');
- tab=Object.hasOwn(pageTitles,page)?page:page==='explorer'?'recherche':'historique';
+ tab=Object.hasOwn(pageTitles,page)?page:page==='explorer'?'recherche':'accueil';
+ document.body.dataset.tab=tab;
  rawTier=tab==='classement'&&kind==='bruts';
  category=tab==='classement'&&kind&& !rawTier ?
    ['tous',...foods.filter(f=>!rawIds.has(f.id)).map(f=>f.kind)].find(k=>encodeURIComponent(k)===kind):null;
@@ -151,12 +162,16 @@ function navigate(){
  $('.catalog').hidden=tab==='scanner';
  $('#search').hidden=tab!=='recherche';
  input.value='';type='Tous';
- const current=tab==='favoris'?'historique':tab;
+ const current=Object.hasOwn(tabs,tab)?tab:tab==='favoris'?'profil':'accueil';
  $('nav').innerHTML=Object.entries(tabs).map(([k,[symbol,title]])=>`<a href="#${k}" ${k===current?'aria-current="page"':''}><span>${icon(symbol)}</span>${title}</a>`).join('');
  const title=category?(category==='tous'?'Tous les produits':category):pageTitles[tab];
- const back=category||tab==='favoris';
- $('.heading').innerHTML=(back?iconButton('back','Retour','back'):'')+`<h1>${title}</h1>`+
-   (tab==='historique'?iconButton('star','Favoris','favorites'):'')+iconButton('menu','Menu','menu');
+ const back=!Object.hasOwn(tabs,tab);
+ $('.heading').innerHTML=(back?iconButton('back','Retour','back'):'')+
+   (tab==='accueil'?`<h1 class="wordmark">${icon('leaf')}Ancestraly</h1>`:`<h1>${title}</h1>`)+
+   (tab==='historique'?iconButton('star','Favoris','favorites'):'')+
+   (tab==='forum'?iconButton('plus','Créer une discussion','compose'):'')+
+   iconButton('bell','Notifications','alerts');
+ updateBell();
  $('.segments').innerHTML=tab==='classement'&&!category?sections.map((s,i)=>`<button data-page="${i?'bruts':'produits'}" aria-pressed="${Boolean(i)===rawTier}">${s}</button>`).join(''):'';
  document.title='Ancestraly · '+title;
  filters();
@@ -227,7 +242,7 @@ const actions={
  close:()=>dialog.close(),details,report,code:codeEntry,method:()=>methodInfo(false),scale:()=>methodInfo(true),
  guide:()=>modal('Mode d’emploi',`<h3>1. Choisis un aliment</h3><p>Utilise les flèches du scanner ou la liste. Le bouton code-barres propose des exemples à saisir sans téléphone.</p>
  <h3>2. Vérifie le classement</h3><p>Ouvre l’analyse et touche un critère pour comprendre ses points. Compare deux fiches, puis teste l’entrecôte pour voir une note en attente.</p>
- <h3>3. Garde une trace</h3><p>Le cœur enregistre tes favoris. Retrouve-les avec l’étoile de l’historique. Tes consultations et brouillons de correction restent dans ce navigateur.</p>
+ <h3>3. Garde une trace</h3><p>Le cœur enregistre tes favoris. Retrouve-les dans Profil. Tes consultations et brouillons de correction restent dans ce navigateur.</p>
  <button class="primary" data-action="code">Simuler un scan ${icon('barcode')}</button><button class="text" data-action="method">Comprendre le barème</button>`),
  compare:()=>modal('Comparer avec…',foods.filter(f=>f!==selected).map(f=>`<button class="sample" data-compare="${f.id}">${thumb(f)}${f.name}${icon('right')}</button>`).join(''),true),
  reset:()=>{location.hash='recherche';navigate()},
@@ -235,7 +250,7 @@ const actions={
  menu:()=>modal('Ancestraly',`<button class="sample" data-action="favorites">${icon('star')} Favoris ${icon('right')}</button>
  <button class="sample" data-action="method">${icon('info')} Barème ${icon('right')}</button>
  <button class="sample" data-action="guide">${icon('help')} Mode d’emploi ${icon('right')}</button>
- <p>Démo 0.3 · ${foods.length} fiches fictives<br>Les données restent sur cet appareil.</p>`),
+ <p>Démo 0.4 · ${foods.length} fiches fictives<br>Les données restent sur cet appareil.</p>`),
  back:mobileBack,
  prev:()=>choose(foods[(foods.indexOf(selected)+foods.length-1)%foods.length]),
  next:()=>choose(foods[(foods.indexOf(selected)+1)%foods.length]),
@@ -266,8 +281,9 @@ document.addEventListener('click',e=>{
  else if(d.code){$('#ean input').value=d.code;$('#codeError').textContent='';$('#ean input').focus()}
  else if(d.remove){
    const k=tab==='favoris'?'likes':'history';
-   data[k]=data[k].filter(id=>id!==d.remove);save();list();hero();
+   data[k]=data[k].filter(id=>id!==d.remove);save();list();hero();updateBell();
  }else if(d.delete!==undefined){data.reports.splice(Number(d.delete),1);save();details()}
+ else communityClick(button);
 });
 dialog.addEventListener('click',e=>{
  if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()}
@@ -282,7 +298,8 @@ function mobileBack(){
    return true;
  }
  if(category||rawTier){location.replace('#classement');return true}
- if(tab!=='historique'){location.replace('#historique');return true}
+ if(tab==='favoris'){location.replace('#profil');return true}
+ if(tab!=='accueil'){location.replace('#accueil');return true}
  return false;
 }
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
@@ -299,4 +316,167 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight')actions.next();
  if(e.key==='ArrowLeft')actions.prev();
 });
+// Forum de démonstration. Les données saisies restent dans le stockage de l’appareil.
+const samples=[
+ {id:'miel',author:'Inès',topic:'Étiquettes',votes:24,title:'Comment reconnaître un miel chauffé ?',body:'Mon pot indique seulement « extrait à froid ». Est-ce que ça dit quelque chose sur la mise en pot ?',replies:[['Léo','Je demande à l’apiculteur la température utilisée pour la mise en pot.'],['Maya','Sur mon pot, le numéro du lot m’a permis de retrouver la fiche du rucher.']]},
+ {id:'oeuf',author:'Noé',topic:'Producteurs',votes:17,title:'Que demander à la ferme quand on achète ses œufs ?',body:'J’achète en direct ce week-end. Quels détails vous aident à choisir ?',replies:[['Lina','Je demande la date de ponte et comment les poules accèdent au parcours extérieur.']]},
+ {id:'yaourt',author:'Jade',topic:'Recettes',votes:12,title:'Avec quoi parfumer un yaourt nature ?',body:'Je cherche une idée pour varier les petits déjeuners.',replies:[['Romy','Des zestes d’orange et quelques amandes grillées !']]},
+ {id:'boeuf',author:'Malik',topic:'Producteurs',votes:9,title:'D’où vient la viande à la coupe ?',body:'Quelle information permet de retrouver la ferme derrière un lot ?',replies:[]}
+];
+const topics=[...new Set(samples.map(p=>p.topic))];
+let topic='Tous',sortMode='populaire';
+const local=data.community??={name:'',posts:[],votes:{},comments:{},pins:[],read:[]};
+const allPosts=()=>[...local.posts,...samples];
+const byId=id=>allPosts().find(p=>p.id===id);
+const author=p=>escapeHTML(p.mine?(local.name||'Moi'):p.author);
+const tally=p=>p.votes+(local.votes[p.id]||0);
+const replies=p=>[...p.replies,...(local.comments[p.id]||[]).map(t=>[local.name||'Moi',t])];
+function homeScreen(){
+ const recent=data.history.map(get).filter(Boolean);
+ const picks=(recent.length?recent:['miel','orange','yaourt','biscuit'].map(get)).slice(0,4);
+ const count=alternatives(data.history).length;
+ const post=allPosts()[0];
+ return `<a class="lookup" href="#recherche">${icon('search')} Rechercher un aliment ${icon('barcode')}</a>
+ <a href="#classement/bruts" class="feature">
+   <div><small>À DÉCOUVRIR</small><h2>Le top des<br>aliments bruts</h2><span>Voir la tier list ${icon('next')}</span></div>
+   <div class="produce" aria-hidden="true">${artwork('orange')}${artwork('avocat')}${artwork('oeuf')}</div>
+ </a>
+ <div class="shortcuts">
+   <a href="#recos">${icon('compare')}<strong>Mes recos</strong><small>${count?count+' alternative'+(count>1?'s':''):'Comparer les produits'}</small></a>
+   <a href="#classement">${icon('trophy')}<strong>Classements</strong><small>Par catégorie</small></a>
+ </div>
+ <div class="blockTitle"><h2>${recent.length?'Vus récemment':'À explorer'}</h2><a href="#historique">Historique ${icon('right')}</a></div>
+ <div class="recent">${picks.map(f=>`<button data-inspect="${f.id}">${thumb(f)}${rank(score(f.points).rank)}<span>${f.name}</span></button>`).join('')}</div>
+ <div class="blockTitle"><h2>Dans le forum</h2><a href="#forum">Tout voir ${icon('right')}</a></div>
+ <button class="teaser" data-thread="${post.id}"><span class="byline">${avatar(post)}${author(post)} · ${escapeHTML(post.topic)}</span><strong>${escapeHTML(post.title)}</strong></button>`;
+}
+function avatar(p){
+ return `<span class="avatar tone${topics.indexOf(p.topic)}">${escapeHTML(Array.from(p.mine?local.name||'Moi':p.author)[0].toUpperCase())}</span>`;
+}
+function profileScreen(){
+ const name=local.name||'Mon profil';
+ const mine=allPosts().filter(p=>p.mine||local.comments[p.id]?.length).length;
+ const item=(key,label,count,attr)=>`<button class="profileItem" ${attr}>${icon(key)}<strong>${label}</strong><small>${count}</small>${icon('right')}</button>`;
+ return `<div class="identity"><span class="avatar">${local.name?escapeHTML(Array.from(name)[0].toUpperCase()):icon('profile')}</span>
+ <div><h2>${escapeHTML(name)}</h2><small>Profil local</small></div>${iconButton('pencil','Modifier le pseudo','rename')}</div>
+ <div class="group">${item('heart','Favoris',data.likes.length,'data-action="favorites"')}
+ ${item('clock','Historique',data.history.length,'data-route="historique"')}
+ ${item('compare','Recommandations',alternatives(data.history).length,'data-route="recos"')}</div>
+ <div class="group">${item('forum','Mes discussions',mine,'data-action="mine"')}
+ ${item('bookmark','Discussions enregistrées',local.pins.length,'data-action="pinned"')}</div>
+ <div class="group">${item('info','Barème','','data-action="method"')}${item('help','Mode d’emploi','','data-action="guide"')}</div>
+ <p class="caption">Ancestraly 0.4 · Démo hors ligne<br>Les données restent sur cet appareil.</p>`;
+}
+function postActions(p){
+ const pinned=local.pins.includes(p.id);
+ const vote=(v,label)=>`<button data-vote="${p.id}" data-value="${v}" aria-label="${label}" aria-pressed="${local.votes[p.id]===v}">${icon('up')}</button>`;
+ return `<div class="socialActions"><span>${vote(1,'Vote positif')}<b>${tally(p)}</b>${vote(-1,'Vote négatif')}</span>
+ <button data-thread="${p.id}" aria-label="Voir les réponses">${icon('forum')} ${replies(p).length}</button>
+ <button data-pin="${p.id}" aria-pressed="${pinned}" aria-label="${pinned?'Retirer des enregistrements':'Enregistrer la discussion'}">${icon('bookmark')}</button></div>`;
+}
+function forumScreen(){
+ const filtered=allPosts().filter(p=>topic==='Tous'||p.topic===topic);
+ if(sortMode==='populaire')filtered.sort((a,b)=>tally(b)-tally(a));
+ return `<p class="demoNote">Forum de démo · Échanges sur cet appareil uniquement</p>
+ <div class="topicRow">${['Tous',...topics].map(t=>`<button data-topic="${t}" aria-pressed="${t===topic}">${t}</button>`).join('')}</div>
+ <div class="sortRow">${['populaire','récent'].map((m,i)=>`<button data-sort="${m}" aria-pressed="${sortMode===m}">${i?'Récents':'Populaires'}</button>`).join('')}</div>
+ ${filtered.map(p=>`<article class="discussion"><button class="readPost" data-thread="${p.id}">
+ <span class="byline">${avatar(p)}${author(p)} · ${escapeHTML(p.topic)}</span>
+ <strong>${escapeHTML(p.title)}</strong><span class="excerpt">${escapeHTML(p.body)}</span></button>
+ ${postActions(p)}</article>`).join('')}`;
+}
+function thread(id){
+ const p=byId(id);
+ if(!p)return;
+ modal('Discussion',`<div class="byline">${avatar(p)}${author(p)} · ${escapeHTML(p.topic)}</div>
+ <h3 class="threadTitle">${escapeHTML(p.title)}</h3><p class="postBody">${escapeHTML(p.body)}</p>
+ ${postActions(p)}<form id="answer"><label>Ta réponse<textarea name="reply" rows="2" maxlength="800" required placeholder="Ajouter un commentaire…"></textarea></label>
+ <button class="primary">Répondre sur cet appareil</button></form>
+ <div id="replies">${replies(p).reverse().map(([name,t])=>`<div class="reply"><b>${escapeHTML(name)}</b><p>${escapeHTML(t)}</p></div>`).join('')}</div>`);
+ $('#answer').onsubmit=e=>{
+   e.preventDefault();
+   const field=e.target.elements.reply;
+   if(!validField(field))return;
+   (local.comments[id]??=[]).push(field.value.trim());
+   save();list();thread(id);$('#replies').scrollIntoView({block:'nearest'});
+ };
+}
+function validField(field){
+ if(field.value.trim())return true;
+ field.value='';field.reportValidity();return false;
+}
+function compose(){
+ modal('Nouvelle discussion',`<form id="newTopic"><label>Thème<select name="topic">${topics.map(t=>`<option ${t===topic?'selected':''}>${t}</option>`).join('')}</select></label>
+ <label>Titre<input name="subject" required maxlength="100" placeholder="Ta question"></label>
+ <label>Message<textarea rows="4" name="body" maxlength="1200" required placeholder="Donne un peu de contexte…"></textarea></label>
+ <p>Cette discussion reste sur ton appareil.</p><button class="primary">Créer la discussion</button></form>`);
+ $('#newTopic').onsubmit=e=>{
+   e.preventDefault();
+   const {subject,body,topic:choice}=e.target.elements;
+   if(!validField(subject)||!validField(body))return;
+   local.posts.unshift({id:'local-'+Date.now(),mine:true,topic:choice.value,title:subject.value.trim(),body:body.value.trim(),votes:0,replies:[]});
+   sortMode='récent';topic='Tous';save();dialog.close();list();$('main').scrollTop=0;
+ };
+}
+function collection(saved){
+ const posts=allPosts().filter(p=>saved?local.pins.includes(p.id):p.mine||local.comments[p.id]?.length);
+ modal(saved?'Discussions enregistrées':'Mes discussions',posts.map(p=>
+   `<button class="sample" data-thread="${p.id}">${escapeHTML(p.title)} ${icon('right')}</button>`).join('')||
+   '<p>Aucune discussion pour le moment.</p><button class="outline" data-route="forum">Explorer le forum</button>');
+}
+function notices(){
+ return [
+   ...alternatives(data.history).map(({from,to})=>({key:from.id,icon:'compare',title:'Une alternative pour '+from.name,body:to.name+' · '+note(to),route:'recos'})),
+   {key:'bruts',icon:'trophy',title:'La tier list est disponible',body:'Découvre les huit aliments bruts.',route:'classement/bruts'},
+   {key:'forum',icon:'forum',title:'Bienvenue sur le forum',body:'Explore les discussions de démonstration.',route:'forum'}
+ ];
+}
+function updateBell(){
+ const unread=notices().filter(n=>!local.read.includes(n.key)).length;
+ document.querySelectorAll('[data-action="alerts"]').forEach(el=>{
+   el.classList.toggle('unread',unread>0);
+   el.title=unread?unread+' non lues':'Notifications';
+ });
+}
+function alerts(){
+ modal('Notifications',notices().map(n=>`<button class="alertRow ${local.read.includes(n.key)?'':'fresh'}" data-notice="${n.key}">${icon(n.icon)}
+ <span><b>${n.title}</b><small>${n.body}</small></span>${icon('right')}</button>`).join('')+
+ (notices().some(n=>!local.read.includes(n.key))?'<button class="text" data-action="readAll">Tout marquer comme lu</button>':'<p>Tout est lu.</p>'));
+}
+function rename(){
+ modal('Modifier le pseudo',`<form id="rename"><label>Pseudo<input name="nickname" value="${escapeHTML(local.name)}" maxlength="24" required autocomplete="off"></label>
+ <p>Ce pseudo apparaît sur tes discussions et réponses locales.</p><button class="primary">Enregistrer</button></form>`);
+ $('#rename').onsubmit=e=>{
+   e.preventDefault();const field=e.target.elements.nickname;
+   if(!validField(field))return;
+   local.name=field.value.trim();save();dialog.close();list();
+ };
+}
+Object.assign(actions,{compose,alerts,rename,pinned:()=>collection(true),mine:()=>collection(false),
+ readAll:()=>{local.read=[...new Set([...local.read,...notices().map(n=>n.key)])];save();updateBell();alerts()}
+});
+function communityClick(button){
+ const d=button.dataset;
+ if(d.route){dialog.close();location.hash=d.route}
+ else if(d.topic){topic=d.topic;list()}
+ else if(d.sort){sortMode=d.sort;list()}
+ else if(d.thread){
+   if(dialog.open&&$('#answer'))$('#answer textarea').focus();
+   else thread(d.thread);
+ }
+ else if(d.notice){
+   const n=notices().find(n=>n.key===d.notice);
+   if(!n)return;
+   if(!local.read.includes(n.key))local.read.push(n.key);
+   save();updateBell();dialog.close();location.hash=n.route;
+ }else if(d.vote||d.pin){
+   const id=d.vote||d.pin;
+   if(d.pin)local.pins=local.pins.includes(id)?local.pins.filter(k=>k!==id):[id,...local.pins];
+   else local.votes[id]=local.votes[id]===Number(d.value)?0:Number(d.value);
+   save();
+   if(dialog.open)button.closest('.socialActions').outerHTML=postActions(byId(id));
+   list();
+ }
+}
+
 hero();navigate();
