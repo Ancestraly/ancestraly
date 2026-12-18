@@ -3,6 +3,268 @@
   "objet": "Cas de référence pour la conception du moteur. Seul le champ « entrees » est présenté au calcul. Aucun score numérique approuvé.",
   "cas": [
     {
+      "id": "miel-rayon",
+      "libelle": "Miel brut en rayon",
+      "entrees": {
+        "produit": "miel",
+        "forme": "en rayon",
+        "traitementThermique": "aucun"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "miel-brut",
+      "libelle": "Miel brut artisanal non chauffé",
+      "entrees": {
+        "produit": "miel",
+        "production": "artisanale",
+        "traitementThermique": "aucun"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "miel-chauffe",
+      "libelle": "Miel artisanal chauffé",
+      "entrees": {
+        "produit": "miel",
+        "production": "artisanale",
+        "traitementThermique": "chauffage"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
+      "id": "miel-inconnu",
+      "libelle": "Miel artisanal, chauffage inconnu",
+      "entrees": {
+        "produit": "miel",
+        "production": "artisanale",
+        "traitementThermique": null
+      },
+      "attendu": {
+        "etat": "donnee-manquante",
+        "rang": null,
+        "champ": "traitementThermique"
+      }
+    },
+    {
+      "id": "miel-pasteurise",
+      "libelle": "Miel industriel pasteurisé",
+      "entrees": {
+        "produit": "miel",
+        "production": "industrielle",
+        "traitementThermique": "pasteurisation"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "sirop-erable",
+      "libelle": "Sirop d’érable pur",
+      "entrees": {
+        "produit": "sirop",
+        "origine": "érable",
+        "pur": true
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
+      "id": "sucre-canne-complet",
+      "libelle": "Sucre de canne complet",
+      "entrees": {
+        "produit": "sucre",
+        "origine": "canne",
+        "forme": "complet"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "sucre-coco",
+      "libelle": "Sucre de coco",
+      "entrees": {
+        "produit": "sucre",
+        "origine": "coco"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "sirop-agave",
+      "libelle": "Sirop d’agave",
+      "entrees": {
+        "produit": "sirop",
+        "origine": "agave"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "sucre-roux",
+      "libelle": "Sucre roux",
+      "entrees": {
+        "produit": "sucre",
+        "forme": "roux"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "sucre-blanc",
+      "libelle": "Sucre blanc raffiné",
+      "entrees": {
+        "produit": "sucre",
+        "forme": "blanc raffiné"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "sirop-glucose-fructose",
+      "libelle": "Sirop de glucose-fructose",
+      "entrees": {
+        "produit": "sirop",
+        "composition": "glucose-fructose"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
+      "id": "chocolat-noir-100",
+      "libelle": "Chocolat noir 100 %",
+      "entrees": {
+        "produit": "chocolat",
+        "type": "noir",
+        "cacaoPourcent": 100
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "chocolat-noir-85",
+      "libelle": "Chocolat noir 85 %",
+      "entrees": {
+        "produit": "chocolat",
+        "type": "noir",
+        "cacaoPourcent": 85
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "chocolat-noir-70",
+      "libelle": "Chocolat noir 70 %",
+      "entrees": {
+        "produit": "chocolat",
+        "type": "noir",
+        "cacaoPourcent": 70
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "chocolat-lait",
+      "libelle": "Chocolat au lait classique",
+      "entrees": {
+        "produit": "chocolat",
+        "type": "au lait",
+        "recette": "classique"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "chocolat-blanc",
+      "libelle": "Chocolat blanc industriel",
+      "entrees": {
+        "produit": "chocolat",
+        "type": "blanc",
+        "fabrication": "industrielle"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
+      "id": "nutella",
+      "libelle": "Nutella classique, cas de référence",
+      "source": "https://www.nutella.com/fr/fr/produits/nutella",
+      "marche": "FR",
+      "consultation": "2026-12-18",
+      "entrees": {
+        "produit": "pâte à tartiner",
+        "sucreAjoute": true,
+        "huileDePalme": true,
+        "noisettesPourcent": 13,
+        "laitEcremeEnPoudrePourcent": 8.7,
+        "cacaoMaigrePourcent": 7.4,
+        "emulsifiants": true,
+        "vanilline": true
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
+      "id": "bonbons-industriels",
+      "libelle": "Bonbons industriels",
+      "entrees": {
+        "produit": "bonbons",
+        "fabrication": "industrielle"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
+      "id": "barres-chocolatees",
+      "libelle": "Barres chocolatées industrielles",
+      "entrees": {
+        "produit": "barre chocolatée",
+        "fabrication": "industrielle"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
       "id": "suif-herbe",
       "libelle": "Graisse de bœuf grass-fed (suif)",
       "entrees": {
@@ -2836,6 +3098,33 @@
     }
   ],
   "comparaisons": [
+    {
+      "avant": "miel-brut",
+      "apres": "miel-chauffe",
+      "variation": "traitementThermique",
+      "rangs": [
+        "S",
+        "B"
+      ]
+    },
+    {
+      "avant": "chocolat-noir-70",
+      "apres": "chocolat-noir-85",
+      "variation": "cacaoPourcent",
+      "rangs": [
+        "D",
+        "D"
+      ]
+    },
+    {
+      "avant": "chocolat-noir-85",
+      "apres": "chocolat-noir-100",
+      "variation": "cacaoPourcent",
+      "rangs": [
+        "D",
+        "D"
+      ]
+    },
     {
       "avant": "suif",
       "apres": "suif-herbe",
