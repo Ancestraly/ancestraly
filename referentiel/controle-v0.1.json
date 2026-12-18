@@ -215,6 +215,224 @@
         "etat": "methode-a-preciser",
         "rang": null
       }
+    },
+    {
+      "id": "sardine-sauvage",
+      "libelle": "Sardines sauvages",
+      "entrees": {
+        "produit": "sardine",
+        "origine": "sauvage",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "maquereau-sauvage",
+      "libelle": "Maquereau sauvage",
+      "entrees": {
+        "produit": "maquereau",
+        "origine": "sauvage",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "saumon-sauvage",
+      "libelle": "Saumon sauvage",
+      "entrees": {
+        "produit": "saumon",
+        "origine": "sauvage",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "huitres",
+      "libelle": "Huîtres",
+      "entrees": {
+        "produit": "huitre",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "moules",
+      "libelle": "Moules",
+      "entrees": {
+        "produit": "moule",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "S"
+      }
+    },
+    {
+      "id": "cabillaud-sauvage",
+      "libelle": "Cabillaud sauvage",
+      "entrees": {
+        "produit": "cabillaud",
+        "origine": "sauvage",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "crevettes-sauvages",
+      "libelle": "Crevettes sauvages",
+      "entrees": {
+        "produit": "crevette",
+        "origine": "sauvage",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "thon-sauvage",
+      "libelle": "Thon sauvage",
+      "entrees": {
+        "produit": "thon",
+        "origine": "sauvage",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "saumon-qualite",
+      "libelle": "Saumon d’élevage de qualité",
+      "entrees": {
+        "produit": "saumon",
+        "origine": "elevage-qualite-documentee",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "A"
+      }
+    },
+    {
+      "id": "saumon-industriel",
+      "libelle": "Saumon d’élevage industriel",
+      "entrees": {
+        "produit": "saumon",
+        "origine": "elevage-industriel",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
+      "id": "crevettes-industrielles",
+      "libelle": "Crevettes d’élevage industriel",
+      "entrees": {
+        "produit": "crevette",
+        "origine": "elevage-industriel",
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
+      "id": "sardines-naturel",
+      "libelle": "Sardines en conserve au naturel",
+      "entrees": {
+        "produit": "sardine",
+        "preparation": "conserve",
+        "milieu": "au-naturel"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
+      "id": "thon-naturel",
+      "libelle": "Thon en conserve au naturel",
+      "entrees": {
+        "produit": "thon",
+        "preparation": "conserve",
+        "milieu": "au-naturel"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
+      "id": "sardines-tournesol",
+      "libelle": "Sardines en conserve à l’huile de tournesol",
+      "entrees": {
+        "produit": "sardine",
+        "preparation": "conserve",
+        "milieu": "huile-de-tournesol"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "poisson-pane",
+      "libelle": "Poisson pané industriel",
+      "entrees": {
+        "produit": "poisson",
+        "preparation": "panure-industrielle"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "surimi",
+      "libelle": "Surimi industriel",
+      "entrees": {
+        "produit": "surimi",
+        "preparation": "industrielle"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
+      "id": "saumon-inconnu",
+      "libelle": "Saumon nature, mode de production inconnu",
+      "entrees": {
+        "produit": "saumon",
+        "origine": null,
+        "preparation": "nature"
+      },
+      "attendu": {
+        "etat": "donnee-manquante",
+        "rang": null,
+        "champ": "origine"
+      }
     }
   ],
   "comparaisons": [
@@ -235,6 +453,42 @@
         "A",
         "B"
       ]
+    },
+    {
+      "avant": "saumon-sauvage",
+      "apres": "saumon-qualite",
+      "variation": "origine",
+      "rangs": [
+        "S",
+        "A"
+      ]
+    },
+    {
+      "avant": "saumon-qualite",
+      "apres": "saumon-industriel",
+      "variation": "origine",
+      "rangs": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "avant": "crevettes-sauvages",
+      "apres": "crevettes-industrielles",
+      "variation": "origine",
+      "rangs": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "avant": "sardines-naturel",
+      "apres": "sardines-tournesol",
+      "variation": "milieu",
+      "rangs": [
+        "B",
+        "C"
+      ]
     }
   ],
   "invariants": [
@@ -247,6 +501,51 @@
         "braisee"
       ],
       "rang": "S"
+    },
+    {
+      "cas": "sardine-sauvage",
+      "champHorsCalcul": "surgeleSansAjout",
+      "valeurs": [
+        false,
+        true
+      ],
+      "rang": "S"
+    },
+    {
+      "cas": "crevettes-industrielles",
+      "champHorsCalcul": "surgeleSansAjout",
+      "valeurs": [
+        false,
+        true
+      ],
+      "rang": "B"
+    },
+    {
+      "cas": "poisson-pane",
+      "champHorsCalcul": "surgeleSansAjout",
+      "valeurs": [
+        false,
+        true
+      ],
+      "rang": "D"
+    },
+    {
+      "cas": "boeuf-herbe",
+      "champHorsCalcul": "surgeleSansAjout",
+      "valeurs": [
+        false,
+        true
+      ],
+      "rang": "S"
+    },
+    {
+      "cas": "saumon-inconnu",
+      "champHorsCalcul": "surgeleSansAjout",
+      "valeurs": [
+        false,
+        true
+      ],
+      "rang": null
     }
   ]
 }

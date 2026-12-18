@@ -6,7 +6,9 @@ Le rang indique à quel point l’aliment vendu correspond aux préférences d�
 
 [Manifeste](../MANIFESTE.md) · [Cas de contrôle pour le futur moteur](controle-v0.1.json) · [Précautions et sources](#precautions)
 
-## Les neuf décisions de départ
+## Les 25 décisions de référence
+
+Les neuf premiers repères figurent ci-dessous. Les [16 rangs des poissons et fruits de mer](#poissons) complètent cette liste.
 
 | Rang | Produit de référence | Ce qui fait la différence |
 |---|---|---|
@@ -45,7 +47,7 @@ Une mention de pâturage renseigne sur l’accès à l’extérieur. Elle ne suf
 
 ## Revue des 14 thèmes
 
-Les 13 familles et le thème transversal des procédés rassemblent 54 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
+Les 13 familles et le thème transversal des procédés rassemblent 69 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
 
 [1. Viandes et abats](#viandes) · [2. Poissons et fruits de mer](#poissons) · [3. Œufs](#oeufs) · [4. Produits laitiers](#laitages) · [5. Fruits](#fruits) · [6. Tubercules et racines féculentes](#tubercules) · [7. Légumes](#legumes) · [8. Céréales et produits céréaliers](#cereales) · [9. Légumineuses](#legumineuses) · [10. Graines et oléagineux](#graines) · [11. Matières grasses](#matieres-grasses) · [12. Sucres, miel et confiseries](#sucres) · [13. Boissons](#boissons) · [14. Additifs et transformations](#procedes)
 
@@ -82,11 +84,26 @@ Identifier l’espèce, la provenance, la pêche ou l’élevage et les ingrédi
 
 | Cas | Rang | État | Justification ou information à obtenir |
 |---|:---:|---|---|
-| Sardine entière fraîche, provenance documentée | A | Proposé | Produit animal sans ajout. Le seuil du S reste à définir pour la pêche. |
-| Même sardine surgelée nature | A | Proposé | Tester une conservation par le froid à rang constant. |
-| Poisson pané industriel avec farine de blé et huile de graines | D | Proposé | La panure et la formulation modifient le produit vendu. |
+| Sardines sauvages | S | **Décidé** | Entières ou en filets, sans ajout. |
+| Maquereau sauvage | S | **Décidé** | Vérifier la pêche et la recette. |
+| Saumon sauvage | S | **Décidé** | La provenance sauvage doit être documentée. |
+| Huîtres | S | **Décidé** | Référence nature, sans préparation ajoutée. |
+| Moules | S | **Décidé** | Les moules en sauce demandent une analyse de la recette. |
+| Cabillaud sauvage | A | **Décidé** | Le rang dépend de l’espèce même à mode de production comparable. |
+| Crevettes sauvages | A | **Décidé** | Confirmer la pêche sur la fiche du lot. |
+| Thon sauvage | A | **Décidé** | Repère pour le thon nature avant mise en conserve. |
+| Saumon d’élevage de qualité | A | **Décidé** | Exiger des éléments sur les conditions d’élevage. |
+| Saumon d’élevage industriel | B | **Décidé** | Le mode de production est identifié. |
+| Crevettes d’élevage industriel | B | **Décidé** | La surgélation seule ne modifie pas ce B. |
+| Sardines en conserve au naturel | B | **Décidé** | Le procédé de conservation fait partie du produit vendu. |
+| Thon en conserve au naturel | B | **Décidé** | Vérifier le liquide de couverture. |
+| Sardines en conserve à l’huile de tournesol | C | **Décidé** | L’huile de tournesol fait perdre un rang par rapport à la conserve au naturel. |
+| Poisson pané industriel | D | **Décidé** | Le rang porte sur le produit pané complet. |
+| Surimi industriel | F | **Décidé** | Repère pour cette préparation industrielle à base de poisson. |
+| Même sardine sauvage, fraîche ou surgelée sans ajout | S → S | Contrôle | Conserver le rang lorsque seul le froid change. |
+| Saumon nature, mode de production inconnu | — | Donnée manquante | Vérifier la pêche ou l’élevage puis, si nécessaire, les conditions d’élevage. |
 
-**Question ouverte** — Une sardine entière, surgelée ou en conserve au naturel doit-elle garder le même rang ?
+**Surgélation sans ajout.** À produit et composition identiques, le rang reste inchangé. Si le produit est déjà pané, la surgélation conserve le D du poisson pané industriel. La mise en conserve et l’ajout d’huile suivent leurs propres règles.
 
 <a id="oeufs"></a>
 
@@ -144,7 +161,7 @@ Favoriser les aliments entiers. Ranger ici la patate douce par usage culinaire. 
 | Pomme de terre entière | A | Proposé | Même hypothèse de départ pour le tubercule vendu nature. |
 | Frites industrielles préfrites dans une huile de graines | D | Proposé | L’huile et la préfriture sont déjà présentes à l’achat. |
 
-**Question ouverte** — Une découpe ou une surgélation sans ajout doit-elle changer le rang ?
+**Question ouverte** — Une découpe sans ajout doit-elle changer le rang ? La surgélation seule est neutre.
 
 <a id="legumes"></a>
 
@@ -246,6 +263,8 @@ Distinguer l’eau, le jus à ingrédient unique et la boisson reformulée. Une 
 
 ### 14. Additifs et transformations
 
+**Règle validée pour toutes les familles.** La surgélation sans ajout conserve le rang du produit avant surgélation. Elle ne modifie ni les données manquantes ni la fiabilité des informations.
+
 Axe transversal applicable aux treize familles. Relever la fonction des ingrédients et chaque opération vérifiable. Une même opération ne doit peser qu’une fois, même si plusieurs mentions la décrivent.
 
 | Cas | Rang | État | Justification ou information à obtenir |
@@ -277,13 +296,16 @@ Axe transversal applicable aux treize familles. Relever la fonction des ingrédi
 | Entrecôte sans mode d’élevage | Rang en attente | Conserver l’attente. Distinguer une information absente d’un élevage de mauvaise qualité documenté. |
 | Orange Navel de démonstration | S, 9,5/10 | A proposé pour une orange entière de référence. Préciser ce qui permettrait S. |
 | Œuf fermier de démonstration | S, 10/10 | S proposé sous conditions. Établir ce qui prouve la qualité de vie des poules. |
+| Saumon frais de démonstration | A, 8/10 | Vérifier les conditions d’élevage avant de retenir A ou B. La fraîcheur seule ne tranche pas. |
 
-La V0.1 est un cahier de référence. Les tests de la démo continuent de décrire la V0.6. Pour la V0.7, rejouer les cas de contrôle à partir de leurs caractéristiques, en masquant le rang attendu. Le calcul doit reproduire les neuf décisions, suspendre les cas incomplets et conserver les résultats quand seule la cuisson domestique change. Les identifiants des cas, noms de marque et codes-barres ne doivent servir ni de pondération ni de raccourci de notation.
+La V0.1 est un cahier de référence. Les tests de la démo continuent de décrire la V0.6. Pour la V0.7, rejouer les cas de contrôle à partir de leurs caractéristiques, en masquant le rang attendu. Le calcul doit reproduire les 25 décisions, suspendre les cas incomplets et conserver les résultats lors d’une variation de cuisson domestique ou d’une surgélation sans ajout. Les identifiants des cas, noms de marque et codes-barres ne doivent servir ni de pondération ni de raccourci de notation.
 
 ### Historique des arbitrages
 
 **V0.1 · 18 décembre 2026.** Le yaourt nature au lait pasteurisé passe de l’hypothèse B à C. Les fromages au lait cru et au lait pasteurisé ont deux repères distincts, A et B. La ration mixte à qualité d’élevage égale fixe A, un rang sous le bœuf à l’herbe. Les pâtes de blé simples sont D dès la recette semoule et eau. Cette décision remplace la fourchette C ou D envisagée au départ.
 
 **V0.1 · Revue des viandes.** Le fondateur fixe le bœuf intensif et le poulet industriel à B pour les viandes brutes. Ces décisions remplacent les propositions initiales C et D respectivement. Les autres suggestions de cette revue restent à confirmer individuellement.
+
+**V0.1 · Revue des poissons et fruits de mer.** Le fondateur valide les 16 rangs et la neutralité de la surgélation sans ajout. La sardine sauvage nature passe de la proposition A à S, la conserve au naturel vaut B et la conserve à l’huile de tournesol C.
 
 Pour réviser la méthode, documenter le cas avant et après, les faits qui changent, l’arbitrage du fondateur et les impacts sur le classement et les alternatives. Conserver cette édition comme point de comparaison.
