@@ -1251,6 +1251,7 @@
     {
       "id": "pates-riz",
       "libelle": "Pâtes de riz, riz et eau",
+      "accordDePrincipe": "D",
       "entrees": {
         "produit": "pates-seches",
         "ingredients": [

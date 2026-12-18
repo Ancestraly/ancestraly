@@ -47,7 +47,7 @@ Une mention de pâturage renseigne sur l’accès à l’extérieur. Elle ne suf
 
 ## Revue des 14 thèmes
 
-Les 13 familles et le thème transversal des procédés rassemblent 150 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
+Les 13 familles et le thème transversal des procédés rassemblent 170 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
 
 [1. Viandes et abats](#viandes) · [2. Poissons et fruits de mer](#poissons) · [3. Œufs](#oeufs) · [4. Produits laitiers](#laitages) · [5. Fruits](#fruits) · [6. Tubercules et racines féculentes](#tubercules) · [7. Parties consommées et familles botaniques](#legumes) · [8. Céréales et produits céréaliers](#cereales) · [9. Légumineuses](#legumineuses) · [10. Graines et oléagineux](#graines) · [11. Matières grasses](#matieres-grasses) · [12. Sucres, miel et confiseries](#sucres) · [13. Boissons](#boissons) · [14. Additifs et transformations](#procedes)
 
@@ -271,16 +271,36 @@ Les descriptions botaniques s’appuient sur les ressources suivantes — [frui
 
 ### 8. Céréales et produits céréaliers
 
-La base céréalière éloigne du profil, même avec une liste d’ingrédients courte. Examiner ensuite raffinage, fermentation et formulation. Les pâtes sont évaluées telles qu’achetées.
+Le profil distingue la céréale, la forme vendue et le procédé. Le riz blanc et le pain traditionnel au levain se situent en C dans cette grille de travail. Cette préférence ne s’étend pas automatiquement aux pâtes de riz ni à tous les produits fermentés. Les pâtes de blé simples restent le repère ferme de cette famille.
 
-| Cas | Rang | État | Justification ou information à obtenir |
+| Cas | Rang | État | Forme ou critère à vérifier |
 |---|:---:|---|---|
+| Riz blanc | C | Accord de principe | Grain raffiné. |
+| Riz basmati blanc | C | Accord de principe | Même traitement que pour les autres riz blancs. |
+| Riz complet | D | Accord de principe | Grain complet. |
+| Riz sauvage | D | Accord de principe | Grain entier. |
+| Blé | D | Accord de principe | Grain entier. |
+| Avoine | D | Accord de principe | Grain entier. |
+| Orge | D | Accord de principe | Grain entier. |
+| Seigle | D | Accord de principe | Grain entier. |
+| Épeautre | D | Accord de principe | Grain entier. |
+| Millet | D | Accord de principe | Grain entier. |
+| Maïs | D | Accord de principe | Grain. |
+| Flocons d’avoine nature | D | Accord de principe | Grain aplati sans ajout. |
+| Pain traditionnel au levain | C | Accord de principe | Vérifier le mode de fermentation et la recette. |
+| Baguette traditionnelle à la levure | D | Accord de principe | Distinguer le procédé de celui du pain au levain. |
+| Pain complet | D | Accord de principe | La combinaison farine complète et levain reste à examiner. |
+| Pain de mie industriel | F | Accord de principe | Vérifier la formulation. |
 | Pâtes de blé simples, semoule de blé dur et eau | D | **Décidé** | Le blé comme base suffit pour ce cas, même sans autre ingrédient. |
+| Pâtes complètes | D | Accord de principe | Semoule complète de blé. |
+| Pâtes de riz, riz et eau | D | Accord de principe | Farine de riz et eau. |
+| Semoule et couscous de blé | D | Accord de principe | Produit nature vendu sans accompagnement. |
+| Galettes de riz soufflé | D | Accord de principe | Grain soufflé. |
+| Corn flakes sucrés | F | Accord de principe | Pétales de maïs avec sucre ajouté. |
+| Céréales chocolatées industrielles | F | Accord de principe | Recette formulée du petit-déjeuner. |
 | Pâtes de blé en plat préparé avec sauce | — | À trancher | Évaluer la recette complète avant de fixer un déclassement supplémentaire. |
-| Pâtes de riz, riz et eau | — | À trancher | Le cas validé pour le blé ne tranche pas celui du riz. |
-| Pain au levain, farine de blé, eau et sel | C | Proposé | Tester si la fermentation justifie un écart avec les pâtes de blé. |
 
-**Question ouverte** — Le riz blanc, le blé complet et le pain au levain suivent-ils la même règle que les pâtes ?
+**À examiner séparément.** Le quinoa, le sarrasin et l’amarante feront l’objet d’une grille de pseudo-céréales. Aucun rang ne leur est attribué ici.
 
 <a id="legumineuses"></a>
 
@@ -409,5 +429,7 @@ La V0.1 est un cahier de référence. Les tests de la démo continuent de décri
 **V0.1 · Revue des tubercules.** Le fondateur retient A pour la patate douce et l’igname au lieu du S proposé. Les dix autres rangs sont confirmés. Aucun tubercule de cette édition ne reçoit S.
 
 **V0.1 · Revue des autres végétaux.** Le fondateur valide 22 repères. Le poivron et l’aubergine passent de B à C. L’oignon, l’ail et l’asperge passent de B à D. Le poireau, la laitue et la choucroute nature passent de C à D. Les autres rangs proposés sont confirmés.
+
+**V0.1 · Revue des céréales.** Accord de principe sur les 22 nouveaux repères. Les pâtes de blé simples conservent le D déjà décidé. Pour les pâtes de riz, le D indicatif reste hors du calcul tant que la règle reste provisoire.
 
 Pour réviser la méthode, documenter le cas avant et après, les faits qui changent, l’arbitrage du fondateur et les impacts sur le classement et les alternatives. Conserver cette édition comme point de comparaison.
