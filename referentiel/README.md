@@ -51,7 +51,7 @@ Une mention de pâturage renseigne sur l’accès à l’extérieur. Elle ne suf
 
 ## Revue des 14 thèmes
 
-Les 13 familles et le thème transversal des procédés rassemblent 274 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
+Les 13 familles et le thème transversal des procédés rassemblent 277 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
 
 [1. Viandes et abats](#viandes) · [2. Poissons et fruits de mer](#poissons) · [3. Œufs](#oeufs) · [4. Produits laitiers](#laitages) · [5. Fruits](#fruits) · [6. Tubercules et racines féculentes](#tubercules) · [7. Parties consommées et familles botaniques](#legumes) · [8. Céréales et produits céréaliers](#cereales) · [9. Légumineuses](#legumineuses) · [10. Graines, fruits à coque et pseudo-céréales](#graines) · [11. Matières grasses](#matieres-grasses) · [12. Sucres, miel et confiseries](#sucres) · [13. Boissons](#boissons) · [14. Additifs et transformations](#procedes)
 
@@ -204,7 +204,7 @@ Favoriser le fruit entier. Distinguer une découpe, un séchage sans ajout, une 
 | Pur jus industriel pasteurisé | C | **Décidé** | Distinguer le jus fraîchement pressé de la version pasteurisée. |
 | Fruits au sirop | D | **Décidé** | Vérifier le liquide de couverture. |
 | Nectar industriel sucré | D | **Décidé** | Distinguer le nectar sucré du pur jus. |
-| Orange pelée et découpée sans ajout | — | À trancher | La neutralité de la découpe commerciale reste à confirmer. |
+| Orange pelée et découpée sans ajout | — | À trancher | Distinguer le retrait de l’écorce de la découpe des quartiers avant la vente. |
 | Datte entière vendue séchée sans ajout | — | À trancher | Départager le repère des dattes entières A et celui des fruits séchés B. |
 
 **Citron et acidité.** L’exposition fréquente des dents aux boissons acides, notamment les jus d’agrumes, peut favoriser l’érosion de l’émail. L’usage d’un peu de citron pendant un repas et le fait de siroter du jus toute la journée exposent les dents différemment. Cette précaution concerne la fréquence et la durée du contact. Elle ne justifie pas à elle seule une pénalité sur le fruit entier. [American Dental Association, érosion dentaire](https://www.ada.org/resources/ada-library/oral-health-topics/dental-erosion).
@@ -525,18 +525,44 @@ Pour une eau potable nature, vérifier d’abord le conditionnement initial. En 
 
 ### 14. Additifs et transformations
 
-**Règle validée pour toutes les familles.** La surgélation sans ajout conserve le rang du produit avant surgélation. Elle ne modifie ni les données manquantes ni la fiabilité des informations.
+Ces règles s’appliquent aux treize familles. Elles décrivent le produit à l’achat. Conserver les rangs déjà arbitrés pour une recette précise. Compter chaque opération une seule fois, même si plusieurs mentions la décrivent. Les [cas de contrôle](controle-v0.1.json) distinguent les règles transversales des rangs individuels.
 
-Axe transversal applicable aux treize familles. Relever la fonction des ingrédients et chaque opération vérifiable. Une même opération ne doit peser qu’une fois, même si plusieurs mentions la décrivent.
+#### Partie consommée et préparation
+
+Distinguer **découpe** et **épluchage**. Relever l’aliment, la partie retirée, ce qui reste et le moment de l’opération. Couper un tubercule en morceaux avec sa peau et le peler entier produisent deux cas différents. Aucun effet universel sur le rang n’est validé. Un geste à la maison relève des conseils de préparation et laisse le rang à l’achat inchangé.
+
+#### Effets validés
+
+- La **surgélation sans ajout** et le **sel ajouté** conservent le rang à caractéristiques égales. La surgélation ne complète aucune donnée manquante. Isoler les autres opérations éventuelles, par exemple la préfriture ou la salaison.
+- Les **épices naturelles** entraînent une pénalité légère. La **pasteurisation** pèse fortement et le **traitement UHT** très fortement dans la préférence Ancestraly. Leur poids exact reste à calibrer. Pour le lait entier classique, les repères restent A cru, B pasteurisé et C UHT. Appliquer un seul traitement thermique pour ce comparatif. Voir les [précautions sanitaires](#precautions).
+- La **mise en conserve** fait perdre un à deux rangs. Les sardines au naturel et le thon au naturel restent B. Si aucun cas comparable ne départage les deux valeurs, garder la fourchette ouverte.
+- Le **sucre ajouté** fait perdre un rang à recette de base comparable. Ne pas le déduire de la seule teneur totale en sucres. Le nectar industriel sucré reste D, sucre déjà pris en compte.
+- **Plafond D** pour la friture industrielle ou un arôme artificiel. **Plafond F** pour la reconstitution industrielle, un colorant artificiel, un édulcorant artificiel ou le sirop de glucose-fructose. Un plafond fixe le meilleur rang possible. Si plusieurs plafonds s’appliquent, retenir le plus strict. Un produit déjà classé plus bas conserve son rang. Les chips classiques restent D, les reconstituées F et un cocktail alcoolisé reste Z.
+- Les **conservateurs et émulsifiants** se jugent substance par substance. Rapprocher nom et numéro E. Si la substance est inconnue, demander sa désignation. Si elle est identifiée mais sans règle applicable, signaler le besoin d’un arbitrage.
+
+Un plafond seul ne suffit pas à attribuer un rang. Aucun cumul automatique vers Z n’est validé pour un produit F avec sucre ajouté. Une règle incertaine qui pourrait changer le résultat suspend le calcul.
+
+#### Procédés sans règle générale
+
+- **Mise sous vide** — retirer l’essentiel de l’air de l’emballage avant de le fermer, comme pour une pièce de viande. Distinguer cet emballage de la cuisson sous vide. [Définition de l’USDA](https://ask.fsis.usda.gov/article/What-is-vacuum-packaging).
+- **Séchage naturel** — laisser l’eau s’évaporer sous l’effet de l’air ou du soleil, par exemple pour du raisin. Les fruits séchés sans ajout restent B. La datte séchée reste à arbitrer. [Séchage solaire selon la FAO](https://www.fao.org/4/x5403e/x5403e0c.htm).
+- **Raffinage d’une huile** — après extraction, des étapes comme la neutralisation, la décoloration et la désodorisation modifient l’huile brute. Garder les [rangs spécifiques](#matieres-grasses) selon la matière première. [Procédés décrits par la FAO](https://www.fao.org/4/x5043e/x5043E03.htm).
+- **Hydrogénation partielle** — ajout d’hydrogène pour rendre une huile plus solide. Le procédé peut produire des acides gras trans industriels. La graisse partiellement hydrogénée reste F. Le passage à Z et le traitement des recettes qui en contiennent restent ouverts. [Fiche de l’OMS](https://www.who.int/fr/news-room/fact-sheets/detail/trans-fat).
+- **Fermentation traditionnelle** — conserver les repères déjà décidés par aliment. L’effet général reste ouvert.
+
+#### Cas à vérifier
 
 | Cas | Rang | État | Justification ou information à obtenir |
 |---|:---:|---|---|
+| Pomme de terre vendue découpée avec peau, sans ajout | — | À trancher | Isoler la découpe seule. La peau est conservée. |
+| Pomme de terre vendue entière et pelée, sans ajout | — | À trancher | Distinguer la réduction des glycoalcaloïdes et le choix du rang. |
+| Tomate mûre vendue fraîche, entière et pelée, sans ajout | — | À trancher | Comparer avec le fruit mûr entier. Aucune mise en conserve. |
 | Même côte de bœuf achetée, cuisson domestique différente | Identique | Contrôle | Conserver le rang à l’achat. Traiter les conseils de préparation et de sécurité séparément. |
 | Fromage au lait cru remplacé par le même type au lait pasteurisé | A → B | Contrôle | Appliquer la différence une seule fois. La recette seule ne justifie aucune seconde pénalité. |
 | Un même additif indiqué par son nom ou par son numéro E | Identique | Contrôle | Normaliser les synonymes pour éviter une différence artificielle de rang. |
 | Fiche en ligne et emballage du lot contradictoires sur le traitement du lait | — | Donnée manquante | Vérifier la date, la recette et le lot avant de choisir la source applicable. |
 
-**Question ouverte** — Quels procédés sont neutres, lesquels déclassent, et lesquels limitent le meilleur rang possible ?
+**À calibrer** — Comment départager les deux niveaux de déclassement pour la conserve et traduire les pénalités qualitatives en rangs sur des produits sans repère ?
 
 <a id="precautions"></a>
 
@@ -544,6 +570,8 @@ Axe transversal applicable aux treize familles. Relever la fonction des ingrédi
 
 **Brut décrit l’état du produit à l’achat.** Un rang élevé ne recommande jamais de le manger cru. Le rang, la fiabilité des données et la sécurité sanitaire occupent trois champs distincts sur la fiche. Une précaution pertinente doit rester visible quel que soit le rang.
 
+- **Pommes de terre.** L’[EFSA, 2020](https://www.efsa.europa.eu/fr/news/glycoalkaloids-potatoes-public-health-risks-assessed) rapporte une réduction de 25 à 75 % des glycoalcaloïdes par épluchage. Cela inclut notamment l’α-solanine et l’α-chaconine. La réduction varie et ne garantit pas la sécurité du tubercule. Le [BfR](https://www.bfr.bund.de/en/service/frequently-asked-questions/topic/frequently-asked-questions-about-solanine-glycoalkaloids-in-potatoes/) déconseille de consommer les pommes de terre vertes ou fortement germées.
+- **Tomate et oxalates.** La [revue de 2023 sur les oxalates alimentaires](https://www.mdpi.com/2304-8158/12/17/3201) donne des teneurs pour la tomate crue. Ces données ne permettent pas d’isoler l’effet de l’épluchage. Ne pas appliquer aux oxalates le pourcentage mesuré sur les glycoalcaloïdes de la pomme de terre.
 - **Miel.** L’[Anses déconseille de donner du miel avant un an](https://www.anses.fr/fr/article/pas-de-miel-les-enfants-de-moins-dun-an) en raison du risque de botulisme infantile. Afficher cette précaution quel que soit le rang du miel.
 - **Lait cru et produits laitiers.** Les rangs élevés de cette grille traduisent une préférence. Le lait cru peut contenir des agents pathogènes, même dans un élevage de qualité. Les [CDC recommandent le lait et les produits laitiers pasteurisés](https://www.cdc.gov/food-safety/foods/raw-milk.html). Maintenir cet avertissement sur les fiches concernées.
 - **Fromage au lait cru classé A.** L’[Anses sur les fromages au lait cru](https://www.anses.fr/fr/actualite/fromage-lait-cru-nouvelles-pistes-eviter-intoxications) recommande aux jeunes enfants, aux femmes enceintes, aux personnes immunodéprimées et aux personnes de plus de 65 ans d’éviter ces fromages, à l’exception des fromages à pâte pressée cuite.
@@ -598,5 +626,7 @@ La V0.1 est un cahier de référence. Les tests de la démo continuent de décri
 **V0.1 · Première revue des boissons.** L’eau potable du robinet sans filtration domestique passe de A proposé à C. Les thés vert et noir passent de C proposé à D et le matcha reste D. Les propositions pour les eaux hors bouteille ne s’étendent ni au verre ni au plastique.
 
 **V0.1 · Eaux et boissons alcoolisées.** Les sept eaux de référence sont validées. La bouteille en plastique passe du C proposé à B et le verre conserve A. L’échelle accueille le rang Z sous F pour les boissons alcoolisées. Les bonbons industriels restent F en attendant une décision spécifique.
+
+**V0.1 · Procédés et ingrédients.** Les 222 rangs individuels sont conservés. Trois cas distinguent découpe et épluchage avant la vente. Les effets du sel, des épices, des traitements thermiques, de la conserve et des ajouts sont documentés séparément des procédés encore à arbitrer.
 
 Pour réviser la méthode, documenter le cas avant et après, les faits qui changent, l’arbitrage du fondateur et les impacts sur le classement et les alternatives. Conserver cette édition comme point de comparaison.

@@ -1,7 +1,94 @@
 {
   "version": "0.1",
   "objet": "Cas de référence pour la conception du moteur. Seul le champ « entrees » est présenté au calcul. Aucun score numérique approuvé.",
+  "reglesTransversales": {
+    "neutres": [
+      "surgeleSansAjout",
+      "selAjoute"
+    ],
+    "appreciationsSansBareme": {
+      "epicesNaturelles": "légèrement négatif",
+      "pasteurisation": "fortement négatif",
+      "uht": "très fortement négatif"
+    },
+    "pertesEnRangs": {
+      "miseEnConserve": {
+        "min": 1,
+        "max": 2
+      },
+      "sucreAjoute": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    "plafonds": {
+      "fritureIndustrielle": "D",
+      "reconstitutionIndustrielle": "F",
+      "aromeArtificiel": "D",
+      "colorantArtificiel": "F",
+      "edulcorantArtificiel": "F",
+      "siropGlucoseFructose": "F"
+    },
+    "selonSubstance": [
+      "conservateur",
+      "emulsifiant"
+    ],
+    "selonAlimentEtPartie": [
+      "decoupe",
+      "epluchage"
+    ],
+    "sansRegleGenerale": [
+      "miseSousVide",
+      "sechageNaturel",
+      "raffinage",
+      "hydrogenationPartielle",
+      "fermentationTraditionnelle"
+    ]
+  },
   "cas": [
+    {
+      "id": "pomme-de-terre-decoupee",
+      "libelle": "Pomme de terre vendue découpée avec peau, sans ajout",
+      "entrees": {
+        "produit": "pomme-de-terre",
+        "decoupe": true,
+        "epluchage": false,
+        "ajouts": false
+      },
+      "attendu": {
+        "etat": "methode-a-preciser",
+        "rang": null
+      }
+    },
+    {
+      "id": "pomme-de-terre-pelee",
+      "libelle": "Pomme de terre vendue entière et pelée, sans ajout",
+      "entrees": {
+        "produit": "pomme-de-terre",
+        "decoupe": false,
+        "epluchage": true,
+        "ajouts": false
+      },
+      "attendu": {
+        "etat": "methode-a-preciser",
+        "rang": null
+      }
+    },
+    {
+      "id": "tomate-pelee",
+      "libelle": "Tomate mûre vendue fraîche, entière et pelée, sans ajout",
+      "entrees": {
+        "produit": "tomate",
+        "maturite": "mure",
+        "decoupe": false,
+        "epluchage": true,
+        "ajouts": false
+      },
+      "attendu": {
+        "etat": "methode-a-preciser",
+        "rang": null
+      }
+    },
     {
       "id": "eau-robinet-non-filtree",
       "libelle": "Eau potable du robinet sans filtration domestique",
@@ -3726,6 +3813,24 @@
     }
   ],
   "invariants": [
+    {
+      "cas": "boeuf-herbe",
+      "champHorsCalcul": "selAjoute",
+      "valeurs": [
+        false,
+        true
+      ],
+      "rang": "S"
+    },
+    {
+      "cas": "pomme-de-terre",
+      "champHorsCalcul": "epluchageDomestique",
+      "valeurs": [
+        false,
+        true
+      ],
+      "rang": "A"
+    },
     {
       "cas": "fraise",
       "champHorsCalcul": "surgeleSansAjout",
