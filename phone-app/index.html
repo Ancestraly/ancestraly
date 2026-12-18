@@ -9,25 +9,38 @@
 <link rel="stylesheet" href="style.css">
 <script defer src="catalogue.js"></script>
 <script defer src="aliments.js"></script>
+<script defer src="zxing.js"></script>
+<script defer src="scanner.js"></script>
+<script defer src="capture.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body>
 <main>
-<section class="viewer" aria-label="Résultat du scan" hidden>
+<section class="viewer" aria-label="Scanner" hidden>
 <div class="stage">
+<video id="camera" autoplay muted playsinline hidden></video>
 <div class="stage-top">
 <button class="help" data-action="guide" aria-label="Mode d’emploi"><span data-icon="help"></span></button>
 <div class="brand">Ancestraly</div>
 <button class="tool bell" data-action="alerts" aria-label="Notifications"><span data-icon="bell"></span></button>
 </div>
-<div class="live">Scan simulé</div>
+<div class="live">Code-barres</div>
 <div class="frame"><i></i><i></i><i></i><i></i></div>
-<div id="art"></div><div class="beam"></div>
-<button class="arrow prev" data-action="prev" aria-label="Aliment précédent"><span data-icon="left"></span></button>
-<button class="arrow next" data-action="next" aria-label="Aliment suivant"><span data-icon="right"></span></button>
-<div class="dots"></div>
+<div id="aim"><span data-icon="barcode"></span></div>
+<button id="pauseCamera" data-action="stopCamera" hidden>Pause</button>
 </div>
-<div class="result" aria-live="polite"></div>
+<div class="result">
+ <h2 id="scanTitle">Scanner un produit</h2>
+ <p id="scanStatus" role="status">Cadre le code-barres pour retrouver sa fiche.</p>
+ <button class="primary" data-action="camera"><span data-icon="scan"></span> Activer la caméra</button>
+ <div class="scanTools">
+   <button data-action="photo"><span data-icon="photo"></span> Photo</button>
+   <button data-action="code"><span data-icon="barcode"></span> Saisir un code</button>
+ </div>
+ <input id="photo" type="file" accept="image/*" hidden>
+ <button class="noCode" data-action="noCode">Sans code-barres <span data-icon="next"></span></button>
+ <p class="privacy">Images traitées sur cet appareil. Seul le code est transmis à Open Food Facts.</p>
+</div>
 </section>
 <section class="catalog" hidden>
 <div class="heading"></div>

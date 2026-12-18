@@ -1,5 +1,6 @@
 const $=s=>document.querySelector(s);
 const paths={
+ photo:'M3 4h18v16H3z M3 16l5-5 5 5 3-3 5 5M17 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0',
  people:'M15 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM4 20a7.5 6 0 0 1 15 0M18 5a3.5 3.5 0 0 1 0 6.5M19 14a5 5 0 0 1 3.5 5M5 5a3.5 3.5 0 0 0 0 6.5M4 14a5 5 0 0 0-3 5',
  home:'M3 10.4 12 3l9 7.4V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z',
  forum:'M18 10a7.5 7.5 0 0 1-10.6 6.8L3 18l1.2-4A7.5 7.5 0 1 1 18 10Zm2.3-.1A6.5 6.5 0 0 1 21 18l.6 3.5L18 20.3a7 7 0 0 1-7-1',
@@ -29,10 +30,10 @@ const paths={
 };
 const icon=k=>`<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[k]}"/></svg>`;
 const escapeHTML=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const get=id=>foods.find(f=>f.id===id);
+const get=id=>foods.find(f=>f.id===id)||data.products[id];
 const num=v=>v===null?'—':String(v).replace('.',',');
 const rank=r=>`<span class="rank r${r==='?'?'X':r}" aria-label="${r==='?'?'Rang en attente':'Rang '+r}">${r}</span>`;
-const thumb=f=>`<span class="thumb" style="background:${f.color}">${artwork(f.id)}</span>`;
+const thumb=f=>f.external?`<span class="thumb packaged">${icon("barcode")}</span>`:`<span class="thumb" style="background:${f.color}">${artwork(f.id)}</span>`;
 const tabs={accueil:['home','Accueil'],communaute:['people','Communauté'],scanner:['scan','Scanner'],forum:['forum','Forum'],profil:['profile','Profil']};
 const input=$('#search input'), dialog=$('dialog');
 let selected=foods[0],tab='scanner',type='Tous',matches=[],timer,temporary=false;
@@ -41,7 +42,10 @@ try{
  const saved=JSON.parse(localStorage.getItem('ancestraly-demo-v1'));
  if(saved&&['history','likes','reports'].every(k=>Array.isArray(saved[k]))) data=saved;
 }catch{temporary=true}
+data.products??={};
 function save(){
+ const keep=new Set([...data.history,...data.likes,...data.reports.map(r=>r.id)]);
+ for(const id of Object.keys(data.products))if(!keep.has(id))delete data.products[id];
  try{localStorage.setItem('ancestraly-demo-v1',JSON.stringify(data))}catch{temporary=true}
 }
 function toast(msg){
@@ -57,25 +61,14 @@ function heart(){
  const yes=data.likes.includes(selected.id);
  return `aria-label="${yes?'Retirer des favoris':'Ajouter aux favoris'}" aria-pressed="${yes}">${icon('heart')}`;
 }
-function hero(animate=false){
- const f=selected,{rank:r,total}=score(f.points);
- $('#art').innerHTML=artwork(f.id);
- $('.dots').innerHTML=foods.filter((_,i)=>Math.abs(i-Math.max(2,Math.min(foods.length-3,foods.indexOf(f))))<=2).map(a=>`<button data-food="${a.id}" aria-label="Scanner ${a.name}" aria-pressed="${a===f}"></button>`).join('');
- $('.result').innerHTML=`<div class="summary"><div><h2>${f.name}</h2><p>${f.kind} · ${f.size}</p></div><div class="rating">${rank(r)}<strong>${num(total)}<small>/10</small></strong></div></div>
- <p class="reason">${f.why}</p>
- <div class="trust">${icon('check')} Fiabilité ${f.trust.toLowerCase()}<button class="heart" data-action="like" ${heart()}</button></div>
- <button class="primary" data-action="details">Voir l’analyse ${icon('next')}</button>
- <button class="text barcode" data-action="code">${icon('barcode')} Saisir un code-barres</button>`;
- if(animate){
-   const el=$('.stage');
-   el.classList.remove('flash'); void el.offsetWidth;el.classList.add('flash');
- }
-}
 const sections=['Produits emballés','Aliments bruts'];
 const pageTitles={...Object.fromEntries(Object.entries(tabs).map(([id,[,title]])=>[id,title])),historique:'Historique',favoris:'Favoris',recos:'Recommandations',classement:'Classements',recherche:'Recherche'};
 const iconButton=(key,title,action)=>`<button class="tool" aria-label="${title}" data-action="${action}">${icon(key)}</button>`;
 const note=f=>score(f.points).total===null?'À préciser':num(score(f.points).total)+'/10';
 function row(f,index,editable=false){
+ if(f.external)return `<div class="item"><button class="row" data-inspect="${f.id}">${thumb(f)}
+ <span class="name">${escapeHTML(f.name)}<small>${escapeHTML(f.kind)} · Open Food Facts</small></span>${icon('right')}</button>
+ ${editable?`<button class="remove" data-remove="${f.id}" aria-label="Retirer ${escapeHTML(f.name)}">${icon(tab==='favoris'?'star':'trash')}</button>`:''}</div>`;
  const r=score(f.points).rank;
  return `<div class="item"><button class="row" data-inspect="${f.id}">
  ${index?'<b class="position">'+index+'</b>':''}${thumb(f)}
@@ -112,16 +105,17 @@ function list(){
    return;
  }
  const editing=tab!=='recherche';
- const pool=editing?(tab==='favoris'?data.likes:data.history).map(get).filter(Boolean):foods;
+ const pool=editing?(tab==='favoris'?data.likes:data.history).map(get).filter(Boolean):[...Object.values(data.products),...foods];
  matches=findFoods(pool,input.value,type);
  if(!pool.length){
    box.innerHTML=tab==='favoris'?emptyState('favoris','Tes favoris','Touche le cœur d’une fiche pour la retrouver ici.','recherche','Chercher un aliment'):
      emptyState('historique','Ton premier scan','Les aliments que tu consultes apparaîtront ici.','scanner','Essayer le scanner');
    return;
  }
- const title=tab==='historique'?'Dernières consultations':tab==='favoris'?'Enregistrés':input.value?'Résultats':'Aliments de démonstration';
+ const title=tab==='historique'?'Dernières consultations':tab==='favoris'?'Enregistrés':input.value?'Résultats':'Catalogue local et exemples';
  heading.innerHTML=`<h2>${title}</h2><span>${matches.length}</span>`;
- box.innerHTML=matches.map(f=>row(f,null,editing)).join('')||
+ const code=!editing&&Scan.gtin(input.value);
+ box.innerHTML=(code?`<button class="outline" data-lookup="${code}">Rechercher le code ${code}</button>`:'')+matches.map(f=>row(f,null,editing)).join('')||
    `<div class="empty">${icon('search')}<h3>Aucun résultat</h3><p>Essaie un autre nom ou retire les filtres.</p><button data-action="reset" class="outline">Voir tous les aliments</button></div>`;
 }
 function rankings(){
@@ -153,6 +147,7 @@ function filters(){
 }
 let rawTier=false,category=null;
 function navigate(){
+ if(tab==='scanner')capture.stop();
  const [page,kind]=location.hash.slice(1).split('/');
  tab=Object.hasOwn(pageTitles,page)?page:page==='explorer'?'recherche':'accueil';
  document.body.dataset.tab=tab;
@@ -181,21 +176,18 @@ function navigate(){
  filters();
  $('main').scrollTop=0;
 }
-function choose(f){
- selected=f;visit(f);hero(true);list();
- if(dialog.open)dialog.close();
- if(tab!=='scanner')location.hash='scanner';
- $('main').scrollTop=0;
-}
+function choose(f){selected=f;details()}
 function modal(title,body,back=false){
+ if(tab==='scanner')capture.stop();
  dialog.innerHTML=`<div class="modalHead">${back?`<button data-action="details" aria-label="Retour à l’analyse">${icon('left')}</button>`:''}<h2 id="modalHeading">${title}</h2><button data-action="close" aria-label="Fermer">${icon('close')}</button></div><div class="inner">${body}</div>`;
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;
 }
 function details(){
+ if(selected.external){externalDetails();return}
  const f=selected,{rank:r,total}=score(f.points);
  visit(f);list();
- modal('Analyse',`<div class="summary">${thumb(f)}<div><h3>${f.name}</h3><p>${f.size}</p></div>${rank(r)}</div>
+ modal('Exemple · Analyse',`<div class="summary">${thumb(f)}<div><h3>${f.name}</h3><p>${f.size}</p></div>${rank(r)}</div>
  <button class="text saveFood" data-action="like" ${heart()} ${data.likes.includes(f.id)?'Retirer des favoris':'Ajouter aux favoris'}</button>
  <p>${f.why}</p><div class="section"><h3>Score ancestral</h3><b>${total===null?'En attente':num(total)+' / 10'}</b></div>
  ${criteria.map((c,i)=>`<details><summary>${c}<b>${num(f.points[i])} / ${weights[i]}</b>${icon('down')}</summary><p>${f.notes[i]}</p></details>`).join('')}
@@ -222,14 +214,77 @@ function methodInfo(back){
  <button class="text" data-action="guide">Comment tester l’application ?</button>`,back);
 }
 function codeEntry(){
- modal('Simuler un scan',`<p>Entre un code de démonstration ou choisis un exemple. La caméra reste éteinte.</p>
- <form id="ean"><label>Code-barres<input name="code" inputmode="numeric" pattern="[0-9]{13}" maxlength="13" required placeholder="13 chiffres"></label>
- <div role="alert" id="codeError"></div><button class="primary">Analyser</button></form>
- ${foods.filter(f=>f.code).map(f=>`<button class="sample" data-code="${f.code}">${f.name}<small>${f.code}</small></button>`).join('')}`);
+ modal('Code-barres',`<form id="ean"><label>Numéro du produit<input name="code" inputmode="numeric" maxlength="20" required placeholder="8, 12 ou 13 chiffres"></label>
+ <div role="alert" id="codeError"></div><button class="primary">Rechercher</button></form>
+ <p>Seul le code est transmis à Open Food Facts. Pour essayer, utilise ce produit réel.</p>
+ <button class="sample" data-code="3017620422003">Nutella <small>3017620422003</small></button>`);
  $('#ean').onsubmit=e=>{
-   e.preventDefault();const f=foods.find(a=>a.code===e.target.elements.code.value);
-   if(f)choose(f);else $('#codeError').textContent='Code absent de la démo. Essaie un exemple ci-dessous.';
+   e.preventDefault();
+   const code=Scan.gtin(e.target.elements.code.value);
+   if(code)lookup(code);
+   else $('#codeError').textContent='Code invalide. Vérifie les chiffres et la clé de contrôle.';
  };
+ $('#ean input').focus();
+}
+function noCode(){
+ modal('Sans code-barres',`<p>Recherche par nom parmi les exemples et tes produits enregistrés.</p>
+ <label>Aliment<input type="search" id="rawSearch" placeholder="Orange, œuf, bœuf…" autocomplete="off"></label>
+ <div id="rawResults"></div><button class="outline" data-contribute="food">Proposer un aliment</button>`);
+ const field=$('#rawSearch');
+ field.oninput=()=>{
+   const pool=field.value?[...foods,...Object.values(data.products)]:foods.filter(f=>rawIds.has(f.id));
+   $('#rawResults').innerHTML=findFoods(pool,field.value).map(f=>row(f)).join('')||'<p>Aucun aliment trouvé sur cet appareil.</p>';
+ };
+ field.oninput();field.focus();
+}
+let lookupId=0;
+async function lookup(code,refresh=false){
+ if(!Scan.gtin(code))return;
+ const demo=foods.find(f=>f.code===code);
+ if(demo){choose(demo);return}
+ modal('Recherche',`<p id="looking">Consultation d’Open Food Facts…</p><p>${escapeHTML(code)}</p>`);
+ const request=++lookupId;
+ const current=()=>request===lookupId&&dialog.open&&$('#looking');
+ const controller=new AbortController();
+ const limit=setTimeout(()=>controller.abort(),13000);
+ try{
+   const response=await fetch('/product/'+code+(refresh?'?refresh=1':''),{signal:controller.signal,cache:'no-store'});
+   if(!response.ok)throw Error('lookup');
+   const {payload,source}=await response.json();
+   if(!current())return;
+   const f=Scan.product(payload,code);
+   if(!f){
+     modal('Produit inconnu',`<p>Le code ${code} est valide. Open Food Facts ne connaît pas encore ce produit.</p>
+      <button class="primary" data-action="suggestFood" data-gtin="${code}">Proposer cet aliment</button>
+      <button class="outline" data-action="code">Vérifier le numéro</button>`);
+     return;
+   }
+   data.products[f.id]=f;
+   selected=f;externalDetails(source);
+ }catch{
+   if(!current())return;
+   const saved=data.products['off-'+code];
+   if(saved){selected=saved;externalDetails('stale');return}
+   modal('Recherche indisponible',`<p>Impossible de joindre Open Food Facts pour le code ${escapeHTML(code)}. Vérifie ta connexion.</p>
+     <button class="primary" data-lookup="${code}">Réessayer</button><button class="outline" data-action="noCode">Rechercher sur cet appareil</button>`);
+ }finally{clearTimeout(limit)}
+}
+function externalDetails(source='cache'){
+ const f=selected;
+ visit(f);list();
+ const updated=f.modified?new Date(f.modified*1000).toLocaleDateString('fr-FR'):'';
+ const label=source==='stale'?'Actualisation impossible · Fiche enregistrée':source==='cache'?'Fiche enregistrée':'Fiche récupérée';
+ modal('Produit',`<div class="summary">${thumb(f)}<div><h3>${escapeHTML(f.name)}</h3><p>${escapeHTML([f.kind,f.size].filter(Boolean).join(' · '))}</p></div></div>
+ <button class="text saveFood" data-action="like" ${heart()} ${data.likes.includes(f.id)?'Retirer des favoris':'Ajouter aux favoris'}</button>
+ <div class="source"><b>${label}</b><p>Open Food Facts · ODbL<br>${f.code}${updated?' · Mise à jour du '+updated:''}</p></div>
+ <div class="section"><h3>Score ancestral</h3><b>En attente</b></div>
+ <p>Les critères de transformation, de composition et de production restent à vérifier.</p>
+ <h3>Ingrédients</h3><p>${escapeHTML(f.ingredients||'Non renseignés')}</p>
+ <h3>Origine déclarée</h3><p>${escapeHTML(f.origins||'Non renseignée')}</p>
+ ${f.labels?`<h3>Labels déclarés</h3><p>${escapeHTML(f.labels)}</p>`:''}
+ <button class="outline" data-lookup="${f.code}">Actualiser la fiche</button>
+ <button class="text" data-action="report">${icon('pencil')} Proposer une correction</button>
+ <button class="primary" data-action="again">Scanner un autre produit</button>`);
 }
 const contributions={
  food:['plus','Proposer un aliment','Un produit manque au catalogue ?','Nom de l’aliment','Composition, origine et source'],
@@ -244,7 +299,7 @@ function contribute(kind,index=-1,fromFood=false){
  const linked=kind==='fix'||kind==='origin';
  const id=draft?.id||(fromFood?selected.id:'');
  const options=['Recette modifiée','Origine incorrecte','Produit mal identifié','Calcul de la note','Autre'];
- const field=linked?`<select name="subject" required><option value="">Choisir un aliment</option>${foods.map(f=>`<option value="${f.id}" ${f.id===id?'selected':''}>${f.name}</option>`).join('')}</select>`
+ const field=linked?`<select name="subject" required><option value="">Choisir un aliment</option>${[...foods,...Object.values(data.products)].map(f=>`<option value="${f.id}" ${f.id===id?'selected':''}>${escapeHTML(f.name)}</option>`).join('')}</select>`
    :`<input name="subject" required maxlength="100" value="${escapeHTML(draft?.subject||'')}">`;
  modal(title,`<form id="contribution">
  <label>${subject}${field}</label>
@@ -263,30 +318,32 @@ function contribute(kind,index=-1,fromFood=false){
    if(draft)data.reports[index]=record;
    else data.reports.push(record);
    save();
-   if(fromFood){selected=get(record.id);hero();details();dialog.scrollTop=dialog.scrollHeight}
+   if(fromFood){selected=get(record.id);details();dialog.scrollTop=dialog.scrollHeight}
    else {dialog.close();list();toast('Brouillon enregistré')}
  };
 }
 const actions={
+ camera:capture.start,stopCamera:capture.stop,noCode,
+ photo:()=>{capture.stop();$('#photo').click()},
+ again:()=>{dialog.close();if(tab==='scanner')capture.start();else location.hash='scanner'},
+ suggestFood:button=>{contribute('food');$('#contribution textarea').value='Code-barres '+button.dataset.gtin+'\n'},
  close:()=>dialog.close(),details,report,code:codeEntry,method:()=>methodInfo(false),scale:()=>methodInfo(true),
- guide:()=>modal('Mode d’emploi',`<h3>1. Choisis un aliment</h3><p>Utilise les flèches du scanner ou la liste. Le bouton code-barres propose des exemples à saisir sans téléphone.</p>
+ guide:()=>modal('Mode d’emploi',`<h3>1. Choisis un aliment</h3><p>Active la caméra, importe une photo ou saisis le code. Sans code-barres, recherche par nom. Seul le numéro du produit est envoyé à Open Food Facts.</p>
  <h3>2. Vérifie le classement</h3><p>Ouvre l’analyse et touche un critère pour comprendre ses points. Compare deux fiches, puis teste l’entrecôte pour voir une note en attente.</p>
  <h3>3. Garde une trace</h3><p>Le cœur enregistre tes favoris. Retrouve-les dans Profil. Tes consultations et brouillons de correction restent dans ce navigateur.</p>
- <button class="primary" data-action="code">Simuler un scan ${icon('barcode')}</button><button class="text" data-action="method">Comprendre le barème</button>`),
+ <button class="primary" data-action="code">Saisir un code ${icon('barcode')}</button><button class="text" data-action="method">Comprendre le barème</button>`),
  compare:()=>modal('Comparer avec…',foods.filter(f=>f!==selected).map(f=>`<button class="sample" data-compare="${f.id}">${thumb(f)}${f.name}${icon('right')}</button>`).join(''),true),
  reset:()=>{location.hash='recherche';navigate()},
  favorites:()=>{dialog.close();location.hash='favoris'},
  menu:()=>modal('Ancestraly',`<button class="sample" data-action="favorites">${icon('star')} Favoris ${icon('right')}</button>
  <button class="sample" data-action="method">${icon('info')} Barème ${icon('right')}</button>
  <button class="sample" data-action="guide">${icon('help')} Mode d’emploi ${icon('right')}</button>
- <p>Démo 0.4.3 · ${foods.length} fiches fictives<br>Les données restent sur cet appareil.</p>`),
+ <p>Démo 0.5.0 · ${foods.length} fiches fictives<br>Les codes produits sont transmis à Open Food Facts.</p>`),
  back:mobileBack,
- prev:()=>choose(foods[(foods.indexOf(selected)+foods.length-1)%foods.length]),
- next:()=>choose(foods[(foods.indexOf(selected)+1)%foods.length]),
  like:()=>{
   const id=selected.id,was=data.likes.includes(id);
   data.likes=was?data.likes.filter(a=>a!==id):[id,...data.likes];
-  save();hero();list();
+  save();list();
   if(dialog.open){
     $('.saveFood').outerHTML='<button class="text saveFood" data-action="like" '+heart()+(was?' Ajouter aux favoris':' Retirer des favoris')+'</button>';
   }
@@ -299,18 +356,19 @@ document.addEventListener('click',e=>{
  const button=e.target.closest('button');
  if(!button)return;
  const d=button.dataset;
- if(d.action)actions[d.action]();
+ if(d.action)actions[d.action](button);
+ else if(d.lookup)lookup(d.lookup,true);
  else if(d.type){type=d.type;filters()}
  else if(d.page)location.hash=d.page==='bruts'?'classement/bruts':'classement';
  else if(d.category)location.hash='classement/'+encodeURIComponent(d.category);
- else if(d.inspect){selected=get(d.inspect);hero();details()}
- else if(d.swap){selected=get(d.swap);hero();compare(get(d.alt))}
+ else if(d.inspect){selected=get(d.inspect);details()}
+ else if(d.swap){selected=get(d.swap);compare(get(d.alt))}
  else if(d.food)choose(get(d.food));
  else if(d.compare)compare(get(d.compare));
  else if(d.code){$('#ean input').value=d.code;$('#codeError').textContent='';$('#ean input').focus()}
  else if(d.remove){
    const k=tab==='favoris'?'likes':'history';
-   data[k]=data[k].filter(id=>id!==d.remove);save();list();hero();updateBell();
+   data[k]=data[k].filter(id=>id!==d.remove);save();list();updateBell();
  }else if(d.delete!==undefined){data.reports.splice(Number(d.delete),1);save();details()}
  else communityClick(button);
 });
@@ -318,7 +376,7 @@ dialog.addEventListener('click',e=>{
  if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()}
 });
 input.oninput=list;
-$('#search').onsubmit=e=>{e.preventDefault();if(matches.length){input.blur();choose(matches[0])}};
+$('#search').onsubmit=e=>{e.preventDefault();input.blur();const code=Scan.gtin(input.value);if(code)lookup(code);else if(matches.length)choose(matches[0])};
 window.addEventListener('hashchange',navigate);
 function mobileBack(){
  if(dialog.open){
@@ -332,19 +390,9 @@ function mobileBack(){
  return false;
 }
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
-let start;
-$('.stage').addEventListener('touchstart',e=>start=e.touches.length===1?e.touches[0]:null,{passive:true});
-$('.stage').addEventListener('touchend',e=>{
- if(!start)return;
- const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
- start=null;
- if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)actions[dx<0?'next':'prev']();
-});
-document.addEventListener('keydown',e=>{
- if(dialog.open||tab!=='scanner'||e.target===input)return;
- if(e.key==='ArrowRight')actions.next();
- if(e.key==='ArrowLeft')actions.prev();
-});
+$('#photo').onchange=e=>{const file=e.target.files[0];e.target.value='';capture.photo(file)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)capture.suspend()});
+window.addEventListener('pagehide',capture.stop);
 // Forum de démonstration. Les données saisies restent dans le stockage de l’appareil.
 const samples=[
  {id:'miel',author:'Inès',topic:'Étiquettes',votes:24,title:'Comment reconnaître un miel chauffé ?',body:'Mon pot indique seulement « extrait à froid ». Est-ce que ça dit quelque chose sur la mise en pot ?',replies:[['Léo','Je demande à l’apiculteur la température utilisée pour la mise en pot.'],['Maya','Sur mon pot, le numéro du lot m’a permis de retrouver la fiche du rucher.']]},
@@ -364,7 +412,7 @@ const replies=p=>[...p.replies,...(local.comments[p.id]||[]).map(t=>[local.name|
 function homeScreen(){
  const recent=data.history.map(get).filter(Boolean).slice(0,4);
  const picks=foods.filter(f=>!recent.includes(f)).slice(0,4);
- const preview=items=>`<div class="recent">${items.map(f=>`<button data-inspect="${f.id}">${thumb(f)}${rank(score(f.points).rank)}<span>${f.name}</span></button>`).join('')}</div>`;
+ const preview=items=>`<div class="recent">${items.map(f=>`<button data-inspect="${f.id}">${thumb(f)}${f.external?'':rank(score(f.points).rank)}<span>${escapeHTML(f.name)}</span></button>`).join('')}</div>`;
  const count=alternatives(data.history).length;
  const post=allPosts()[0];
  return `<a href="#classement/bruts" class="feature">
@@ -429,7 +477,7 @@ function profileScreen(){
  <div class="group">${item('forum','Mes discussions',mine,'data-action="mine"')}
  ${item('bookmark','Discussions enregistrées',local.pins.length,'data-action="pinned"')}</div>
  <div class="group">${item('info','Barème','','data-action="method"')}${item('help','Mode d’emploi','','data-action="guide"')}</div>
- <p class="caption">Ancestraly 0.4.3 · Démo hors ligne<br>Les données restent sur cet appareil.</p>`;
+ <p class="caption">Ancestraly 0.5.0 · Catalogue mixte<br>Codes produits consultés via Open Food Facts.</p>`;
 }
 function postActions(p){
  const pinned=local.pins.includes(p.id);
@@ -554,4 +602,4 @@ function communityClick(button){
  }
 }
 
-hero();navigate();
+navigate();

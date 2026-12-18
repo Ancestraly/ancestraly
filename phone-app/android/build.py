@@ -1,4 +1,4 @@
-"""Compile an offline test APK on Windows using the installed SDK, JDK and Python."""
+"""Compile a test APK on Windows using the installed SDK, JDK and Python."""
 from pathlib import Path
 import os
 import shutil
@@ -16,9 +16,9 @@ JDK = os.environ.get('JAVA_HOME') or next((p.parent.parent for p in
 if not JDK or not PLATFORM.is_file() or not (TOOLS/'aapt2.exe').is_file():
     raise SystemExit('Vérifier JAVA_HOME, ANDROID_HOME, ANDROID_PLATFORM et BUILD_TOOLS_VERSION.')
 BIN = Path(JDK) / 'bin'
-ASSETS = ('index.html','app.js','style.css','miel.svg','contours.svg','grain.svg','logo.png','catalogue.js','aliments.js')
+ASSETS = ('index.html','app.js','style.css','miel.svg','contours.svg','grain.svg','logo.png','catalogue.js','aliments.js','zxing.js','scanner.js','capture.js','LICENSE-ZXING')
 KEY = BUILD / 'debug.jks'
-APK = BUILD / 'Ancestraly-0.4.3-debug.apk'
+APK = BUILD / 'Ancestraly-0.5.0-debug.apk'
 
 def run(*args):
     subprocess.run(list(map(str, args)), check=True, cwd=ROOT)
@@ -36,7 +36,7 @@ def build(work):
         '-A', assets, '-o', work/'unsigned.apk', work/'res.zip')
     run(BIN/'javac.exe', '-encoding','UTF-8', '-source', '8', '-target', '8',
         '-Xlint:-options','-bootclasspath', os.pathsep.join(map(str, (PLATFORM, TOOLS/'core-lambda-stubs.jar'))),
-        '-d', work, ROOT/'MainActivity.java')
+        '-d', work, *sorted(ROOT.glob('*.java')))
     run(BIN/'java.exe', '-cp', TOOLS/'lib/d8.jar', 'com.android.tools.r8.D8',
         '--min-api', '26', '--lib', PLATFORM, '--output', work, *sorted(work.rglob('*.class')))
     with zipfile.ZipFile(work/'unsigned.apk','a') as z:

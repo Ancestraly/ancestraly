@@ -16,12 +16,13 @@ function launch(storage = new Map()) {
     return nodes.get(selector);
   }
   const context = vm.createContext({
+    AbortController,
     window: {addEventListener() {}}, location: {hash: '#forum'}, setTimeout() {}, clearTimeout() {},
     document: {body: element('body'), querySelector: element, querySelectorAll: () => [], addEventListener() {}},
     localStorage: {getItem: k => storage.get(k), setItem: (k,v) => storage.set(k,v)}
   });
   const run = script => vm.runInContext(script,context);
-  for (const file of ['catalogue.js','aliments.js','app.js']) run(readFileSync(join(__dirname,file),'utf8'));
+  for (const file of ['catalogue.js','aliments.js','scanner.js','capture.js','app.js']) run(readFileSync(join(__dirname,file),'utf8'));
   function submit(selector,values) {
     const elements = Object.fromEntries(Object.entries(values).map(([k,value]) => [k,{value}]));
     element(selector).onsubmit({preventDefault() {}, target: {elements}});
@@ -43,6 +44,36 @@ test('L’accueil conserve ses quatre raccourcis et les découvertes après une 
     assert.equal(new Set(items).size,4+run('data.history.length'));
     assert.equal(items.length,new Set(items).size);
   }
+});
+
+test('Un produit réel rejoint les favoris et l’historique sans devenir un exemple noté', async () => {
+  const storage=new Map();
+  const {run,element}=launch(storage);
+  run(`location.hash="#scanner"; navigate();
+    fetch=async()=>({ok:true,json:async()=>({source:'network',payload:{status:1,product:{
+       code:'3017620422003',product_name_fr:'Crème <test>',ingredients_text:'lait & sucre'}}})})`);
+  await run('lookup("3017620422003")');
+  assert.match(element('dialog').innerHTML,/Crème &lt;test&gt;/);
+  assert.match(element('dialog').innerHTML,/En attente/);
+  run('actions.like()');
+  const next=launch(storage);
+  assert.equal(next.run('data.likes[0]'),'off-3017620422003');
+  assert.equal(next.run('data.history[0]'),'off-3017620422003');
+  assert.match(next.run('homeScreen()'),/Crème &lt;test&gt;/);
+  assert.equal(next.run('alternatives(data.history).length'),0);
+  next.run('fetch=async()=>{throw Error("offline")}');
+  await next.run('lookup("3017620422003")');
+  assert.match(next.element('dialog').innerHTML,/Actualisation impossible/);
+  await next.run('lookup("96385074")');
+  assert.match(next.element('dialog').innerHTML,/Recherche indisponible/);
+});
+
+test('Une absence confirmée ouvre la contribution sans inventer de fiche',async()=>{
+  const {run,element}=launch();
+  run('fetch=async()=>({ok:true,json:async()=>({payload:{status:0}})})');
+  await run('lookup("96385074")');
+  assert.match(element('dialog').innerHTML,/Proposer cet aliment/);
+  assert.equal(run('data.history.length'),0);
 });
 
 test('Le scanner est au centre et les thèmes suivis ouvrent les mêmes fils dans le forum', () => {
