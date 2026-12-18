@@ -47,9 +47,9 @@ Une mention de pâturage renseigne sur l’accès à l’extérieur. Elle ne suf
 
 ## Revue des 14 thèmes
 
-Les 13 familles et le thème transversal des procédés rassemblent 130 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
+Les 13 familles et le thème transversal des procédés rassemblent 150 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
 
-[1. Viandes et abats](#viandes) · [2. Poissons et fruits de mer](#poissons) · [3. Œufs](#oeufs) · [4. Produits laitiers](#laitages) · [5. Fruits](#fruits) · [6. Tubercules et racines féculentes](#tubercules) · [7. Légumes](#legumes) · [8. Céréales et produits céréaliers](#cereales) · [9. Légumineuses](#legumineuses) · [10. Graines et oléagineux](#graines) · [11. Matières grasses](#matieres-grasses) · [12. Sucres, miel et confiseries](#sucres) · [13. Boissons](#boissons) · [14. Additifs et transformations](#procedes)
+[1. Viandes et abats](#viandes) · [2. Poissons et fruits de mer](#poissons) · [3. Œufs](#oeufs) · [4. Produits laitiers](#laitages) · [5. Fruits](#fruits) · [6. Tubercules et racines féculentes](#tubercules) · [7. Parties consommées et familles botaniques](#legumes) · [8. Céréales et produits céréaliers](#cereales) · [9. Légumineuses](#legumineuses) · [10. Graines et oléagineux](#graines) · [11. Matières grasses](#matieres-grasses) · [12. Sucres, miel et confiseries](#sucres) · [13. Boissons](#boissons) · [14. Additifs et transformations](#procedes)
 
 <a id="viandes"></a>
 
@@ -232,16 +232,38 @@ Favoriser les aliments entiers. Ranger ici la patate douce par usage culinaire. 
 
 <a id="legumes"></a>
 
-### 7. Légumes
+### 7. Parties consommées et familles botaniques
 
-Examiner les légumes par sous-famille. La préférence pour les fruits et tubercules ne donne à elle seule aucun rang aux légumes-feuilles.
+« Légume » désigne ici un usage en cuisine. Pour chaque produit, distinguer la partie de la plante que l’on mange, sa famille botanique et sa préparation. Le concombre et le melon sont tous deux des fruits de la famille des Cucurbitacées. Dans ce profil, ils peuvent néanmoins recevoir des rangs différents.
 
-| Cas | Rang | État | Justification ou information à obtenir |
-|---|:---:|---|---|
-| Carotte entière simplement brossée | B | Proposé | Tester le rang d’une racine entière hors du groupe des féculents. |
-| Épinards frais en feuilles | — | À trancher | Aucune décision spécifique sur les feuilles. |
+Les **Brassicacées**, aussi appelées **crucifères**, comprennent le radis, les choux et le brocoli. La grille proposée baisse d’un rang les feuilles et les crucifères, une seule fois lorsqu’un produit réunit les deux critères. La choucroute conserve un rang de plus que le chou blanc dans cette proposition. Ces préférences restent à valider et ne mesurent aucun risque sanitaire.
 
-**Question ouverte** — Faut-il distinguer légumes-racines, feuilles et légumes-fruits dans le profil ?
+| Cas | Rang | État | Partie consommée | Famille botanique |
+|---|:---:|---|---|---|
+| Concombre | A | Proposé | Fruit | Cucurbitacées |
+| Courgette | A | Proposé | Fruit | Cucurbitacées |
+| Courges, dont potiron et butternut | A | Proposé | Fruit | Cucurbitacées |
+| Tomate mûre | A | Proposé | Fruit | Solanacées |
+| Poivron | B | Proposé | Fruit | Solanacées |
+| Aubergine | B | Proposé | Fruit | Solanacées |
+| Carotte | A | Proposé | Racine de réserve | Apiacées |
+| Betterave rouge | B | Proposé | Racine et base de la tige épaissies | Amaranthacées |
+| Radis | C | Proposé | Racine et base de la tige épaissies | Brassicacées |
+| Oignon | B | Proposé | Bulbe | Amaryllidacées |
+| Ail | B | Proposé | Bulbe composé de gousses | Amaryllidacées |
+| Asperge | B | Proposé | Jeune pousse, appelée turion | Asparagacées |
+| Poireau | C | Proposé | Gaines des feuilles emboîtées et feuilles vertes | Amaryllidacées |
+| Laitue | C | Proposé | Feuilles | Astéracées |
+| Épinards | D | Proposé | Feuilles | Amaranthacées |
+| Blettes | D | Proposé | Feuilles et pétioles, les côtes | Amaranthacées |
+| Chou kale | D | Proposé | Feuilles | Brassicacées |
+| Chou blanc ou rouge | D | Proposé | Feuilles serrées en pomme | Brassicacées |
+| Choux de Bruxelles | D | Proposé | Bourgeons latéraux feuillés | Brassicacées |
+| Brocoli | D | Proposé | Boutons floraux et tiges | Brassicacées |
+| Chou-fleur | D | Proposé | Inflorescence immature compacte | Brassicacées |
+| Choucroute nature | C | Proposé | Feuilles de chou lactofermentées | Brassicacées |
+
+Les descriptions botaniques s’appuient sur les ressources suivantes — [fruits en botanique, université de Géorgie](https://fieldreport.caes.uga.edu/news/when-is-a-vegetable-really-a-fruit/), [familles, université de Californie](https://ucanr.edu/sites/CEStanislausCo/files/319672.pdf#page=11), [organes végétatifs, Oregon State University](https://extension.oregonstate.edu/catalog/em-9904-vegetative-plant-parts) et [parties comestibles, université du Minnesota](https://open.lib.umn.edu/horticulture/open/download?type=print_pdf#page=53).
 
 <a id="cereales"></a>
 
