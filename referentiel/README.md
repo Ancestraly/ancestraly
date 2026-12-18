@@ -47,7 +47,7 @@ Une mention de pâturage renseigne sur l’accès à l’extérieur. Elle ne suf
 
 ## Revue des 14 thèmes
 
-Les 13 familles et le thème transversal des procédés rassemblent 97 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
+Les 13 familles et le thème transversal des procédés rassemblent 99 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
 
 [1. Viandes et abats](#viandes) · [2. Poissons et fruits de mer](#poissons) · [3. Œufs](#oeufs) · [4. Produits laitiers](#laitages) · [5. Fruits](#fruits) · [6. Tubercules et racines féculentes](#tubercules) · [7. Légumes](#legumes) · [8. Céréales et produits céréaliers](#cereales) · [9. Légumineuses](#legumineuses) · [10. Graines et oléagineux](#graines) · [11. Matières grasses](#matieres-grasses) · [12. Sucres, miel et confiseries](#sucres) · [13. Boissons](#boissons) · [14. Additifs et transformations](#procedes)
 
@@ -177,6 +177,8 @@ Favoriser le fruit entier. Distinguer une découpe, un séchage sans ajout, une 
 | Orange entière, lot identifié | A | Proposé | Retenir le fruit entier comme référence de départ. |
 | Même orange pelée et découpée, sans ajout | A | Proposé | Tester la neutralité d’une découpe. |
 | Banane entière, lot identifié | A | Proposé | Comparer deux fruits entiers sans présumer une hiérarchie entre espèces. |
+| Citron entier | — | À trancher | Évaluer le fruit vendu entier séparément du jus pressé. |
+| Compote sans sucre ajouté | C | Proposé | La cuisson et la réduction en purée ont déjà eu lieu à l’achat. Une pomme achetée entière puis cuite à la maison conserve son propre rang. |
 
 **Question ouverte** — Quels fruits entiers méritent S et quelle différence faire entre fruit entier, purée et jus ?
 
