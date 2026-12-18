@@ -16,7 +16,7 @@ function launch(storage = new Map()) {
     return nodes.get(selector);
   }
   const context = vm.createContext({
-    window: {addEventListener() {}}, location: {hash: '#forum'},
+    window: {addEventListener() {}}, location: {hash: '#forum'}, setTimeout() {}, clearTimeout() {},
     document: {body: element('body'), querySelector: element, querySelectorAll: () => [], addEventListener() {}},
     localStorage: {getItem: k => storage.get(k), setItem: (k,v) => storage.set(k,v)}
   });
@@ -50,17 +50,37 @@ test('Le scanner est au centre et les thèmes suivis ouvrent les mêmes fils dan
   const {run,element} = launch(storage);
   const links = [...element('nav').innerHTML.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]);
   assert.deepEqual(links,['accueil','communaute','scanner','forum','profil']);
-  run('location.hash="#communaute";navigate();communityClick({dataset:{follow:"Recettes"}})');
+  run('communityClick({dataset:{follow:"Recettes"}})');
   const next=launch(storage);
-  assert.match(next.run('communityScreen()'),/Mes thèmes suivis/);
-  assert.match(next.run('communityScreen()'),/data-thread="yaourt"/);
-  assert.doesNotMatch(next.run('communityScreen()'),/data-thread="miel"/);
-  next.run('communityClick({dataset:{group:"Recettes"}})');
-  assert.equal(next.run('location.hash'),'forum');
+  next.run('communityClick({dataset:{topic:"Suivis"}})');
   assert.match(next.run('forumScreen()'),/data-thread="yaourt"/);
   assert.doesNotMatch(next.run('forumScreen()'),/data-thread="miel"/);
   next.run('communityClick({dataset:{follow:"Recettes"}})');
-  assert.match(next.run('communityScreen()'),/Discussions populaires/);
+  assert.match(next.run('forumScreen()'),/Choisir les thèmes/);
+});
+
+test('Communauté permet de reprendre les anciens signalements et les quatre types de contribution', () => {
+  const old={likes:[],history:[],reports:[{id:'miel',topic:'Autre',note:'Avant'}]};
+  const storage=new Map([['ancestraly-demo-v1',JSON.stringify(old)]]);
+  const {run,submit,element}=launch(storage);
+  run('location.hash="#communaute";navigate();communityClick({dataset:{edit:"0"}})');
+  assert.match(element('dialog').innerHTML,/Avant/);
+  submit('#contribution',{subject:'miel',note:'Après',topic:'Autre'});
+  for(const kind of ['food','fix','origin','idea']){
+    run(`contribute('${kind}')`);
+    submit('#contribution',{subject:['fix','origin'].includes(kind)?'boeuf':'<titre>',note:'<exemple>'});
+  }
+  const next=launch(storage);
+  assert.equal(next.run('data.reports.length'),5);
+  assert.equal(next.run('data.reports[0].note'),'Après');
+  assert.equal(next.run('data.reports[3].id'),'boeuf');
+  assert.equal(next.run('data.history.length'),0);
+  const html=next.run('communityScreen()');
+  assert.match(html,/&lt;titre&gt;/);
+  assert.doesNotMatch(html,/data-thread/);
+  assert.ok(html.indexOf('href="#forum"')>html.lastIndexOf('data-edit'));
+  next.run('communityClick({dataset:{discard:"4"}})');
+  assert.equal(next.run('data.reports.length'),4);
 });
 
 test('Un fil et sa réponse restent lisibles après relance et le texte reste échappé', () => {

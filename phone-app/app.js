@@ -156,6 +156,8 @@ function navigate(){
  const [page,kind]=location.hash.slice(1).split('/');
  tab=Object.hasOwn(pageTitles,page)?page:page==='explorer'?'recherche':'accueil';
  document.body.dataset.tab=tab;
+ if(tab==='accueil'&&['braise','ocre'].includes(kind))document.body.dataset.palette=kind;
+ if(tab==='accueil'&&kind==='vert')delete document.body.dataset.palette;
  rawTier=tab==='classement'&&kind==='bruts';
  category=tab==='classement'&&kind&& !rawTier ?
    ['tous',...foods.filter(f=>!rawIds.has(f.id)).map(f=>f.kind)].find(k=>encodeURIComponent(k)===kind):null;
@@ -229,15 +231,40 @@ function codeEntry(){
    if(f)choose(f);else $('#codeError').textContent='Code absent de la démo. Essaie un exemple ci-dessous.';
  };
 }
-function report(){
- modal('Signaler une erreur',`<h3>${selected.name}</h3><form id="report">
- <label>Que faut-il revoir ?<select name="topic"><option>Recette modifiée</option><option>Origine incorrecte</option><option>Produit mal identifié</option><option>Calcul de la note</option><option>Autre</option></select></label>
- <label>Correction et source<textarea name="note" required maxlength="600" rows="4" placeholder="Indique la différence et où la vérifier."></textarea></label>
- <p>Ce brouillon reste sur ce navigateur. Aucune information n’est envoyée.</p><button class="primary">Enregistrer le brouillon</button></form>`,true);
- $('#report').onsubmit=e=>{
-   e.preventDefault();const {topic,note}=e.target.elements;
-   if(!note.value.trim()){note.value='';note.reportValidity();return}
-   data.reports.push({id:selected.id,topic:topic.value,note:note.value.trim()});save();details();dialog.scrollTop=dialog.scrollHeight;
+const contributions={
+ food:['plus','Proposer un aliment','Un produit manque au catalogue ?','Nom de l’aliment','Composition, origine et source'],
+ fix:['pencil','Corriger une fiche','Recette, origine ou erreur de calcul','Aliment concerné','Correction et source'],
+ origin:['mark','Documenter une origine','Lieu, producteur ou mode d’élevage','Aliment concerné','Provenance du lot et justificatif'],
+ idea:['forum','Proposer une idée','Une amélioration pour Ancestraly','Titre de ton idée','Que souhaites-tu améliorer ?']
+};
+function report(){contribute('fix',-1,true)}
+function contribute(kind,index=-1,fromFood=false){
+ const draft=data.reports[index];
+ const [,title,,subject,description]=contributions[kind];
+ const linked=kind==='fix'||kind==='origin';
+ const id=draft?.id||(fromFood?selected.id:'');
+ const options=['Recette modifiée','Origine incorrecte','Produit mal identifié','Calcul de la note','Autre'];
+ const field=linked?`<select name="subject" required><option value="">Choisir un aliment</option>${foods.map(f=>`<option value="${f.id}" ${f.id===id?'selected':''}>${f.name}</option>`).join('')}</select>`
+   :`<input name="subject" required maxlength="100" value="${escapeHTML(draft?.subject||'')}">`;
+ modal(title,`<form id="contribution">
+ <label>${subject}${field}</label>
+ ${kind==='fix'?`<label>Que faut-il revoir ?<select name="topic">${options.map(t=>`<option ${draft?.topic===t?'selected':''}>${t}</option>`).join('')}</select></label>`:''}
+ <label>${description}<textarea name="note" required maxlength="900" rows="4" placeholder="${kind==='idea'?'Décris ton besoin et ta solution.':'Précise où vérifier ces informations.'}">${escapeHTML(draft?.note||'')}</textarea></label>
+ <p>Brouillon local. Évite les coordonnées et les informations personnelles.</p>
+ <button class="primary">Enregistrer le brouillon</button></form>
+ ${draft?`<button class="text" data-discard="${index}">${icon('trash')} Supprimer le brouillon</button>`:''}`,fromFood);
+ $('#contribution').onsubmit=e=>{
+   e.preventDefault();
+   const {subject,topic,note}=e.target.elements;
+   if(!validField(subject)||!validField(note))return;
+   const record={kind,topic:topic?.value||title,note:note.value.trim()};
+   if(linked)record.id=subject.value;
+   else record.subject=subject.value.trim();
+   if(draft)data.reports[index]=record;
+   else data.reports.push(record);
+   save();
+   if(fromFood){selected=get(record.id);hero();details();dialog.scrollTop=dialog.scrollHeight}
+   else {dialog.close();list();toast('Brouillon enregistré')}
  };
 }
 const actions={
@@ -252,7 +279,7 @@ const actions={
  menu:()=>modal('Ancestraly',`<button class="sample" data-action="favorites">${icon('star')} Favoris ${icon('right')}</button>
  <button class="sample" data-action="method">${icon('info')} Barème ${icon('right')}</button>
  <button class="sample" data-action="guide">${icon('help')} Mode d’emploi ${icon('right')}</button>
- <p>Démo 0.4.2 · ${foods.length} fiches fictives<br>Les données restent sur cet appareil.</p>`),
+ <p>Démo 0.4.3 · ${foods.length} fiches fictives<br>Les données restent sur cet appareil.</p>`),
  back:mobileBack,
  prev:()=>choose(foods[(foods.indexOf(selected)+foods.length-1)%foods.length]),
  next:()=>choose(foods[(foods.indexOf(selected)+1)%foods.length]),
@@ -361,8 +388,21 @@ function postPreview(post){
  return `<button class="teaser" data-thread="${post.id}"><span class="byline">${avatar(post)}${author(post)} · ${escapeHTML(post.topic)}</span><strong>${escapeHTML(post.title)}</strong></button>`;
 }
 function communityScreen(){
+ const drafts=data.reports.map((d,index)=>`<button class="contribution" data-edit="${index}">
+   ${icon('pencil')}<span><strong>${escapeHTML(get(d.id)?.name||d.subject||'Fiche')}</strong>
+   <small>${escapeHTML(d.topic)}</small></span>${icon('right')}</button>`).reverse();
+ return `<div class="contributeIntro"><h2>Contribuer à Ancestraly</h2>
+   <p>Enrichis le catalogue ou propose une amélioration.</p></div>
+ <div class="group">${Object.entries(contributions).map(([kind,[symbol,title,hint]],i)=>`
+   <button class="contribution" data-contribute="${kind}"><span class="avatar tone${i}">${icon(symbol)}</span>
+   <span><strong>${title}</strong><small>${hint}</small></span>${icon('right')}</button>`).join('')}</div>
+ <div class="blockTitle"><h2>Mes brouillons (${drafts.length})</h2></div>
+ ${drafts.length?`<div class="group">${drafts.join('')}</div>`:''}
+ <p class="demoNote">Tes contributions restent sur cet appareil. Rien n’est envoyé pour le moment.</p>
+ <a class="contribution forumLink" href="#forum">${icon('forum')}<span><strong>Forum</strong><small>Échanger avec la communauté</small></span>${icon('right')}</a>`;
+}
+function themePicker(){
  const posts=allPosts();
- const followed=posts.filter(p=>local.following.includes(p.topic));
  const groups=topics.map((name,i)=>{
    const active=local.following.includes(name);
    const count=posts.filter(p=>p.topic===name).length;
@@ -372,10 +412,7 @@ function communityScreen(){
     <button data-follow="${name}" aria-pressed="${active}" aria-label="Suivre ${name}">${active?'Suivi':'Suivre'}</button>
    </div>`;
  }).join('');
- return `<p class="demoNote">Choisis les thèmes à suivre sur cet appareil.</p>
- <div class="group">${groups}</div>
- <div class="blockTitle"><h2>${followed.length?'Mes thèmes suivis':'Discussions populaires'}</h2><a href="#forum">Forum ${icon('right')}</a></div>
- ${(followed.length?followed:posts.sort((a,b)=>tally(b)-tally(a)).slice(0,3)).map(postPreview).join('')}`;
+ modal('Mes thèmes',`<p>Choisis les thèmes à retrouver dans le filtre « Suivis ».</p>${groups}`);
 }
 function avatar(p){
  return `<span class="avatar tone${topics.indexOf(p.topic)}">${escapeHTML(Array.from(p.mine?local.name||'Moi':p.author)[0].toUpperCase())}</span>`;
@@ -392,7 +429,7 @@ function profileScreen(){
  <div class="group">${item('forum','Mes discussions',mine,'data-action="mine"')}
  ${item('bookmark','Discussions enregistrées',local.pins.length,'data-action="pinned"')}</div>
  <div class="group">${item('info','Barème','','data-action="method"')}${item('help','Mode d’emploi','','data-action="guide"')}</div>
- <p class="caption">Ancestraly 0.4.2 · Démo hors ligne<br>Les données restent sur cet appareil.</p>`;
+ <p class="caption">Ancestraly 0.4.3 · Démo hors ligne<br>Les données restent sur cet appareil.</p>`;
 }
 function postActions(p){
  const pinned=local.pins.includes(p.id);
@@ -402,11 +439,14 @@ function postActions(p){
  <button data-pin="${p.id}" aria-pressed="${pinned}" aria-label="${pinned?'Retirer des enregistrements':'Enregistrer la discussion'}">${icon('bookmark')}</button></div>`;
 }
 function forumScreen(){
- const filtered=allPosts().filter(p=>topic==='Tous'||p.topic===topic);
+ const filtered=allPosts().filter(p=>topic==='Suivis'?local.following.includes(p.topic):topic==='Tous'||p.topic===topic);
  if(sortMode==='populaire')filtered.sort((a,b)=>tally(b)-tally(a));
  return `<p class="demoNote">Forum de démo · Échanges sur cet appareil uniquement</p>
  <div class="topicRow">${['Tous',...topics].map(t=>`<button data-topic="${t}" aria-pressed="${t===topic}">${t}</button>`).join('')}</div>
- <div class="sortRow">${['populaire','récent'].map((m,i)=>`<button data-sort="${m}" aria-pressed="${sortMode===m}">${i?'Récents':'Populaires'}</button>`).join('')}</div>
+ <div class="sortRow">${['populaire','récent'].map((m,i)=>`<button data-sort="${m}" aria-pressed="${sortMode===m}">${i?'Récents':'Populaires'}</button>`).join('')}
+ <button data-topic="Suivis" aria-pressed="${topic==='Suivis'}">Suivis</button>
+ ${iconButton('people','Mes thèmes','themes')}</div>
+ ${filtered.length?'':'<button class="outline" data-action="themes">Choisir les thèmes à suivre</button>'}
  ${filtered.map(p=>`<article class="discussion"><button class="readPost" data-thread="${p.id}">
  <span class="byline">${avatar(p)}${author(p)} · ${escapeHTML(p.topic)}</span>
  <strong>${escapeHTML(p.title)}</strong><span class="excerpt">${escapeHTML(p.body)}</span></button>
@@ -479,16 +519,19 @@ function rename(){
    local.name=field.value.trim();save();dialog.close();list();
  };
 }
-Object.assign(actions,{compose,alerts,rename,pinned:()=>collection(true),mine:()=>collection(false),
+Object.assign(actions,{compose,alerts,rename,themes:themePicker,pinned:()=>collection(true),mine:()=>collection(false),
  readAll:()=>{local.read=[...new Set([...local.read,...notices().map(n=>n.key)])];save();updateBell();alerts()}
 });
 function communityClick(button){
  const d=button.dataset;
  if(d.route){dialog.close();location.hash=d.route}
- else if(d.group){topic=d.group;location.hash='forum'}
+ else if(d.contribute)contribute(d.contribute);
+ else if(d.edit!==undefined)contribute(data.reports[d.edit].kind||'fix',Number(d.edit));
+ else if(d.discard!==undefined){data.reports.splice(Number(d.discard),1);save();dialog.close();list()}
+ else if(d.group){topic=d.group;dialog.close();list()}
  else if(d.follow){
    local.following=local.following.includes(d.follow)?local.following.filter(t=>t!==d.follow):[...local.following,d.follow];
-   save();list();
+   save();list();if(dialog.open)themePicker();
  }
  else if(d.topic){topic=d.topic;list()}
  else if(d.sort){sortMode=d.sort;list()}
