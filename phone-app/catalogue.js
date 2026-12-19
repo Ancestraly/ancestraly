@@ -119,11 +119,58 @@ function alternatives(history,products={}){
 function normalize(s){
   return s.toLowerCase().replaceAll('œ','oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 }
-function findFoods(pool,query,type='Tous'){
-  const q=normalize(query);
-  return pool.filter(f=>(type==='Tous'||f.type===type)&&
-    (normalize([f.name,f.kind].join(' ')).includes(q)||
-    (f.id==='boeuf'&&['boeuf','viande'].some(alias=>alias.startsWith(q)))||
-    (f.code&&f.code===q.replace(/[ -]/g,''))));
+const foodLibrary=typeof module!=='undefined'?require('./library.js'):globalThis.AncestralyLibrary;
+// Libellés autonomes pour les listes et les comparaisons sur mobile.
+const shortNames={
+  'ref-boeuf-herbe':'Côte de bœuf · élevage de qualité, à l’herbe',
+  'ref-boeuf-mixte':'Côte de bœuf · élevage de qualité, herbe et céréales',
+  'ref-boeuf-intensif':'Bœuf brut · élevage intensif'
+};
+const references=new Map(foodLibrary.items.map(f=>[f.id,shortNames[f.id]?{...f,name:shortNames[f.id]}:f]));
+const families=[...new Set(foodLibrary.items.map(f=>f.kind))];
+const alphabetical=[...references.values()].sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+const words=text=>normalize(text).split(/[^a-z0-9]+/).filter(Boolean);
+const indexedWords=new Map(foodLibrary.items.map(f=>[f.id,words([f.name,f.kind,f.aliases].join(' '))]));
+// L'ordre des champs n'importe pas. Les proportions, les ingrédients et leur ordre comptent.
+function signature(entrees){
+  return JSON.stringify(Object.entries(entrees).sort(([a],[b])=>a.localeCompare(b)));
 }
-if(typeof module!=='undefined')module.exports={foods,grades,assessment,foodRank,findFoods,rawIds,rankedFoods,alternatives,suggestions};
+const factsIndex=new Map();
+for(const f of foodLibrary.items){
+  for(const entry of [f.entrees,...(f.alternativesEntrees||[])])factsIndex.set(signature(entry),references.get(f.id));
+}
+function matchingReference(result){
+  return result.rang&&result.inputs?factsIndex.get(signature(result.inputs)):undefined;
+}
+function findFoods(pool,query,type='Tous',family='',grade=''){
+  const q=normalize(query),terms=words(q);
+  const hits=pool.filter(f=>{
+    if(type==='Ancestraly'&&!f.library)return false;
+    if(type==='Mes fiches'&&!f.external)return false;
+    if(type==='Démo'&&!foods.includes(f))return false;
+    if(!['Tous','Ancestraly','Mes fiches','Démo'].includes(type)&&f.type!==type)return false;
+    if(family&&(!f.library||f.kind!==family))return false;
+    if(grade&&foodRank(f)!==grade)return false;
+    if(!q)return true;
+    if(f.library){
+      const tokens=indexedWords.get(f.id);
+      // « non raffinée » et « non filtrée » ne sont pas leurs contraires.
+      if(terms.some(t=>t.startsWith('raffin')||t.startsWith('filtr'))){
+        const e=f.entrees,negative=terms.includes('non')||terms.includes('sans');
+        if(e.produit==='huile'&&terms.some(t=>t.startsWith('raffin'))&&negative!==(e.raffinage==='aucun'))return false;
+        if(e.origine==='robinet'&&terms.some(t=>t.startsWith('filtr'))&&negative===e.filtrationDomestique)return false;
+      }
+      return terms.length>0&&terms.every(term=>tokens.some(word=>/^\d+$/.test(term)?word===term:word.startsWith(term)||
+        (term.length>3&&term.endsWith('s')&&word===term.slice(0,-1))));
+    }
+    return normalize([f.name,f.kind].join(' ')).includes(q)||
+      (f.id==='boeuf'&&['boeuf','viande'].some(alias=>alias.startsWith(q)))||
+      (f.code&&f.code===q.replace(/[ -]/g,''));
+  });
+  if(q&&hits.some(f=>f.library)){
+    const priority=f=>normalize(f.name)===q?0:normalize(f.name).startsWith(q)?1:2;
+    hits.sort((a,b)=>priority(a)-priority(b));
+  }
+  return hits;
+}
+if(typeof module!=='undefined')module.exports={foods,grades,assessment,foodRank,findFoods,rawIds,rankedFoods,alternatives,suggestions,matchingReference,foodLibrary};

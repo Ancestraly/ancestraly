@@ -88,3 +88,34 @@ test('Les scans privilégient un produit mieux classé de même usage, sans conf
   products.a.ingredients='Lait entier UHT, sucre';
   assert.deepEqual(alternatives(['a','b','c','d'],products),[]);
 });
+
+test('Recherche dans les repères par nom, variante, famille et rang',()=>{
+  const {foodLibrary:{items}}=require('./catalogue.js');
+  const ids=(query,family,grade)=>findFoods(items,query,'Ancestraly',family,grade).map(f=>f.id);
+  assert.deepEqual(ids('cote boeuf grass-fed'),['ref-boeuf-herbe']);
+  assert.deepEqual(ids('blé pâtes'),['ref-pates-ble']);
+  assert.deepEqual(ids('oeufs'),ids('Œuf'));
+  assert.deepEqual(ids('myrtilles'),['ref-fraise']);
+  assert.deepEqual(ids('noir 85'),['ref-chocolat-noir-85']);
+  assert.deepEqual(ids('boeuf','Viandes','B'),['ref-boeuf-intensif']);
+  assert.deepEqual(ids('huile tournesol raffinée'),['ref-huile-noix-raffinee']);
+  assert.deepEqual(ids('huile tournesol non raffinée'),['ref-huile-tournesol']);
+  assert.deepEqual(ids('robinet filtrée'),['ref-eau-robinet-filtree']);
+  assert.deepEqual(ids('eau robinet non filtree'),['ref-eau-robinet-non-filtree']);
+  assert.equal(ids('', '', 'S').length,27);
+  assert.deepEqual(ids('3017620422003'),[]);
+  assert.equal(ids('pomme')[0],'ref-pomme');
+  assert.equal(findFoods([...foods,...items],'','Démo').length,foods.length);
+});
+
+test('Les faits exacts de chaque variante renvoient à leur repère, sans déduction de marque',()=>{
+  const {matchingReference,foodLibrary:{items}}=require('./catalogue.js');
+  for(const f of items){
+    for(const entry of [f.entrees,...f.alternativesEntrees]){
+      const entrees=Object.fromEntries(Object.entries(entry).reverse());
+      assert.equal(matchingReference(assessment({entrees}))?.id,f.id);
+    }
+  }
+  assert.equal(matchingReference(assessment({name:'Nutella',code:'3017620422003',external:true,ingredients:''})),undefined);
+  assert.equal(matchingReference(assessment({name:'Lait',external:true,ingredients:'Lait entier UHT.'})).id,'ref-lait-uht');
+});

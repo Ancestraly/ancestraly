@@ -2,7 +2,19 @@
 
 Ce dossier accueille l’application mobile Ancestraly. Son objectif est de scanner un aliment, d’afficher son rang de S à Z et d’expliquer les critères qui ont conduit à ce classement.
 
-## Android V0.06
+## Android V0.07
+
+**Accueil → Recherche → Ancestraly** ouvre 224 repères dans 13 familles, disponibles sans connexion. On peut rechercher « bœuf », « oeufs » ou « grass fed », croiser famille et rang, puis comparer deux fiches. **À explorer → Tout voir** ouvre directement la base. Les rangs expriment les choix éditoriaux d’Ancestraly.
+
+**Mes fiches** regroupe les produits scannés et les fiches créées sur cet appareil, même sans code-barres. Une fiche est conservée tant qu’elle figure dans l’historique, les favoris ou un brouillon lié. Ajoute-la aux favoris pour la conserver si tu nettoies l’historique. **Démo** isole les quinze lots fictifs. Le filtre **Tous** inclut également les aliments génériques du mode Photo.
+
+La base embarquée décrit des aliments et des recettes. Elle ne contient pas de répertoire de codes-barres de marques. Un scan ouvre d’abord la fiche déjà enregistrée. Pour un code inconnu, la recherche en ligne reste disponible. Un lien vers un repère apparaît uniquement si les caractéristiques retenues par le moteur correspondent exactement à un cas classé.
+
+### Base embarquée
+
+Le [générateur](tools/build_library.cjs) lit le [référentiel V0.1](../referentiel/controle-v0.1.json). Les 239 cas décidés donnent 224 libellés distincts. Les 15 variantes supplémentaires conservent leurs caractéristiques pour la recherche et la correspondance avec les scans. Les 21 cas ouverts restent exclus. Après modification du référentiel, exécuter `node tools/build_library.cjs` puis `node --test` depuis ce dossier. Le test de reproductibilité vérifie le [catalogue embarqué](library.js).
+
+### Scanner et analyse
 
 **Photo** reconnaît désormais quatre familles supplémentaires en local. L’utilisateur confirme la famille puis peut choisir parmi 20 profils du référentiel. La photo ne permet de déduire ni l’élevage, ni l’espèce exacte, ni le traitement du lait. Une nouvelle photo commence sans précision, même après l’enregistrement d’un profil en favori.
 
@@ -10,7 +22,7 @@ La V0.05 explique la recette et propose des alternatives à partir de l’histor
 
 Les listes courtes reconnues incluent désormais le skyr nature, le fromage blanc nature, le beurre de crème pasteurisée, plusieurs compotes de fruit seul, des tubercules, des pâtes de lentilles, des légumineuses, des graines, des fruits à coque, des purées, des sucres et des sirops. La liste doit correspondre à un cas connu. La lecture française des étiquettes reste partielle.
 
-L’application lit les ingrédients d’une photo en français. La caméra Photo s’ouvre en plein écran et la capture correspond au cadrage visible. Le mode Code-barres conserve son viseur compact. Le numéro interne Android passe à 18.
+L’application lit les ingrédients d’une photo en français. La caméra Photo s’ouvre en plein écran et la capture correspond au cadrage visible. Le mode Code-barres conserve son viseur compact. Le numéro interne Android passe à 19.
 
 **Recette complète.** Le scanner compare les ingrédients et les proportions aux deux recettes de pâte à tartiner, à la gaufrette enrobée et au pain de mie de référence. Une marque, un code ou une garniture ne suffisent pas. Une variation peut laisser le classement en attente.
 
@@ -18,7 +30,7 @@ L’application lit les ingrédients d’une photo en français. La caméra Phot
 
 Le [moteur local](grading.js) applique le [référentiel V0.1](../referentiel/README.md) aux caractéristiques du produit. Le calcul ignore marques et codes-barres. La V0.01 remplace les anciennes notes fictives sur 10 par sept rangs de préférence, S, A, B, C, D, F et Z. Le symbole « ? » indique une donnée manquante ou une règle encore ouverte. Les avertissements sanitaires restent indépendants du classement.
 
-L’application hybride embarque son interface mobile et ses quinze exemples dans une WebView Android. La barre du bas donne accès à cinq onglets.
+L’application hybride embarque son interface mobile, ses repères et ses quinze exemples dans une WebView Android. La barre du bas donne accès à cinq onglets.
 
 - **Accueil** propose quatre cartes carrées sous « À découvrir », dans l’ordre Historique, Recos, Classement et Recherche. Recos indique le nombre d’alternatives disponibles. « À découvrir » ouvre la tier list et « À explorer » propose quatre aliments distincts de ceux affichés dans « Vus récemment ». L’aperçu du forum suit ces rubriques.
 - **Communauté** permet de proposer un aliment, de corriger une fiche, de documenter une origine ou de proposer une idée. Les brouillons locaux sont modifiables et restent séparés du catalogue. On y retrouve aussi les signalements saisis depuis une fiche. Un lien vers le forum se trouve en bas de page.
@@ -30,15 +42,15 @@ La cloche en haut à droite ouvre les notifications locales et signale les entr�
 
 **Recos** privilégie un produit de même type déjà consulté et strictement mieux classé. À défaut, dix idées d’achat génériques couvrent certains usages, par exemple un accompagnement ou une pâte à tartiner. Leurs rangs sont recalculés à partir des cas de contrôle. Une idée n’atteste ni disponibilité en rayon ni compatibilité avec des allergies. Une fiche en attente ne déclenche aucune suggestion. Les exemples de démo ne sont comparés qu’entre eux.
 
-« Mes produits scannés » regroupe les fiches Open Food Facts enregistrées, classées par rang. Les exemples emballés et la tier list de huit aliments bruts restent distincts. Chaque lot incomplet est affiché séparément.
+« Mes produits scannés » regroupe les fiches personnelles et Open Food Facts enregistrées, classées par rang. Les exemples emballés et la tier list de huit aliments bruts restent distincts. Chaque lot incomplet est affiché séparément.
 
 ### Lecture d’un produit
 
 Le paquet `app.ancestraly.mobile` demande la caméra à l’activation. Les images sont décodées par [ZXing](https://github.com/zxing-js/library) 0.23.0 dans la WebView. Le lecteur vidéo attend deux détections consécutives du même numéro. Le sélecteur système permet de choisir une photo sans donner accès à toute la galerie. La caméra s’arrête à la fermeture de l’écran, lors d’une pause ou dès qu’une fiche s’ouvre.
 
-L’application interroge [Open Food Facts](https://world.openfoodfacts.org/data) avec le code validé et un identifiant d’application via HTTPS. Elle télécharge la photo de face si elle est disponible. La caméra et les photos importées restent locales. Les données proviennent des contributeurs Open Food Facts (ODbL), les visuels sont sous [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Le scanner vérifie le domaine, le chemin et le code du produit. Android garde les photos en mémoire dans la limite de 3 Mio. Hors connexion, la fiche reste lisible même si la photo manque.
+En l’absence d’une fiche locale ou lors d’une actualisation, l’application interroge [Open Food Facts](https://world.openfoodfacts.org/data) avec le code validé et un identifiant d’application via HTTPS. Elle télécharge la photo de face si elle est disponible. La caméra et les photos importées restent locales. Les données proviennent des contributeurs Open Food Facts (ODbL), les visuels sont sous [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Le scanner vérifie le domaine, le chemin et le code du produit. Android garde les photos en mémoire dans la limite de 3 Mio. Hors connexion, la fiche reste lisible même si la photo manque.
 
-Le cache SQLite Android conserve au plus 200 réponses. Après 24 heures, une nouvelle lecture tente une actualisation. « Actualiser la fiche » la force. En cas d’échec, une fiche enregistrée reste consultable. L’historique, les favoris et les corrections utilisent des copies locales des champs utiles, séparées des exemples. Un code absent ou un échec réseau permet de créer une fiche personnelle. Le brouillon de contribution reste une action distincte.
+Le cache SQLite Android conserve au plus 200 réponses. Le délai de 24 heures concerne uniquement ce cache secondaire. Un nouveau scan d’un produit déjà dans « Mes fiches » rouvre la copie locale. « Actualiser la fiche » force une requête. En cas d’échec, une fiche enregistrée reste consultable. L’historique, les favoris et les corrections utilisent des copies locales des champs utiles, séparées des exemples. Un code absent ou un échec réseau permet de créer une fiche personnelle. Le brouillon de contribution reste une action distincte.
 
 **Compléter ou modifier** permet de saisir le nom, la marque, le format et les ingrédients. Chaque modification relance l’analyse. Une actualisation conserve les champs modifiés et récupère les autres. Pour annuler, ouvrir **Modifier → Rétablir la fiche Open Food Facts** après réception d’une fiche publique. Les saisies sont privées et suivent la fiche locale. La retirer de l’historique, des favoris et des brouillons liés supprime aussi les saisies.
 
@@ -51,7 +63,7 @@ Le cache SQLite Android conserve au plus 200 réponses. Après 24 heures, une no
 3. [catalogue.js](catalogue.js) envoie les faits seuls au moteur et recalcule le rang à la lecture, y compris dans l’historique, les favoris et les comparaisons. Une précision facultative peut renseigner la bouteille d’une eau, l’écrémage d’un yaourt au lait cru ou le degré d’hydrogénation d’une matière grasse. La réponse est locale, réversible et retirée au changement de version ou de contenu de la fiche.
 4. La fiche donne le rang, ses raisons ou la question en suspens, les indices disponibles et la source. Vérifier la recette sur l’emballage. Le texte issu de la photo doit être relu avant validation.
 
-Les 260 cas du référentiel servent de tests et restent hors de l’APK. Les quinze exemples utilisent le même moteur. Les lots fictifs de miel et d’œufs précisent désormais la production artisanale et la diversité de la ration. Les biscuits sans repère et les viandes ou poissons insuffisamment documentés restent en attente.
+Les 260 cas du référentiel servent aux tests. L’APK embarque les caractéristiques des cas décidés sans les rangs ni les résultats attendus. Les quinze exemples utilisent le même moteur. Les lots fictifs de miel et d’œufs précisent désormais la production artisanale et la diversité de la ration. Les biscuits sans repère et les viandes ou poissons insuffisamment documentés restent en attente.
 
 ### Photo · Lecture des ingrédients
 
@@ -96,7 +108,7 @@ La couche linéaire utilise 1 280 caractéristiques normalisées de MobileNet et
 
 Le [manifeste](tools/photos.json) conserve les identifiants Wikimedia Commons, auteurs, licences, liens et empreintes des vignettes. Les images ne sont pas incluses dans le dépôt ni dans l’APK. Pour reproduire l’entraînement, placer les 185 vignettes référencées dans un dossier de travail sous le nom `<id>.jpg`. Utiliser Python, Pillow, NumPy et Node.js puis exécuter `python tools/train_photo.py <dossier>`. Le script vérifie les empreintes, régénère `userDefinedMetadata.animalHead` de `vision.json` et exécute les 36 contrôles. Cette étape est facultative pour construire l’application.
 
-Seule la fiche consultée rejoint l’historique. Confirmer une pomme ou la chercher par nom ouvre la même fiche générique. Pour un végétal, le rang éventuel concerne l’aliment entier et nature confirmé. La provenance, la variété et la maturité ne sont pas déduites de l’image. **Documenter l’origine** crée un brouillon local.
+Seule la fiche consultée rejoint l’historique. Confirmer une pomme ouvre la fiche générique et donne accès au repère correspondant. Pour un végétal, le rang éventuel concerne l’aliment entier et nature confirmé. La provenance, la variété et la maturité ne sont pas déduites de l’image. **Documenter l’origine** crée un brouillon local.
 
 #### Origine et reproduction du modèle
 
@@ -108,7 +120,7 @@ Le fichier `zxing.js` est le fichier `package/umd/index.min.js` non modifié du 
 
 ### Construire l’APK de test
 
-Depuis ce dossier, sous Windows, lancer `python android/build.py`. Le script utilise le SDK Android et le JDK locaux, compile les ressources et l’activité, puis signe et vérifie `android/build/Ancestraly-0.06-debug.apk`. Il vérifie aussi que les fichiers embarqués sont identiques aux sources.
+Depuis ce dossier, sous Windows, lancer `python android/build.py`. Le script utilise le SDK Android et le JDK locaux, compile les ressources et l’activité, puis signe et vérifie `android/build/Ancestraly-0.07-debug.apk`. Il vérifie aussi que les fichiers embarqués sont identiques aux sources.
 
 Compilation vérifiée avec le JDK 21, la plateforme android-37.2 et les Build Tools 37.0.0. Les variables JAVA_HOME, ANDROID_HOME, ANDROID_PLATFORM et BUILD_TOOLS_VERSION permettent de préciser les chemins et versions. La clé locale de débogage dans android/build sert uniquement aux essais. Conserver cette clé pour les mises à jour locales. Ne jamais la publier.
 

@@ -23,7 +23,7 @@ function launch(storage = new Map()) {
     localStorage: {getItem: k => storage.get(k), setItem: (k,v) => storage.set(k,v)}
   });
   const run = script => vm.runInContext(script,context);
-  for (const file of ['grading.js','food-facts.js','catalogue.js','aliments.js','ingredients.js','scanner.js','vision.js','label-text.js','label-reader.js','capture.js','app.js']) run(readFileSync(join(__dirname,file),'utf8'));
+  for (const file of ['grading.js','food-facts.js','library.js','catalogue.js','aliments.js','ingredients.js','scanner.js','vision.js','label-text.js','label-reader.js','capture.js','app.js']) run(readFileSync(join(__dirname,file),'utf8'));
   function submit(selector,values) {
     const elements = Object.fromEntries(Object.entries(values).map(([k,value]) => [k,{value}]));
     element(selector).onsubmit({preventDefault() {}, target: {elements}});
@@ -62,8 +62,12 @@ test('Un produit réel rejoint les favoris et l’historique sans devenir un exe
   assert.equal(next.run('data.history[0]'),'off-3017620422003');
   assert.match(next.run('homeScreen()'),/Crème &lt;test&gt;/);
   assert.equal(next.run('alternatives(data.history).length'),0);
-  next.run('fetch=async()=>{throw Error("offline")}');
+  next.run('let calls=0;fetch=async()=>{calls++;throw Error("offline")}');
   await next.run('lookup("3017620422003")');
+  assert.equal(next.run('calls'),0);
+  assert.match(next.element('dialog').innerHTML,/Fiche enregistrée/);
+  await next.run('lookup("3017620422003",true)');
+  assert.equal(next.run('calls'),1);
   assert.match(next.element('dialog').innerHTML,/Actualisation impossible/);
   await next.run('lookup("96385074")');
   assert.match(next.element('dialog').innerHTML,/Recherche indisponible/);
@@ -233,6 +237,7 @@ test('Pain de mie avec photo, traces séparées, formulation incomplète et visu
   const html=element('dialog').innerHTML;
   assert.match(html,/front_fr\.270\.400\.jpg/);
   assert.match(html,/Règle en attente/);
+  assert.doesNotMatch(html,/Repère correspondant/);
   assert.match(html,/Harrys/);
   assert.match(html,/500g/);
   assert.match(html,/Ingrédients <span>4/);
@@ -475,4 +480,50 @@ test('La confirmation du traitement du fromage active la précaution uniquement 
  run('actions.clarify({dataset:{value:"fromage-pasteurise"}})');
  assert.match(element('dialog').innerHTML,/Rang B"/);
  assert.doesNotMatch(element('dialog').innerHTML,/Précaution sanitaire/);
+});
+
+test('Catalogue hors ligne, pagination, filtres, favoris et comparateur après redémarrage',()=>{
+  const storage=new Map();
+  const {run,element}=launch(storage);
+  run('location.hash="#recherche/base";navigate()');
+  assert.equal(run('matches.length'),224);
+  const rows=()=>element('.list').innerHTML.match(/data-inspect=/g)?.length;
+  assert.equal(rows(),24);
+  run('actions.more()');
+  assert.equal(rows(),48);
+  element('#familyFilter').onchange({target:{value:'Viandes'}});
+  element('#rankFilter').onchange({target:{value:'S'}});
+  assert.equal(rows(),1);
+  assert.equal(run('matches[0].id'),'ref-boeuf-herbe');
+  run('choose(matches[0]);actions.like()');
+  assert.match(element('dialog').innerHTML,/data-compare="ref-boeuf-mixte"/);
+  assert.doesNotMatch(element('dialog').innerHTML,/fictif|undefined/);
+  const next=launch(storage);
+  assert.equal(next.run('get(data.likes[0]).id'),'ref-boeuf-herbe');
+  assert.equal(next.run('get(data.history[0]).library'),true);
+  assert.equal(next.run('Object.keys(data.products).length'),0);
+  next.run('choose(get(data.likes[0]));actions.compare()');
+  next.element('#compareSearch').value='mixte boeuf';
+  next.element('#compareSearch').oninput();
+  assert.match(next.element('#compareResults').innerHTML,/data-compare="ref-boeuf-mixte"/);
+  next.run('compare(get("ref-boeuf-mixte"))');
+  assert.match(next.element('dialog').innerHTML,/Rang S.*Rang A/s);
+});
+
+test('Un produit saisi sur le téléphone rejoint Mes fiches et conserve le lien vers le repère',()=>{
+  const storage=new Map();
+  const {run,element,submit}=launch(storage);
+  run('location.hash="#recherche";navigate();type="Mes fiches";filters();editProduct("")');
+  submit('#productForm',{name:'Lait entier UHT',kind:'Test',ingredients:'Lait entier UHT.',size:'1 L'});
+  assert.match(element('dialog').innerHTML,/data-inspect="ref-lait-uht"/);
+  assert.equal(run('matches.length'),1);
+  const next=launch(storage);
+  next.run('location.hash="#recherche";navigate();type="Mes fiches";filters()');
+  assert.equal(next.run('matches[0].name'),'Lait entier UHT');
+  next.run('choose(get("ref-beurre-cru"))');
+  assert.match(next.element('dialog').innerHTML,/Précaution sanitaire/);
+  next.run('compare(get("ref-miel-brut"))');
+  assert.match(next.element('dialog').innerHTML,/Pas de miel/);
+  next.run('report()');
+  assert.match(next.element('dialog').innerHTML,/value="ref-beurre-cru" selected/);
 });

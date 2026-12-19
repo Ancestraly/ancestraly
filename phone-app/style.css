@@ -517,3 +517,23 @@ body:has(.viewer[data-live-photo]) nav{display:none}
 .labelPanel li details{font-size:13px;margin:6px 0 0;border:0}
 .labelPanel li summary{padding:5px 0}
 .precaution b{display:block}
+
+/* Catalogue hors ligne */
+.filters .sources{display:flex;width:100%;gap:5px;margin-bottom:4px}
+.filters .sources button{flex:auto;white-space:nowrap;padding:10px 4px;font-size:clamp(11px,3.35vw,13px)}
+.filters .sources [aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
+.filters select{min-width:0;flex:1 1 36%;padding:10px 8px;font:inherit;font-size:14px;color:var(--ink);background:white;border:1px solid var(--line);border-radius:12px}
+.filters #familyFilter{flex-basis:54%}
+@media(max-width:350px){.filters select{font-size:13px;padding-inline:5px}}
+.refThumb .icon{width:24px;height:24px;color:var(--accent)}
+.createEntry{margin-bottom:14px}
+.refThumb{font-size:25px;background:var(--light);overflow:hidden}
+.refThumb svg{width:90%;height:90%}
+.refLink{display:flex;align-items:center;text-align:left;gap:12px;line-height:1.35}
+.refLink span:not(.rank,.thumb){flex:1;min-width:0;overflow-wrap:anywhere}
+.refLink small{display:block;color:var(--muted);font-weight:500;margin:3px 0}
+.refLink .thumb{width:44px;height:44px}
+.refLink .rank{flex:none}
+.refLink>.icon{flex:none}
+#compareResults{margin-top:12px}
+#compareResults .sample{margin:0;border-radius:0;border-bottom:1px solid var(--line)}

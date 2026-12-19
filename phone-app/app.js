@@ -34,7 +34,7 @@ const escapeHTML=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').rep
 const animalProfiles=Vision.families.flatMap(f=>assessment(f).choices.map(c=>({
  ...f,id:f.id+'-'+c.valeur,familyId:f.id,precision:c.valeur,kind:c.libelle
 })));
-const get=id=>animalProfiles.find(f=>f.id===id)||foods.find(f=>f.id===id)||Vision.foods.find(f=>f.id===id)||data.products[id];
+const get=id=>references.get(id)||animalProfiles.find(f=>f.id===id)||foods.find(f=>f.id===id)||Vision.foods.find(f=>f.id===id)||data.products[id];
 const rank=r=>`<span class="rank r${r==='?'?'X':r}" aria-label="${r==='?'?'Rang en attente':'Rang '+r}">${r}</span>`;
 function productPhoto(f,large=false){
  const url=Scan.safeImage(large?f.image:f.imageThumb,f.code)||Scan.safeImage(large?f.imageThumb:f.image,f.code);
@@ -45,7 +45,21 @@ document.addEventListener('error',e=>{
  if(e.target.matches?.('.productPhoto img'))e.target.remove();
 },true);
 const productSource=f=>f.localOnly?'Fiche personnelle':f.original?'Fiche complétée':'Open Food Facts';
-const thumb=f=>f.generic?`<span class="thumb packaged">${icon(f.animal?"photo":"leaf")}</span>`:f.external?productPhoto(f):`<span class="thumb" style="background:${f.color}">${artwork(f.id)}</span>`;
+const libraryArt={orange:'orange',pomme:'pomme',avocat:'avocat',carotte:'carotte','cote-de-boeuf':'boeuf',boeuf:'boeuf',miel:'miel','yaourt-nature':'yaourt',chocolat:'choco',amande:'amandes',oeuf:'oeuf',saumon:'saumon'};
+const foodSymbols={
+ poulet:'🍗',huitre:'🦪',crevette:'🍤',lait:'🥛','fromage-nature':'🧀','fromage-fondu':'🧀',beurre:'🧈',
+ mangue:'🥭',banane:'🍌',mandarine:'🍊',pasteque:'🍉',melon:'🍈',ananas:'🍍','noix-de-coco':'🥥',
+ raisin:'🍇',poire:'🍐',peche:'🍑',fraise:'🍓',kiwi:'🥝',cerise:'🍒','patate-douce':'🍠','pomme-de-terre':'🥔',
+ concombre:'🥒',courge:'🎃',tomate:'🍅',poivron:'🫑',aubergine:'🍆',oignon:'🧅',ail:'🧄',brocoli:'🥦',
+ 'pates-seches':'🍝','pain-de-mie':'🍞',arachide:'🥜',tournesol:'🌻',chataigne:'🌰',bonbons:'🍬',
+ eau:'💧','thé':'🍵','bière':'🍺',vin:'🍷',champagne:'🍾',cocktail:'🍹'
+};
+const familySymbols={'Poissons et fruits de mer':'🐟','Produits laitiers':'🥛','Tubercules et racines':'🥔','Autres végétaux':'🌱','Légumineuses':'🫘','Graines, noix et pseudo-céréales':'🌾','Sucres et confiseries':'🍬','Boissons':'🥤'};
+function libraryThumb(f){
+ const art=libraryArt[f.entrees.produit];
+ return `<span class="thumb refThumb" aria-hidden="true">${art?artwork(art):foodSymbols[f.entrees.produit]||familySymbols[f.kind]||icon('bookmark')}</span>`;
+}
+const thumb=f=>f.library?libraryThumb(f):f.generic?`<span class="thumb packaged">${icon(f.animal?"photo":"leaf")}</span>`:f.external?productPhoto(f):`<span class="thumb" style="background:${f.color}">${artwork(f.id)}</span>`;
 const tabs={accueil:['home','Accueil'],communaute:['people','Communauté'],scanner:['scan','Scanner'],forum:['forum','Forum'],profil:['profile','Profil']};
 const input=$('#search input'), dialog=$('dialog');
 let selected=foods[0],tab='scanner',type='Tous',matches=[],timer,temporary=false;
@@ -78,7 +92,7 @@ const pageTitles={...Object.fromEntries(Object.entries(tabs).map(([id,[,title]])
 const iconButton=(key,title,action)=>`<button class="tool" aria-label="${title}" data-action="${action}">${icon(key)}</button>`;
 const note=f=>foodRank(f)==='?'?'En attente':'Rang '+foodRank(f);
 function row(f,index,editable=false){
- const meta=f.animal?(f.precision?'Précision confirmée':'À préciser'):f.generic?'Entier, nature':f.external?productSource(f):'Exemple · '+f.size;
+ const meta=f.library?'Ancestraly':f.animal?(f.precision?'Précision confirmée':'À préciser'):f.generic?'Entier, nature':f.external?productSource(f):'Exemple · '+f.size;
  return `<div class="item"><button class="row" data-inspect="${f.id}">
  ${index?'<b class="position">'+index+'</b>':''}${thumb(f)}
  <span class="name">${escapeHTML(f.name)}<small>${escapeHTML(f.kind)} · ${meta}</small></span>
@@ -113,18 +127,23 @@ function list(){
    return;
  }
  const editing=tab!=='recherche';
- const pool=editing?(tab==='favoris'?data.likes:data.history).map(get).filter(Boolean):[...Object.values(data.products),...Vision.foods,...foods];
- matches=findFoods(pool,input.value,type);
+ const pool=editing?(tab==='favoris'?data.likes:data.history).map(get).filter(Boolean):searchPool();
+ matches=findFoods(pool,input.value,type,familyFilter,rankFilter);
  if(!pool.length){
    box.innerHTML=tab==='favoris'?emptyState('favoris','Tes favoris','Touche le cœur d’une fiche pour la retrouver ici.','recherche','Chercher un aliment'):
      emptyState('historique','Ton premier scan','Les aliments que tu consultes apparaîtront ici.','scanner','Essayer le scanner');
    return;
  }
- const title=tab==='historique'?'Dernières consultations':tab==='favoris'?'Enregistrés':input.value?'Résultats':'Catalogue local et exemples';
+ const title=tab==='historique'?'Dernières consultations':tab==='favoris'?'Enregistrés':input.value?'Résultats':type==='Mes fiches'?'Sur cet appareil':type==='Démo'?'Exemples fictifs':familyFilter||type==='Ancestraly'?'Repères Ancestraly':'Catalogue local';
  heading.innerHTML=`<h2>${title}</h2><span>${matches.length}</span>`;
  const code=!editing&&Scan.gtin(input.value);
- box.innerHTML=(code?`<button class="outline" data-lookup="${code}">Rechercher le code ${code}</button>`:'')+matches.map(f=>row(f,null,editing)).join('')||
-   `<div class="empty">${icon('search')}<h3>Aucun résultat</h3><p>Essaie un autre nom ou retire les filtres.</p><button data-action="reset" class="outline">Voir tous les aliments</button></div>`;
+ const create=type==='Mes fiches'?'<button class="outline createEntry" data-action="newProduct" data-gtin="">'+icon('plus')+' Créer une fiche</button>':'';
+ const shown=editing?matches:matches.slice(0,pageLimit);
+ const more=shown.length<matches.length?`<button class="outline" data-action="more">Voir plus · ${matches.length-shown.length} restants</button>`:'';
+ const result=shown.map(f=>row(f,null,editing)).join('');
+ box.innerHTML=create+((code&&!matches.length?`<button class="outline" data-scan="${code}">Rechercher le code ${code}</button>`:'')+result+more||
+   (type==='Mes fiches'&&!Object.keys(data.products).length?emptyState('barcode','Aucune fiche enregistrée','Scanne un produit ou crée ta première fiche sans code-barres.','scanner','Ouvrir le scanner'):
+   `<div class="empty">${icon('search')}<h3>Aucun résultat</h3><p>Essaie un autre nom ou retire les filtres.</p><button data-action="reset" class="outline">Voir tous les aliments</button></div>`));
 }
 function rankings(){
  if(category){
@@ -134,6 +153,7 @@ function rankings(){
  if(!rawTier){
    const packed=foods.filter(f=>!rawIds.has(f.id));
    return `<button class="tierIntro" data-page="bruts"><span><strong>Tier list des aliments bruts</strong><small>Fruits, œufs, viandes et plus</small></span>${artwork('avocat')}${icon('right')}</button>`+
+     `<a class="category" href="#recherche/base">${icon("search")}<span>Repères Ancestraly</span><small>${references.size}</small>${icon("right")}</a>`+
      `<button class="category" data-category="scans">${icon('barcode')}<span>Mes produits scannés</span><small>${Object.keys(data.products).length}</small>${icon('right')}</button>`+
      ['tous',...new Set(packed.map(f=>f.kind))].map(k=>{
        const items=k==='tous'?packed:packed.filter(f=>f.kind===k);
@@ -150,9 +170,32 @@ function rankings(){
     ).join('')||'<small>—</small>'}</div></div>`;
   }).join('')+'<p class="caption">Lots fictifs · Touche un aliment pour comprendre son rang.</p>';
 }
+const pageSize=24;
+let familyFilter='',rankFilter='',pageLimit=pageSize;
+function searchPool(){
+ return [...Object.values(data.products),...alphabetical,...Vision.foods,...foods];
+}
+function refreshResults(){pageLimit=pageSize;list()}
 function filters(){
- $('.filters').innerHTML=tab==='recherche'?['Tous','Emballés','En vrac','À la coupe'].map(t=>`<button data-type="${t}" aria-pressed="${type===t}">${t}</button>`).join(''):'';
- list();
+ const box=$('.filters');
+ box.innerHTML='';
+ if(tab==='recherche'){
+   const formats=['Emballés','En vrac','À la coupe'];
+   const showFamilies=['Tous','Ancestraly',...formats].includes(type);
+   box.innerHTML=`<div class="sources">${['Tous','Ancestraly','Mes fiches','Démo'].map(t=>`<button data-type="${t}" aria-pressed="${type===t||(t==='Tous'&&formats.includes(type))}">${t}</button>`).join('')}</div>
+    ${showFamilies?`<select id="familyFilter" aria-label="Famille ou format"><option value="">Toutes les familles</option>
+      <optgroup label="Repères Ancestraly">${families.map(k=>`<option${familyFilter===k?' selected':''}>${escapeHTML(k)}</option>`).join('')}</optgroup>
+      ${type!=='Ancestraly'?`<optgroup label="Autres fiches par format">${formats.map(k=>`<option${type===k?' selected':''}>${k}</option>`).join('')}</optgroup>`:''}</select>`:''}
+    <select id="rankFilter" aria-label="Rang"><option value="">Tous les rangs</option>${[...grades,...(type==='Ancestraly'?[]:['?'])].map(r=>`<option value="${r}"${rankFilter===r?' selected':''}>${r==='?'?'En attente':'Rang '+r}</option>`).join('')}</select>`;
+   if(showFamilies)$('#familyFilter').onchange=e=>{
+     const v=e.target.value;
+     familyFilter=families.includes(v)?v:'';
+     if(type!=='Ancestraly')type=formats.includes(v)?v:'Tous';
+     refreshResults();
+   };
+   $('#rankFilter').onchange=e=>{rankFilter=e.target.value;refreshResults()};
+ }
+ refreshResults();
 }
 let rawTier=false,category=null;
 function navigate(){
@@ -170,7 +213,7 @@ function navigate(){
  $('.viewer').hidden=tab!=='scanner';
  $('.catalog').hidden=tab==='scanner';
  $('#search').hidden=tab!=='recherche';
- input.value='';type='Tous';
+ input.value='';type=tab==='recherche'&&kind==='base'?'Ancestraly':'Tous';familyFilter='';rankFilter='';
  const current=Object.hasOwn(tabs,tab)?tab:tab==='favoris'?'profil':'accueil';
  $('nav').innerHTML=Object.entries(tabs).map(([k,[symbol,title]])=>`<a href="#${k}" ${k===current?'aria-current="page"':''}><span>${icon(symbol)}</span>${title}</a>`).join('');
  const title=category==='scans'?'Mes produits scannés':category?(category==='tous'?'Tous les exemples':category):pageTitles[tab];
@@ -205,7 +248,7 @@ function confirmFood(food,other){
 }
 function recommendations(){return alternatives(data.history,data.products)}
 function suggestionIcon(f){return f.reference?`<span class="thumb packaged">${icon('search')}</span>`:thumb(f)}
-function suggestionSource(f){return f.reference?'Idée à chercher · Repère V0.1':f.external?'Déjà dans ton historique':'Exemple fictif'}
+function suggestionSource(f){return f.library?'Repère Ancestraly':f.reference?'Idée à chercher · Repère V0.1':f.external?'Déjà dans ton historique':'Exemple fictif'}
 function recommendationPanel(f){
  const swap=recommendations().find(s=>s.from.id===f.id);
  if(!swap)return '';
@@ -218,7 +261,7 @@ function precautions(f,avertissement){
  const safety=new Set([avertissement].filter(Boolean));
  const label=normalize(f.name+' '+(f.ingredients||''));
  if(/\bmiel\b/.test(label))safety.add('Pas de miel avant un an (Anses).');
- if(/\blait (?:entier )?cru\b/.test(label))safety.add('Le lait cru peut contenir des microbes dangereux. La pasteurisation réduit ce risque (CDC).');
+ if(/\blait (?:entier )?cru\b/.test(label)||f.entrees?.traitementLait==='cru'||f.entrees?.traitementCreme==='crue')safety.add('Le lait cru peut contenir des microbes dangereux. La pasteurisation réduit ce risque (CDC).');
  return [...safety].map(t=>`<aside class="precaution">${icon('info')}<span><b>Précaution sanitaire</b> ${escapeHTML(t)}</span></aside>`).join('');
 }
 function analysisPanel(f){
@@ -226,7 +269,8 @@ function analysisPanel(f){
  const {rang,etat,raisons,question,indices,avertissement}=result;
  const title=rang?'Rang Ancestraly':etat==='methode-a-preciser'?'Règle en attente':'En attente';
  const details=raisons?.filter(Boolean)||[];
- const source=f.external?(f.original||f.localOnly?productSource(f)+' · Sur cet appareil':'Données collaboratives · Vérifie ton emballage'):f.animal?(f.precision?'D’après ta précision':'Famille à préciser'):f.generic?'Aliment entier, nature · Repère générique':'Lot fictif · Exemple';
+ const ref=!f.library&&(f.external||f.generic)&&matchingReference(result);
+ const source=f.library?'Repère Ancestraly · V'+foodLibrary.version:f.external?(f.original||f.localOnly?productSource(f)+' · Sur cet appareil':'Données collaboratives · Vérifie ton emballage'):f.animal?(f.precision?'D’après ta précision':'Famille à préciser'):f.generic?'Aliment entier, nature · Repère générique':'Lot fictif · Exemple';
  const message=question||(!rang&&details.length===0?'La fiche ne permet pas encore de déterminer un rang.':'');
  return `<div class="analysisPanel"><section class="assessment r${rang||'X'}">
    <div class="assessmentHead">${rank(rang||'?')}<div><h3>${title}</h3><small>${source}</small></div></div>
@@ -237,17 +281,30 @@ function analysisPanel(f){
      result.choices.length?`<div class="clarifications${f.animal?' familyOptions':''}">${result.choices.map(x=>`<button data-action="clarify" data-value="${x.valeur}">${escapeHTML(x.libelle)}</button>`).join('')}</div><small>${f.animal?'En cas de doute, laisse le rang en attente.':'Facultatif · D’après ton emballage'}</small>`:''}
    ${indices.length?`<details><summary>Informations retenues ${icon('down')}</summary><ul>${indices.map(x=>`<li>${escapeHTML(x)}</li>`).join('')}</ul></details>`:''}
    <button class="text" data-action="scale">${icon('info')} Comprendre les rangs</button>
- </section>${precautions(f,avertissement)}${f.external&&rang?recommendationPanel(f):''}</div>`;
+ </section>${precautions(f,avertissement)}
+ ${ref?`<button class="sample refLink" data-inspect="${ref.id}">${icon('bookmark')}<span><small>Repère correspondant</small>${escapeHTML(ref.name)}</span>${icon('right')}</button>`:''}
+ ${f.external&&rang?recommendationPanel(f):''}</div>`;
+}
+function referenceNotes(f){
+ const e=f.entrees;
+ const botany=[e.familleBotanique,e.partieConsommee].filter(Boolean).join(' · ');
+ const group=p=>p==='cote-de-boeuf'?'boeuf':p;
+ const similar=alphabetical.filter(x=>x!==f&&group(x.entrees.produit)===group(e.produit)&&
+   (e.produit!=='huile'||[x.entrees,...x.alternativesEntrees].some(v=>[e,...f.alternativesEntrees].some(u=>u.matierePremiere===v.matierePremiere))));
+ return `${botany?`<div class="source"><b>Botanique</b><p>${escapeHTML(botany)}</p></div>`:''}
+ ${f.source?`<div class="source"><b>Recette de référence</b><p>${escapeHTML(f.source.split('/')[2])} · ${escapeHTML(f.consultation)}<br>Vérifie la recette sur ton emballage.</p></div>`:''}
+ ${similar.length?`<h3>Comparer les variantes</h3>${similar.slice(0,3).map(x=>`<button class="sample refLink" data-compare="${x.id}">${rank(foodRank(x))}<span>${escapeHTML(x.name)}</span>${icon('compare')}</button>`).join('')}`:''}
+ <button class="text" data-action="report">${icon('mark')} Signaler une erreur</button>`;
 }
 function details(){
  if(selected.external){externalDetails();return}
  const f=selected;
  visit(f);list();
- const title=f.animal?'Fiche aliment':f.generic?'Fiche générique':'Exemple · Analyse';
- modal(title,`<div class="summary">${thumb(f)}<div><h3>${escapeHTML(f.name)}</h3><p>${f.animal?escapeHTML(f.kind):f.generic?f.kind+' · En vrac':f.size}</p></div></div>
+ const title=f.library?'Base Ancestraly':f.animal?'Fiche aliment':f.generic?'Fiche générique':'Exemple · Analyse';
+ modal(title,`<div class="summary">${thumb(f)}<div><h3>${escapeHTML(f.name)}</h3><p>${f.library||f.animal?escapeHTML(f.kind):f.generic?f.kind+' · En vrac':f.size}</p></div></div>
  <button class="text saveFood" data-action="like" ${heart()} ${data.likes.includes(f.id)?'Retirer des favoris':'Ajouter aux favoris'}</button>
  ${analysisPanel(f)}
- ${f.generic?`<button class="outline" data-action="origin">Documenter l’origine</button>`:`
+ ${f.library?referenceNotes(f):f.generic?`<button class="outline" data-action="origin">Documenter l’origine</button>`:`
  <h3>Composition</h3><p>${escapeHTML(f.ingredients)}</p>
  ${criteria.map((c,i)=>`<details><summary>${c}${icon('down')}</summary><p>${escapeHTML(f.notes[i])}</p></details>`).join('')}
  <div class="source"><b>${icon('check')} Fiabilité ${f.trust.toLowerCase()}</b><p>${f.source} · Exemple fictif${f.code?'<br>Code de démonstration '+f.code:''}</p></div>
@@ -295,7 +352,7 @@ function noCode(){
  <div id="rawResults"></div><button class="outline" data-contribute="food">Proposer un aliment</button>`);
  const field=$('#rawSearch');
  field.oninput=()=>{
-   const pool=field.value?[...Vision.foods,...foods,...Object.values(data.products)]:[...Vision.families,...Vision.foods.filter(f=>!f.animal),...foods.filter(f=>rawIds.has(f.id))];
+   const pool=field.value?searchPool():[...Vision.families,...Vision.foods.filter(f=>!f.animal),...foods.filter(f=>rawIds.has(f.id))];
    $('#rawResults').innerHTML=findFoods(pool,field.value).map(f=>row(f)).join('')||'<p>Aucun aliment trouvé sur cet appareil.</p>';
  };
  field.oninput();field.focus();
@@ -303,6 +360,8 @@ function noCode(){
 let lookupId=0;
 async function lookup(code,refresh=false){
  if(!Scan.gtin(code))return;
+ const savedProduct=data.products['off-'+code];
+ if(!refresh&&savedProduct){choose(savedProduct);return}
  const demo=foods.find(f=>f.code===code);
  if(demo){choose(demo);return}
  modal('Recherche',`<p id="looking">Consultation d’Open Food Facts…</p><p>${escapeHTML(code)}</p>`);
@@ -441,7 +500,7 @@ function contribute(kind,index=-1,fromFood=false){
  const linked=kind==='fix'||kind==='origin';
  const id=draft?.id||(fromFood?selected.id:'');
  const options=['Recette modifiée','Origine incorrecte','Produit mal identifié','Calcul du rang','Autre'];
- const field=linked?`<select name="subject" required><option value="">Choisir un aliment</option>${[...Vision.foods,...foods,...animalProfiles.filter(p=>p.id===id||data.history.includes(p.id)),...Object.values(data.products)].map(f=>`<option value="${f.id}" ${f.id===id?'selected':''}>${escapeHTML(f.precision&&f.animal?f.kind:f.name)}</option>`).join('')}</select>`
+ const field=linked?`<select name="subject" required><option value="">Choisir un aliment</option>${[...alphabetical,...Vision.foods,...foods,...animalProfiles.filter(p=>p.id===id||data.history.includes(p.id)),...Object.values(data.products)].map(f=>`<option value="${f.id}" ${f.id===id?'selected':''}>${escapeHTML(f.precision&&f.animal?f.kind:f.name)}</option>`).join('')}</select>`
    :`<input name="subject" required maxlength="100" value="${escapeHTML(draft?.subject||'')}">`;
  modal(title,`<form id="contribution">
  <label>${subject}${field}</label>
@@ -512,13 +571,26 @@ const actions={
  <h3>2. Vérifie le classement</h3><p>Lis les raisons du rang. Compare deux fiches, puis ouvre l’entrecôte pour voir un rang en attente.</p>
  <h3>3. Garde une trace</h3><p>Le cœur enregistre tes favoris. Retrouve-les dans Profil. Tes consultations et brouillons de correction restent dans ce navigateur.</p>
  <button class="primary" data-action="code">Saisir un code ${icon('barcode')}</button><button class="text" data-action="method">Comprendre le barème</button>`),
- compare:()=>modal('Comparer avec…',[...Object.values(data.products),...animalProfiles.filter(p=>data.history.includes(p.id)),...foods,...Vision.foods].filter(f=>f.id!==selected.id).map(f=>`<button class="sample" data-compare="${f.id}">${thumb(f)}${escapeHTML(f.familyId?f.kind:f.name)}${icon('right')}</button>`).join(''),true),
+ compare:()=>{
+   modal('Comparer avec…','<label>Nom ou code-barres<input id="compareSearch" type="search" placeholder="Lait, pomme, pain…" autocomplete="off"></label><div id="compareResults"></div>',true);
+   const field=$('#compareSearch');
+   const pool=[...animalProfiles.filter(p=>data.history.includes(p.id)),...searchPool()].filter(f=>f.id!==selected.id);
+   let limit=30;
+   function showMatches(){
+     const results=findFoods(pool,field.value);
+     $('#compareResults').innerHTML=results.slice(0,limit).map(f=>`<button class="sample refLink" data-compare="${f.id}">${thumb(f)}<span>${escapeHTML(f.familyId?f.kind:f.name)}<small>${f.library?'Ancestraly':f.external?productSource(f):f.generic?'Aliment générique':'Exemple'}</small></span>${rank(foodRank(f))}</button>`).join('')+(results.length>limit?'<button class="outline" id="moreComparisons">Voir plus</button>':'')||'<p>Aucun résultat</p>';
+     if(results.length>limit)$('#moreComparisons').onclick=()=>{limit+=30;showMatches()};
+   }
+   field.oninput=()=>{limit=30;showMatches()};
+   showMatches();
+ },
+ more:()=>{pageLimit+=pageSize;list()},
  reset:()=>{location.hash='recherche';navigate()},
  favorites:()=>{dialog.close();location.hash='favoris'},
  menu:()=>modal('Ancestraly',`<button class="sample" data-action="favorites">${icon('star')} Favoris ${icon('right')}</button>
  <button class="sample" data-action="method">${icon('info')} Barème ${icon('right')}</button>
  <button class="sample" data-action="guide">${icon('help')} Mode d’emploi ${icon('right')}</button>
- <p>Prototype V${Scan.version} · ${foods.length} fiches fictives<br>Fiches et photos via Open Food Facts.</p>`),
+ <p>Prototype V${Scan.version} · ${references.size} repères · ${foods.length} fiches fictives<br>Fiches et photos via Open Food Facts.</p>`),
  back:mobileBack,
  like:()=>{
   const id=selected.id,was=data.likes.includes(id);
@@ -538,7 +610,8 @@ document.addEventListener('click',e=>{
  const d=button.dataset;
  if(d.action)actions[d.action](button);
  else if(d.lookup)lookup(d.lookup,true);
- else if(d.type){type=d.type;filters()}
+ else if(d.scan)lookup(d.scan);
+ else if(d.type){type=d.type;familyFilter='';rankFilter='';filters()}
  else if(d.page)location.hash=d.page==='bruts'?'classement/bruts':'classement';
  else if(d.category)location.hash='classement/'+encodeURIComponent(d.category);
  else if(d.inspect){selected=get(d.inspect);details()}
@@ -558,7 +631,7 @@ document.addEventListener('click',e=>{
 dialog.addEventListener('click',e=>{
  if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()}
 });
-input.oninput=list;
+input.oninput=refreshResults;
 $('#search').onsubmit=e=>{e.preventDefault();input.blur();const code=Scan.gtin(input.value);if(code)lookup(code);else if(matches.length)choose(matches[0])};
 window.addEventListener('hashchange',navigate);
 function mobileBack(){
@@ -595,7 +668,7 @@ const tally=p=>p.votes+(local.votes[p.id]||0);
 const replies=p=>[...p.replies,...(local.comments[p.id]||[]).map(t=>[local.name||'Moi',t])];
 function homeScreen(){
  const recent=data.history.map(get).filter(Boolean).slice(0,4);
- const picks=foods.filter(f=>!recent.includes(f)).slice(0,4);
+ const picks=['orange','avocat','oeuf-fermier','pomme','carotte','miel-brut','chocolat-noir-85','yaourt-pasteurise'].map(id=>get('ref-'+id)).filter(f=>f&&!recent.includes(f)).slice(0,4);
  const preview=items=>`<div class="recent">${items.map(f=>`<button data-inspect="${f.id}">${thumb(f)}${rank(foodRank(f))}<span>${escapeHTML(f.familyId?f.kind:f.name)}</span></button>`).join('')}</div>`;
  const count=recommendations().length;
  const post=allPosts()[0];
@@ -609,7 +682,7 @@ function homeScreen(){
    <a href="#classement">${icon('trophy')}<strong>Classement</strong><small>Par catégorie</small></a>
    <a href="#recherche">${icon('search')}<strong>Recherche</strong><small>Nom ou code-barres</small></a>
  </div>
- <div class="blockTitle"><h2>À explorer</h2><a href="#recherche">Tout voir ${icon('right')}</a></div>
+ <div class="blockTitle"><h2>À explorer</h2><a href="#recherche/base">Tout voir ${icon('right')}</a></div>
  ${preview(picks)}
  ${recent.length?`<div class="blockTitle"><h2>Vus récemment</h2><a href="#historique">Historique ${icon('right')}</a></div>
  ${recent.length<3?recent.map(f=>row(f)).join(''):preview(recent)}`:''}
