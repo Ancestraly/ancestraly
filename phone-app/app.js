@@ -264,6 +264,19 @@ function precautions(f,avertissement){
  if(/\blait (?:entier )?cru\b/.test(label)||f.entrees?.traitementLait==='cru'||f.entrees?.traitementCreme==='crue')safety.add('Le lait cru peut contenir des microbes dangereux. La pasteurisation réduit ce risque (CDC).');
  return [...safety].map(t=>`<aside class="precaution">${icon('info')}<span><b>Précaution sanitaire</b> ${escapeHTML(t)}</span></aside>`).join('');
 }
+function confidenceLine(result){
+ const evidence={
+   direct:['Confiance forte','La composition et les mentions correspondent à une règle Ancestraly.'],
+   indirect:['Confiance modérée','La catégorie Open Food Facts indique le procédé. Vérifie-le sur l’emballage.'],
+   confirmed:['Avec ta précision','Le rang dépend de ta réponse et de la composition déclarée.'],
+   partial:['À confirmer','Il manque une précision avant de classer ce produit.'],
+   unknown:['Confiance indéterminée','Les données ou les règles disponibles ne permettent pas de conclure.']
+ }[result.confidence];
+ if(!evidence)return '';
+ const [label,explanation]=evidence;
+ return `<details class="confidence"><summary><span>${escapeHTML(result.family||'Produit')} · <b>${label}</b></span>${icon('down')}</summary>
+   <p>${explanation}</p></details>`;
+}
 function analysisPanel(f){
  const result=assessment(f);
  const {rang,etat,raisons,question,indices,avertissement}=result;
@@ -274,6 +287,7 @@ function analysisPanel(f){
  const message=question||(!rang&&details.length===0?'La fiche ne permet pas encore de déterminer un rang.':'');
  return `<div class="analysisPanel"><section class="assessment r${rang||'X'}">
    <div class="assessmentHead">${rank(rang||'?')}<div><h3>${title}</h3><small>${source}</small></div></div>
+   ${confidenceLine(result)}
    ${details.map(t=>`<p>${escapeHTML(t)}</p>`).join('')}
    ${message&&!details.includes(message)?`<p class="missing">${escapeHTML(message)}</p>`:''}
    ${result.ceiling?`<p class="limit"><strong>${escapeHTML(result.ceiling.label)}</strong> · Au mieux ${result.ceiling.limit} selon le barème. Le rang final reste ouvert.</p>`:''}
@@ -408,7 +422,7 @@ function mergeProduct(f,previous){
    const values=Object.fromEntries(editableFields.map(k=>[k,previous[k]===previous.original[k]?f[k]:previous[k]]));
    f=applyEdits(f,values);
  }
- if(previous.precision && [...editableFields,'labels','modified'].every(k=>f[k]===previous[k]))f.precision=previous.precision;
+ if(previous.precision && JSON.stringify(f.categories)===JSON.stringify(previous.categories) && [...editableFields,'labels','modified'].every(k=>f[k]===previous[k]))f.precision=previous.precision;
  return f;
 }
 function baseProduct(f){

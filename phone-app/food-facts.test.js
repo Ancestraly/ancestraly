@@ -255,3 +255,69 @@ test('Chips en tranches et reconstituées, plafond le plus strict, pas de rang s
   for(const term of ['E282','propionate de calcium','E471','émulsifiant'])
     assert.equal(analyze('Poisson pané industriel','Colin, panure, '+term).rang,null);
 });
+
+test('Les formats et marques ne remplacent jamais la lecture des ingrédients',()=>{
+  const text='Semoule de BLÉ dur de qualité supérieure. Peut contenir du soja, de la moutarde et de l’œuf.';
+  for(const kind of ['Marque A','Marque B']){
+    const product={external:true,kind,name:kind+' Penne Rigate No 66 500 g',ingredients:text};
+    const a=assessment(product);
+    assert.equal(a.rang,'D');
+    assert.equal(a.family,'Pâtes');
+    assert.equal(a.confidence,'direct');
+    for(const ingredients of [text+' Œufs incorporés.','Semoule de blé dur, lait','Semoule de blé dur, سكر','Semoule complète de blé dur'])
+      assert.equal(assessment({...product,ingredients}).rang,null);
+    assert.equal(assessment({...product,labels:'Sans gluten'}).rang,null);
+  }
+  assert.equal(analyze('Pâtes pipe rigate 1 kg','Semoule de blé dur, eau').rang,'D');
+  assert.equal(analyze('Pain de mie nature',bread.replace('62,5','63').replace('colza','tournesol')+' Peut contenir des traces de graines de sésame et de moutarde.').rang,'F');
+  assert.equal(analyze('Pain de mie complet',bread,'industrielle').rang,null);
+  assert.equal(analyze('Pain de mie nature',bread.replace('sucre','miel'),'industrielle').rang,null);
+});
+test('Les laitages vendus en rayon exigent une recette nature et un procédé vérifiable',()=>{
+  for(const [name,recipe,rank] of [
+    ['Comté AOP 18 mois','Lait cru de vache, ferments lactiques et d’affinage, sel, présure animale','A'],
+    ['Emmental râpé','Lait pasteurisé, sel, ferments, présure','B'],
+    ['Beurre doux de baratte 250g','Crème de lait pasteurisée, ferments lactiques','B'],
+    ['Beurre demi-sel','Crème pasteurisée, sel de mer 2 %, ferments lactiques','B'],
+    ['Skyr','Lait écrémé, ferments lactiques (lait)','C'],
+    ['Yaourt chèvre nature','Lait entier de chèvre pasteurisé, ferments lactiques (lait)','C']
+  ])assert.equal(analyze(name,recipe).rang,rank,name);
+  for(const [name,recipe] of [
+    ['Comté AOP','Lait cru, amidon de pomme de terre, présure'],
+    ['Emmental râpé','Lait pasteurisé, sel, antiagglomérant'],
+    ['Beurre doux','Crème pasteurisée, sel'],
+    ['Beurre doux','Crème pasteurisée, huile de colza'],
+    ['Yaourt chèvre nature','Lait de vache pasteurisé, ferments']
+  ])assert.equal(analyze(name,recipe).rang,null,name);
+  assert.equal(analyze('Yaourt nature','Lait entier, ferments','cru-ecremee').rang,null);
+  assert.equal(analyze('Yaourt nature','Lait et ferments','cru-entiere').rang,'A');
+  assert.equal(analyze('Beurre doux','Crème','creme-pasteurisee').rang,'B');
+});
+test('Une catégorie peut corroborer une conserve sans suffire à reconnaître sa recette',()=>{
+  const fish={external:true,name:'Sardines au naturel',ingredients:'Sardines (poisson, Sardina pilchardus), eau, sel'};
+  assert.equal(assessment(fish).confidence,'partial');
+  assert.equal(assessment({...fish,precision:'conserve'}).rang,'B');
+  const tin={...fish,categories:['en:canned-sardines']};
+  assert.equal(assessment(tin).confidence,'indirect');
+  assert.equal(assessment(tin).rang,'B');
+  assert.equal(assessment({...tin,original:{}}).rang,null);
+  for(const ingredients of ['Sardines, huile de tournesol, sel','Sardines, eau, citron, sel','Thon, eau, sel','Eau, sucre'])
+    assert.equal(assessment({...tin,ingredients}).rang,null);
+  assert.equal(analyze('Thon en conserve au naturel','Thon albacore, eau, sel').rang,'B');
+  assert.equal(analyze('Sardines en conserve','Sardines, huile de tournesol, sel').rang,'C');
+  const cocoa=assessment({external:true,name:'Cacao',ingredients:'Sucre, cacao en poudre',categories:['en:fruit-juices']});
+  assert.equal(cocoa.family,undefined);
+  assert.equal(cocoa.confidence,'unknown');
+});
+test('Jus et huiles distinguent la préparation confirmée et les variantes hors périmètre',()=>{
+  const juice='Jus d’orange sans pulpe';
+  assert.equal(analyze(juice,'Oranges pressées 100%').rang,null);
+  assert.equal(analyze(juice,'Oranges pressées 100%','presse').rang,'B');
+  assert.equal(analyze(juice,'Jus d’orange','jus-pasteurise').rang,'C');
+  for(const recipe of ['Jus de pomme','Jus d’orange à base de concentré','Jus d’orange, sucre','Jus d’orange, antioxydant'])
+    assert.equal(analyze(juice,recipe,'presse').rang,null);
+  assert.equal(analyze('Huile d’olive','Huile d’olive','extra').rang,'B');
+  assert.equal(analyze('Huile d’olive','Huile d’olive et huile de tournesol','extra').rang,null);
+  assert.equal(analyze('Huile de colza','Huile de colza','raffinage-industriel').rang,'F');
+  assert.equal(analyze('Huile d’olive vierge extra bouteille 1L','Huile d’olive extra vierge, origine Espagne').rang,'B');
+});

@@ -21,7 +21,7 @@ import org.json.JSONObject;
 
 /** Only product lookups and selected front JPEGs may contact Open Food Facts. */
 final class ProductLookup extends SQLiteOpenHelper {
-    private static final String FIELDS = "code,product_name_fr,product_name,brands,quantity,ingredients_text_fr,ingredients_text,origins,labels,last_modified_t,selected_images,image_front_url,image_front_small_url,image_front_thumb_url,image_url,image_small_url,image_thumb_url";
+    private static final String FIELDS = "code,product_name_fr,product_name,brands,quantity,ingredients_text_fr,ingredients_text,origins,labels,categories_tags,last_modified_t,selected_images,image_front_url,image_front_small_url,image_front_thumb_url,image_url,image_small_url,image_thumb_url";
     private static final Pattern FRONT = Pattern.compile(
         "https://images\\.openfoodfacts\\.org/images/products/(?:(?:[0-9]{3}/){3}[0-9]{4}|[0-9]{8}|[0-9]{12})/front(?:_[a-z]{2})?\\.[0-9]+\\.(?:100|200|400)\\.jpg");
     private final LruCache<String,byte[]> photos = new LruCache<String,byte[]>(3 * 1024 * 1024) {
@@ -88,7 +88,7 @@ final class ProductLookup extends SQLiteOpenHelper {
         HttpsURLConnection http=(HttpsURLConnection)url.openConnection();
         http.setInstanceFollowRedirects(false);
         http.setConnectTimeout(5000);http.setReadTimeout(6000);
-        http.setRequestProperty("User-Agent","Ancestraly/0.07 (Android; app.ancestraly.mobile)");
+        http.setRequestProperty("User-Agent","Ancestraly/0.08 (Android; app.ancestraly.mobile)");
         try {
             int status=http.getResponseCode();
             if(status!=200 && (image || status!=404))throw new IOException("HTTP "+status);

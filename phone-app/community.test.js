@@ -527,3 +527,23 @@ test('Un produit saisi sur le téléphone rejoint Mes fiches et conserve le lien
   next.run('report()');
   assert.match(next.element('dialog').innerHTML,/value="ref-beurre-cru" selected/);
 });
+
+test('La confirmation du lait est locale, réversible et invalidée par une nouvelle catégorie',async()=>{
+  const storage=new Map(),{run,element}=launch(storage);
+  run(`let tags=['en:cheeses'];
+    fetch=async()=>({ok:true,json:async()=>({source:'network',payload:{status:1,product:{
+      code:'96385074',product_name_fr:'Comté AOP 12 mois',ingredients_text_fr:'Lait, sel, ferments, présure',categories_tags:tags}}})})`);
+  await run('lookup("96385074")');
+  assert.match(element('dialog').innerHTML,/À confirmer/);
+  run('actions.clarify({dataset:{value:"fromage-cru"}})');
+  assert.match(element('.analysisPanel').outerHTML,/Avec ta précision/);
+  assert.match(element('.analysisPanel').outerHTML,/Précaution sanitaire/);
+  assert.equal(launch(storage).run('foodRank(get("off-96385074"))'),'A');
+  run('actions.clarify({dataset:{}})');
+  assert.equal(run('foodRank(selected)'),'?' );
+  run('actions.clarify({dataset:{value:"fromage-pasteurise"}})');
+  assert.equal(run('foodRank(selected)'),'B');
+  await run('tags=[];lookup("96385074",true)');
+  assert.equal(run('foodRank(selected)'),'?' );
+  assert.equal(run('selected.precision'),undefined);
+});

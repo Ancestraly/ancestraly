@@ -1,6 +1,6 @@
 // No camera frames leave this module. The lookup service accepts a GTIN only.
 const Scan = (() => {
- const fields='code,product_name_fr,product_name,brands,quantity,ingredients_text_fr,ingredients_text,origins,labels,last_modified_t,selected_images,image_front_url,image_front_small_url,image_front_thumb_url,image_url,image_small_url,image_thumb_url';
+ const fields='code,product_name_fr,product_name,brands,quantity,ingredients_text_fr,ingredients_text,origins,labels,categories_tags,last_modified_t,selected_images,image_front_url,image_front_small_url,image_front_thumb_url,image_url,image_small_url,image_thumb_url';
  function gtin(value){
    const code=String(value).replace(/[ -]/g,'');
    if(!/^(?:\d{8}|\d{12,13})$/.test(code)||/^0+$/.test(code))return null;
@@ -37,6 +37,7 @@ const Scan = (() => {
      name:clean(p.product_name_fr)||clean(p.product_name)||'Produit sans nom',
      kind:clean(p.brands)||'Marque non indiquée',size:clean(p.quantity),...frontPhotos(p,code),
      ingredients:clean(p.ingredients_text_fr,5000)||clean(p.ingredients_text,5000),
+     categories:Array.isArray(p.categories_tags)?p.categories_tags.slice(-32).filter(t=>typeof t==='string'&&/^[a-z]{2}:[a-z0-9-]{1,90}$/.test(t)):[],
      origins:clean(p.origins),labels:clean(p.labels,600),modified:Number(p.last_modified_t)||0};
  }
  function decoder(z){
@@ -58,6 +59,6 @@ const Scan = (() => {
    return candidates.filter(c=>typeof c.name==='string'&&c.name.trim()).slice(0,3)
      .map(c=>({name:c.name.trim().slice(0,120),requiresConfirmation:true}));
  }
- return {version:'0.07',fields,gtin,safeImage,product,decoder,identify};
+ return {version:'0.08',fields,gtin,safeImage,product,decoder,identify};
 })();
 if(typeof module!=='undefined')module.exports=Scan;

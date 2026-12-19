@@ -7,6 +7,11 @@
 
   // Seul le composant principal détermine la famille, jamais un sous-ingrédient.
   const familles = [
+    [/^(?:(?:filets?|miettes) de )?(?:sardines?|thon|saumon|maquereau|cabillaud|colin|poisson)\b/, 'Poisson', 'Vérifie le mode de conservation et le liquide de couverture.'],
+    [/^(?:pur )?jus (?:de |d )?(?:pommes?|oranges?|raisins?|citrons?|ananas|clementines?|pamplemousses?)\b|^(?:oranges?|pommes?) pressees?\b/, 'Jus de fruit', 'Le pressage et la pasteurisation se vérifient séparément.'],
+    [/^(?:semoule (?:complete |semi complete |de qualite superieure )?(?:de )?ble dur)\b/, 'Céréale', 'La semoule de blé dur constitue la base des pâtes. Les autres ingrédients peuvent changer le classement.'],
+    [/^(?:coagulant microbien|enzyme coagulante)\b/, 'Coagulant', 'Il participe à la coagulation du lait.'],
+    [/^ferments? d affinage\b/, 'Ferments', 'Ils interviennent pendant l’affinage du fromage.'],
     [/^(?:patates? douces?|ignames?|taro|manioc|topinambours?)\b/, 'Racine ou tubercule', 'La préparation se vérifie séparément.'],
     [/^(?:lentilles?|pois chiches?|haricots? (?:rouges?|blancs?|noirs?)|arachides?|cacahuetes?)\b/, 'Légumineuse', 'Le repère dépend de la graine et de sa préparation.'],
     [/^(?:graines? de )?(?:chia|lin|chanvre|tournesol|sesame)\b|^graines? de courge\b/, 'Graine', 'La graine entière se distingue de son huile et de sa purée.'],
@@ -29,7 +34,7 @@
     [/^farines? de (?:feves?|pois|lentilles?)\b/, 'Légumineuse', 'Farine obtenue à partir de graines de légumineuses.'],
     [/^(?:vinaigre|vinegar)\b/, 'Condiment', 'Le vinaigre apporte de l’acidité à la préparation.'],
     [/^extrait d acerola\b/, 'Extrait de fruit', 'L’acérola est un fruit. La recette en utilise un extrait.'],
-    [/^(?:huile de (?:palme|coco|olive|avocat)|palm oil)\b/, 'Lipides', 'Huile extraite d’un fruit. Le procédé d’extraction doit être vérifié séparément.'],
+    [/^(?:huile (?:de |d )?(?:palme|coco|olive|avocat)|palm oil)\b/, 'Lipides', 'Huile extraite d’un fruit. Le procédé d’extraction doit être vérifié séparément.'],
     [/^(?:huiles? de (?:colza|soja|tournesol|sesame|lin|pepins de raisin)|(?:rapeseed|canola|sunflower) oil)\b/, 'Lipides', 'Huile issue de graines.'],
     [/^(?:farines?|flours?|(?:whole )?wheat flour|rye flour)\b/, 'Farine', 'La farine provient de la mouture de grains ou de graines.'],
     [/^(?:gluten|wheat gluten)\b/, 'Gluten', 'Le gluten donne de l’élasticité à la pâte.'],
@@ -52,6 +57,9 @@
   ];
 
   const traitements = [
+    [/\b(?:extrait[es]* a froid|premiere pression a froid)\b/, 'Extraction à froid'],
+    [/\b(?:fraichement presse[es]*|(?:oranges?|pommes?) pressees)\b/, 'Pressage'],
+    [/\b(?:affine[es]* \d+ mois|\d+ mois d affinage)\b/, 'Affinage'],
     [/\b(?:friture industrielle|frits? industriellement|frites? industriellement)\b/, 'Friture industrielle'],
     [/\b(?:reconstitution industrielle|reconstitue[es]* industriellement)\b/, 'Reconstitution industrielle'],
     [/\b(?:deshydrate[es]*|deshydratation)\b/, 'Déshydratation'],
@@ -107,6 +115,9 @@
     if (famille==='Arôme') return /\bnaturel[s]?\b/.test(base)?'Effet non isolé':'Type à vérifier';
   }
   const effets={
+    'Pressage':'La pasteurisation reste à vérifier',
+    'Extraction à froid':'Vérifie aussi la qualité de l’huile',
+    'Affinage':'Le traitement du lait reste à vérifier',
     'Traitement UHT':'Très défavorable selon la famille',
     'Pasteurisation':'Défavorable selon la famille',
     'Raffinage':'Défavorable selon la matière première',

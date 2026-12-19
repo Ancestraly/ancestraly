@@ -537,3 +537,9 @@ body:has(.viewer[data-live-photo]) nav{display:none}
 .refLink>.icon{flex:none}
 #compareResults{margin-top:12px}
 #compareResults .sample{margin:0;border-radius:0;border-bottom:1px solid var(--line)}
+
+.assessment .confidence{margin-top:12px}
+.assessment .confidence summary{font-size:13px;font-weight:500;line-height:1.45;gap:6px;color:var(--muted)}
+.assessment .confidence b{color:var(--ink);font-weight:650}
+.assessment .confidence p{margin:0 0 10px;font-size:13px}
+.assessment .confidence .icon{flex:none}

@@ -2,7 +2,18 @@
 
 Ce dossier accueille l’application mobile Ancestraly. Son objectif est de scanner un aliment, d’afficher son rang de S à Z et d’expliquer les critères qui ont conduit à ce classement.
 
-## Android V0.07
+## Android V0.08
+
+**Scanner → Code-barres** ou **Recherche → Mes fiches → Créer une fiche** ouvre une analyse du produit vendu. La fiche indique la famille proposée, la confiance dans la correspondance avec le référentiel et les éléments retenus. Les recettes simples couvrent notamment davantage de formats de pâtes, de conserves de poisson, de pains de mie, d’huiles et de laitages. Les variantes sans règle restent en attente.
+
+- **Confiance forte** indique que les mentions de la fiche permettent au moteur de choisir une règle. La qualité des données saisies reste à vérifier sur l’emballage.
+- **Confiance modérée** indique que le procédé de conservation du poisson s’appuie aussi sur la catégorie collaborative. Le nom, le poisson et le liquide de couverture doivent concorder.
+- **À confirmer** invite à préciser un fait, par exemple le traitement du lait ou le type de jus. **Avec ta précision** indique que le rang utilise cette réponse locale et réversible.
+- **Confiance indéterminée** laisse le rang ouvert. Aucun pourcentage de certitude n’est calculé.
+
+Le moteur relit les fiches locales avec les règles actuelles. Pour récupérer les nouvelles catégories d’un ancien scan, toucher **Actualiser la fiche**. Les corrections locales écartent les catégories externes de l’analyse. Les alertes sanitaires restent séparées du rang. Voir la [mesure sur 500 produits](COUVERTURE-V0.08.md).
+
+### Catalogue local
 
 **Accueil → Recherche → Ancestraly** ouvre 224 repères dans 13 familles, disponibles sans connexion. On peut rechercher « bœuf », « oeufs » ou « grass fed », croiser famille et rang, puis comparer deux fiches. **À explorer → Tout voir** ouvre directement la base. Les rangs expriment les choix éditoriaux d’Ancestraly.
 
@@ -22,7 +33,7 @@ La V0.05 explique la recette et propose des alternatives à partir de l’histor
 
 Les listes courtes reconnues incluent désormais le skyr nature, le fromage blanc nature, le beurre de crème pasteurisée, plusieurs compotes de fruit seul, des tubercules, des pâtes de lentilles, des légumineuses, des graines, des fruits à coque, des purées, des sucres et des sirops. La liste doit correspondre à un cas connu. La lecture française des étiquettes reste partielle.
 
-L’application lit les ingrédients d’une photo en français. La caméra Photo s’ouvre en plein écran et la capture correspond au cadrage visible. Le mode Code-barres conserve son viseur compact. Le numéro interne Android passe à 19.
+L’application lit les ingrédients d’une photo en français. La caméra Photo s’ouvre en plein écran et la capture correspond au cadrage visible. Le mode Code-barres conserve son viseur compact. Le numéro interne Android passe à 20.
 
 **Recette complète.** Le scanner compare les ingrédients et les proportions aux deux recettes de pâte à tartiner, à la gaufrette enrobée et au pain de mie de référence. Une marque, un code ou une garniture ne suffisent pas. Une variation peut laisser le classement en attente.
 
@@ -60,7 +71,7 @@ Le cache SQLite Android conserve au plus 200 réponses. Le délai de 24 heures c
 
 1. [scanner.js](scanner.js) vérifie le code et normalise la fiche Open Food Facts. Les sept codes de démonstration restent réservés aux lots fictifs.
 2. [food-facts.js](food-facts.js) reconnaît certaines formulations françaises explicites, notamment pour les pâtes simples, les laitages, les huiles, les chocolats et certaines boissons. La couverture des étiquettes est plus étroite que celle des cas structurés. Une recette ambiguë, modifiée ou inconnue reste en attente.
-3. [catalogue.js](catalogue.js) envoie les faits seuls au moteur et recalcule le rang à la lecture, y compris dans l’historique, les favoris et les comparaisons. Une précision facultative peut renseigner la bouteille d’une eau, l’écrémage d’un yaourt au lait cru ou le degré d’hydrogénation d’une matière grasse. La réponse est locale, réversible et retirée au changement de version ou de contenu de la fiche.
+3. [catalogue.js](catalogue.js) envoie les faits seuls au moteur et recalcule le rang à la lecture, y compris dans l’historique, les favoris et les comparaisons. Une précision facultative peut renseigner la bouteille d’une eau, l’écrémage d’un yaourt au lait cru, le traitement d’un fromage, le procédé d’un jus ou le degré d’hydrogénation d’une matière grasse. La réponse est locale, réversible et retirée au changement de version ou de contenu de la fiche.
 4. La fiche donne le rang, ses raisons ou la question en suspens, les indices disponibles et la source. Vérifier la recette sur l’emballage. Le texte issu de la photo doit être relu avant validation.
 
 Les 260 cas du référentiel servent aux tests. L’APK embarque les caractéristiques des cas décidés sans les rangs ni les résultats attendus. Les quinze exemples utilisent le même moteur. Les lots fictifs de miel et d’œufs précisent désormais la production artisanale et la diversité de la ration. Les biscuits sans repère et les viandes ou poissons insuffisamment documentés restent en attente.
@@ -120,7 +131,7 @@ Le fichier `zxing.js` est le fichier `package/umd/index.min.js` non modifié du 
 
 ### Construire l’APK de test
 
-Depuis ce dossier, sous Windows, lancer `python android/build.py`. Le script utilise le SDK Android et le JDK locaux, compile les ressources et l’activité, puis signe et vérifie `android/build/Ancestraly-0.07-debug.apk`. Il vérifie aussi que les fichiers embarqués sont identiques aux sources.
+Depuis ce dossier, sous Windows, lancer `python android/build.py`. Le script utilise le SDK Android et le JDK locaux, compile les ressources et l’activité, puis signe et vérifie `android/build/Ancestraly-0.08-debug.apk`. Il vérifie aussi que les fichiers embarqués sont identiques aux sources.
 
 Compilation vérifiée avec le JDK 21, la plateforme android-37.2 et les Build Tools 37.0.0. Les variables JAVA_HOME, ANDROID_HOME, ANDROID_PLATFORM et BUILD_TOOLS_VERSION permettent de préciser les chemins et versions. La clé locale de débogage dans android/build sert uniquement aux essais. Conserver cette clé pour les mises à jour locales. Ne jamais la publier.
 

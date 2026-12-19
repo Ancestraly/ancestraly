@@ -62,7 +62,11 @@ function assessment(f){
   const result=inputs?gradingEngine.grade(inputs):{
     rang:null,etat:facts.etat||'donnee-manquante',raisons:[],question:facts.question
   };
-  return {...result,inputs,ceiling:!result.rang?gradingEngine.ceiling(facts.mentions):null,indices:facts.indices||[],avertissement:facts.avertissement,
+  const family=f.external?(factsAdapter.family(f)||matchingReference({...result,inputs})?.kind):undefined;
+  const confidence=!f.external?undefined:result.rang?
+    (answer?'confirmed':facts.categoryEvidence?'indirect':'direct'):
+    choices.length?'partial':'unknown';
+  return {...result,inputs,family,confidence,ceiling:!result.rang?gradingEngine.ceiling(facts.mentions):null,indices:facts.indices||[],avertissement:facts.avertissement,
     choices,answer:answer?.libelle,question:result.question||(!answer?facts.question:undefined)};
 }
 function foodRank(f){return assessment(f).rang||'?'}

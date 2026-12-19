@@ -77,3 +77,16 @@ test('Lecture de la recette, sous-ingrédients et plafonds explicites hors trace
   assert.deepEqual(analyse({ingredients:'Reconstitution industrielle, friture industrielle, lait thermisé, lait déshydraté, préfriture, mise en conserve'}).procedes.map(p=>p.nom),
     ['Reconstitution industrielle','Friture industrielle','Thermisation','Déshydratation','Préfriture','Mise en conserve']);
 });
+
+test('Le détail des produits de rayon sépare procédé, aliment et liquide de couverture',()=>{
+  const fish=analyse({name:'Sardines en conserve',ingredients:'Sardines (Sardina pilchardus), huile de tournesol, sel.'});
+  assert.equal(fish.ingredients[0].famille,'Poisson');
+  assert.equal(fish.ingredients[1].famille,'Lipides');
+  assert.equal(fish.procedes[0].nom,'Mise en conserve');
+  const oil=analyse({ingredients:'Huile d’olive vierge extra extraite à froid'});
+  assert.equal(oil.procedes[0].nom,'Extraction à froid');
+  assert.match(oil.ingredients[0].detail,/fruit/);
+  const juice=analyse({ingredients:'Oranges pressées, jus de pomme'});
+  assert.deepEqual(juice.ingredients.map(i=>i.famille),['Jus de fruit','Jus de fruit']);
+  assert.deepEqual(juice.procedes.map(p=>p.nom),['Pressage']);
+});
