@@ -4,14 +4,20 @@
   "reglesTransversales": {
     "neutres": [
       "surgeleSansAjout",
-      "selAjoute"
+      "selAjoute",
+      "miseSousVide"
     ],
     "appreciationsSansBareme": {
       "epicesNaturelles": "légèrement négatif",
       "pasteurisation": "fortement négatif",
-      "uht": "très fortement négatif"
+      "uht": "très fortement négatif",
+      "raffinage": "fortement négatif"
     },
     "pertesEnRangs": {
+      "sechageNaturel": {
+        "min": 0,
+        "max": 1
+      },
       "miseEnConserve": {
         "min": 1,
         "max": 2
@@ -37,11 +43,17 @@
       "decoupe",
       "epluchage"
     ],
+    "rangsImposes": [
+      {
+        "conditions": {
+          "produit": "graisse",
+          "hydrogenation": "partielle"
+        },
+        "rang": "Z"
+      }
+    ],
     "sansRegleGenerale": [
-      "miseSousVide",
-      "sechageNaturel",
-      "raffinage",
-      "hydrogenationPartielle",
+      "recetteAvecGraissePartiellementHydrogenee",
       "fermentationTraditionnelle"
     ]
   },
@@ -1136,7 +1148,32 @@
       },
       "attendu": {
         "etat": "decide",
-        "rang": "F"
+        "rang": "Z"
+      }
+    },
+    {
+      "id": "graisse-hydrogenee-inconnue",
+      "libelle": "Graisse hydrogénée, degré inconnu",
+      "entrees": {
+        "produit": "graisse",
+        "hydrogenation": null
+      },
+      "attendu": {
+        "etat": "donnee-manquante",
+        "rang": null,
+        "champ": "hydrogenation"
+      }
+    },
+    {
+      "id": "graisse-hydrogenee-totale",
+      "libelle": "Graisse totalement hydrogénée",
+      "entrees": {
+        "produit": "graisse",
+        "hydrogenation": "totale"
+      },
+      "attendu": {
+        "etat": "methode-a-preciser",
+        "rang": null
       }
     },
     {
@@ -3813,6 +3850,24 @@
     }
   ],
   "invariants": [
+    {
+      "cas": "boeuf-herbe",
+      "champHorsCalcul": "miseSousVide",
+      "valeurs": [
+        false,
+        true
+      ],
+      "rang": "S"
+    },
+    {
+      "cas": "boeuf-inconnu",
+      "champHorsCalcul": "miseSousVide",
+      "valeurs": [
+        false,
+        true
+      ],
+      "rang": null
+    },
     {
       "cas": "boeuf-herbe",
       "champHorsCalcul": "selAjoute",

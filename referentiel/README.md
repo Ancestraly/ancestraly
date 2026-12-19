@@ -51,7 +51,7 @@ Une mention de pâturage renseigne sur l’accès à l’extérieur. Elle ne suf
 
 ## Revue des 14 thèmes
 
-Les 13 familles et le thème transversal des procédés rassemblent 277 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
+Les 13 familles et le thème transversal des procédés rassemblent 279 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
 
 [1. Viandes et abats](#viandes) · [2. Poissons et fruits de mer](#poissons) · [3. Œufs](#oeufs) · [4. Produits laitiers](#laitages) · [5. Fruits](#fruits) · [6. Tubercules et racines féculentes](#tubercules) · [7. Parties consommées et familles botaniques](#legumes) · [8. Céréales et produits céréaliers](#cereales) · [9. Légumineuses](#legumineuses) · [10. Graines, fruits à coque et pseudo-céréales](#graines) · [11. Matières grasses](#matieres-grasses) · [12. Sucres, miel et confiseries](#sucres) · [13. Boissons](#boissons) · [14. Additifs et transformations](#procedes)
 
@@ -428,7 +428,9 @@ Les [produits laitiers](#laitages) couvrent déjà le beurre cru grass-fed (S), 
 |---|:---:|---|---|
 | Margarine industrielle | F | **Décidé** | Margarine vendue comme telle. |
 | Mélange industriel de matières grasses à tartiner | F | **Décidé** | Le rang porte sur le mélange fini. |
-| Graisse partiellement hydrogénée | F | **Décidé** | Hydrogénation partielle explicitement indiquée. |
+| Graisse partiellement hydrogénée | Z | **Décidé** | Hydrogénation partielle explicitement indiquée. |
+| Graisse hydrogénée, degré inconnu | — | Donnée manquante | Vérifier si l’hydrogénation est partielle ou totale. |
+| Graisse totalement hydrogénée | — | À trancher | Le Z validé concerne uniquement l’hydrogénation partielle. |
 
 **Repère nutritionnel distinct.** Les rangs expriment les préférences d’Ancestraly. [Santé publique France recommande de privilégier les huiles de colza, de noix et d’olive](https://www.mangerbouger.fr/l-essentiel/les-recommandations-sur-l-alimentation-l-activite-physique-et-la-sedentarite/aller-vers/aller-vers-l-huile-de-colza-de-noix-et-d-olive). Cette recommandation générale ne distingue pas ici les procédés de raffinage.
 
@@ -542,12 +544,16 @@ Distinguer **découpe** et **épluchage**. Relever l’aliment, la partie retir�
 
 Un plafond seul ne suffit pas à attribuer un rang. Aucun cumul automatique vers Z n’est validé pour un produit F avec sucre ajouté. Une règle incertaine qui pourrait changer le résultat suspend le calcul.
 
-#### Procédés sans règle générale
+#### Conditionnement, séchage et traitement des matières grasses
 
-- **Mise sous vide** — retirer l’essentiel de l’air de l’emballage avant de le fermer, comme pour une pièce de viande. Distinguer cet emballage de la cuisson sous vide. [Définition de l’USDA](https://ask.fsis.usda.gov/article/What-is-vacuum-packaging).
-- **Séchage naturel** — laisser l’eau s’évaporer sous l’effet de l’air ou du soleil, par exemple pour du raisin. Les fruits séchés sans ajout restent B. La datte séchée reste à arbitrer. [Séchage solaire selon la FAO](https://www.fao.org/4/x5403e/x5403e0c.htm).
-- **Raffinage d’une huile** — après extraction, des étapes comme la neutralisation, la décoloration et la désodorisation modifient l’huile brute. Garder les [rangs spécifiques](#matieres-grasses) selon la matière première. [Procédés décrits par la FAO](https://www.fao.org/4/x5043e/x5043E03.htm).
-- **Hydrogénation partielle** — ajout d’hydrogène pour rendre une huile plus solide. Le procédé peut produire des acides gras trans industriels. La graisse partiellement hydrogénée reste F. Le passage à Z et le traitement des recettes qui en contiennent restent ouverts. [Fiche de l’OMS](https://www.who.int/fr/news-room/fact-sheets/detail/trans-fat).
+- **Mise sous vide seule** — rang inchangé. Le retrait de l’air avant fermeture de l’emballage ne renseigne ni sur la cuisson ni sur la qualité de l’élevage. Évaluer séparément toute autre transformation. [Définition de l’USDA](https://ask.fsis.usda.gov/article/What-is-vacuum-packaging).
+- **Séchage naturel à l’air ou au soleil** — rang inchangé ou perte d’un rang selon l’aliment. Les fruits séchés sans ajout restent B, sans seconde pénalité. Pour la datte entière séchée, le choix entre A et B reste ouvert. [Séchage solaire selon la FAO](https://www.fao.org/4/x5403e/x5403e0c.htm).
+- **Raffinage** — effet fortement négatif. Appliquer les [rangs spécifiques](#matieres-grasses) une seule fois. L’huile d’olive raffinée reste C, celle de palme raffinée D et les huiles de graines raffinées industriellement F. [Procédés décrits par la FAO](https://www.fao.org/4/x5043e/x5043E03.htm).
+- **Hydrogénation partielle** — rang Z pour la matière grasse quand le caractère partiel est attesté. La seule mention « hydrogénée » demande une vérification. Le raffinage seul ne déclenche jamais cette règle. [Fiche de l’OMS sur les acides gras trans](https://www.who.int/fr/news-room/fact-sheets/detail/trans-fat).
+
+#### Points encore ouverts
+
+- **Recettes composées** — l’effet d’une matière grasse partiellement hydrogénée sur le rang de la recette entière reste à préciser. Ne pas déduire sa présence du nom du produit.
 - **Fermentation traditionnelle** — conserver les repères déjà décidés par aliment. L’effet général reste ouvert.
 
 #### Cas à vérifier
@@ -562,7 +568,7 @@ Un plafond seul ne suffit pas à attribuer un rang. Aucun cumul automatique vers
 | Un même additif indiqué par son nom ou par son numéro E | Identique | Contrôle | Normaliser les synonymes pour éviter une différence artificielle de rang. |
 | Fiche en ligne et emballage du lot contradictoires sur le traitement du lait | — | Donnée manquante | Vérifier la date, la recette et le lot avant de choisir la source applicable. |
 
-**À calibrer** — Comment départager les deux niveaux de déclassement pour la conserve et traduire les pénalités qualitatives en rangs sur des produits sans repère ?
+**À calibrer** — Selon l’aliment, quel effet retenir dans les fourchettes de la conserve et du séchage naturel ? Comment traduire les pénalités qualitatives en rangs sur des produits sans repère ?
 
 <a id="precautions"></a>
 
@@ -628,5 +634,7 @@ La V0.1 est un cahier de référence. Les tests de la démo continuent de décri
 **V0.1 · Eaux et boissons alcoolisées.** Les sept eaux de référence sont validées. La bouteille en plastique passe du C proposé à B et le verre conserve A. L’échelle accueille le rang Z sous F pour les boissons alcoolisées. Les bonbons industriels restent F en attendant une décision spécifique.
 
 **V0.1 · Procédés et ingrédients.** Les 222 rangs individuels sont conservés. Trois cas distinguent découpe et épluchage avant la vente. Les effets du sel, des épices, des traitements thermiques, de la conserve et des ajouts sont documentés séparément des procédés encore à arbitrer.
+
+**V0.1 · Conditionnement, séchage et matières grasses.** La mise sous vide seule est neutre. Le séchage naturel coûte au plus un rang et le raffinage est fortement défavorisé selon la matière première. La graisse partiellement hydrogénée passe de F à Z. Les 221 autres décisions restent inchangées.
 
 Pour réviser la méthode, documenter le cas avant et après, les faits qui changent, l’arbitrage du fondateur et les impacts sur le classement et les alternatives. Conserver cette édition comme point de comparaison.
