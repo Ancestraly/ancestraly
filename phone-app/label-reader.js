@@ -2,14 +2,22 @@
 const LabelReader=(()=>{
   let active;
   const cameraOptions={video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1920}},audio:false};
-  function frame(source,w,h){
+  // Match the centred object-fit: cover preview. Gallery images keep their full frame.
+  function cameraFrame(video){
+    const w=video.videoWidth,h=video.videoHeight;
+    const ratio=video.clientWidth/video.clientHeight;
+    if(!Number.isFinite(ratio)||ratio<=0)throw Error('empty');
+    const width=Math.min(w,h*ratio),height=Math.min(h,w/ratio);
+    return frame(video,width,height,(w-width)/2,(h-height)/2);
+  }
+  function frame(source,w,h,x=0,y=0){
     const c=document.createElement('canvas');
     const scale=Math.min(1,2500/Math.max(w,h),Math.sqrt(4000000/(w*h)));
     c.width=Math.floor(w*scale);c.height=Math.floor(h*scale);
     if(!c.width||!c.height)throw Error('empty');
     const ctx=c.getContext('2d',{willReadFrequently:true});
     ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);
-    ctx.drawImage(source,0,0,c.width,c.height);
+    ctx.drawImage(source,x,y,w,h,0,0,c.width,c.height);
     return c;
   }
   // Un seul moteur à la fois. Une réponse annulée ne doit pas rouvrir le dialogue.
@@ -73,6 +81,7 @@ const LabelReader=(()=>{
     function stop(){
       serial++;
       stream?.getTracks().forEach(t=>t.stop());stream=null;
+      delete sheet.dataset.livePhoto;
       video.srcObject=null;video.hidden=true;find('#takeLabel').hidden=true;
       cancelRead?.();cancelRead=null;
       find('#runLabel').disabled=false;
@@ -139,6 +148,7 @@ const LabelReader=(()=>{
         stream=media;video.srcObject=media;video.hidden=false;
         view.hidden=true;review.hidden=true;find('#asFood').hidden=true;
         find('#runLabel').hidden=true;find('#cropButtons').hidden=true;
+        sheet.dataset.livePhoto='';sheet.scrollTop=0;
         find('#takeLabel').hidden=false;
         status.textContent='Cadre la liste de près, à plat et sans reflet.';
         await video.play();
@@ -146,7 +156,7 @@ const LabelReader=(()=>{
     };
     find('#takeLabel').onclick=()=>{
       if(video.readyState<2){status.textContent='Attends que la caméra soit prête.';return}
-      try{present(frame(video,video.videoWidth,video.videoHeight))}
+      try{present(cameraFrame(video))}
       catch{fail('Capture impossible. Essaie la galerie.')}
     };
     const fileInput=find('#labelFile');
@@ -206,5 +216,5 @@ const LabelReader=(()=>{
     if(image){present(image);if(initial)reviewText(initial)}
     else status.textContent='Photographie uniquement la liste des ingrédients, de près et sans reflet.';
   }
-  return {open,frame,cameraOptions,read,isList,close(){if(!active)return false;active.close();return true},suspend(){active?.suspend()}};
+  return {open,frame,cameraFrame,cameraOptions,read,isList,close(){if(!active)return false;active.close();return true},suspend(){active?.suspend()}};
 })();

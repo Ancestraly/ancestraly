@@ -4,7 +4,7 @@ Ce dossier accueille l’application mobile Ancestraly. Son objectif est de scan
 
 ## Android V0.04
 
-La V0.04 lit les ingrédients d’une photo en français. Le numéro interne Android passe de 14 à 15. Le référentiel V0.1 et le calcul des rangs restent inchangés.
+La V0.04 lit les ingrédients d’une photo en français. La caméra Photo s’ouvre en plein écran et la capture correspond au cadrage visible. Le mode Code-barres conserve son viseur compact. Le numéro interne Android passe à 16. Le référentiel V0.1 et le calcul des rangs restent inchangés.
 
 **Recette complète.** Le scanner compare les ingrédients et les proportions aux deux recettes de pâte à tartiner, à la gaufrette enrobée et au pain de mie de référence. Une marque, un code ou une garniture ne suffisent pas. Une variation peut laisser le classement en attente.
 

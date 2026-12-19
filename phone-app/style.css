@@ -384,8 +384,7 @@ body[data-palette]{
  html:has(body[data-palette]){background:radial-gradient(ellipse at 50% 40%,#fff7e9,#e9ddd3)}
  body[data-palette]{box-shadow:0 0 0 7px #30201c,0 0 0 9px #70574b,0 24px 60px #46201233}
 }
-.viewer[data-mode=food] .frame{height:min(53%,245px);width:80%}
-.viewer[data-mode=food] #camera{object-fit:contain;background:#27180e}
+.viewer[data-mode=food] .frame{display:none}
 .viewer .scanModes:not(:empty){margin:0 0 12px}
 .rZ{--shade:#482434;--symbol:#fff1de}
 .name,.summary>div,.comparison>div,.sample,.recent button{min-width:0;overflow-wrap:anywhere}
@@ -449,10 +448,10 @@ body[data-palette]{
 #productForm .readLabel{margin:0 0 15px;color:var(--accent);border-color:var(--line)}
 #labelSheet .inner{padding-top:12px}
 #labelSheet .localNotice{margin:0 0 12px;color:var(--accent);font-weight:600;font-size:13px}
-#labelSheet video{width:100%;max-height:42dvh;background:#201511;border-radius:14px}
+
 .labelView{position:relative;display:table;margin:auto;touch-action:none;user-select:none;overflow:hidden;border-radius:9px;outline:1px solid var(--line);cursor:crosshair}
 .labelView.reviewing{cursor:auto;touch-action:pan-y}
-.labelView canvas{display:block;max-height:34dvh;max-width:calc(var(--screen) - 38px);width:auto;height:auto}
+.labelView canvas{display:block;max-height:calc(var(--height)*.59);max-width:calc(var(--screen) - 38px);width:auto;height:auto}
 .cropBox{position:absolute;box-shadow:0 0 0 600px #1c0d0a88;border:2px solid #d6451d;pointer-events:none}
 #labelSheet .primary{margin:12px 0}
 #labelSheet .primary:disabled{opacity:.55}
@@ -463,3 +462,41 @@ body[data-palette]{
 #rawLabel{white-space:pre-wrap}
 .labelSources,#cropButtons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 #labelSheet .text{margin:0 auto}
+
+/* Photo fills the phone. Controls sit above the same crop we save to the canvas. */
+.viewer[data-live-photo],#labelSheet[data-live-photo]{
+ --shutter:clamp(64px,9dvh,78px);--base:calc(var(--bottom) + clamp(20px,4dvh,42px));
+ height:var(--height);max-height:none;overflow:hidden;background:#171312;color:white
+}
+.viewer[data-live-photo]{position:absolute;inset:0;z-index:5}
+body:has(.viewer[data-live-photo]) nav{display:none}
+#labelSheet[data-live-photo]{border-radius:var(--radius,0px)}
+[data-live-photo] .stage,[data-live-photo] video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+[data-live-photo] :is(.result,.inner,.modalHead,.scanTools){display:contents}
+[data-live-photo] :is(.stage-top,.live,.scanModes,#scanTitle,.noCode,.privacy,[data-action=searchFood],
+ .localNotice,.labelSources,#typeLabel,#labelHeading){display:none}
+[data-live-photo]::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(#0006,transparent 18%,transparent 60%,#000b)
+}
+[data-live-photo] :is(#pauseCamera,#cancelLabel){
+ position:absolute;z-index:2;top:calc(16px + var(--top));left:18px;bottom:auto;transform:none;
+ background:#161211aa;color:white;min-height:44px;border:1px solid #fff4;border-radius:24px
+}
+[data-live-photo] :is(#scanStatus,#labelStatus){
+ position:absolute;z-index:1;bottom:calc(var(--base) + var(--shutter) + 22px);left:50%;transform:translateX(-50%);
+ width:max-content;max-width:90%;margin:0;padding:7px 14px;background:#14111099;color:white;
+ text-align:center;font-size:14px;border-radius:20px;pointer-events:none
+}
+[data-live-photo] :is([data-action=shoot],#takeLabel){
+ position:absolute;z-index:2;bottom:var(--base);left:calc(50% - var(--shutter)/2);
+ width:var(--shutter);height:var(--shutter);margin:0;border-radius:50%;padding:4px;
+ background:white content-box;border:3px solid white;box-shadow:0 2px 12px #0004;font-size:0;gap:0
+}
+[data-live-photo] :is([data-action=shoot],#takeLabel):active{transform:scale(.92)}
+[data-live-photo] [data-action=shoot] span{display:none}
+[data-live-photo] .scanTools [data-action=photo]{
+ position:absolute;z-index:2;bottom:calc(var(--base) + var(--shutter)/2 - 30px);left:8%;
+ height:60px;width:62px;background:#17131280;color:white;font-size:12px;flex-direction:column;gap:3px
+}
+#capturedPhoto canvas{display:block;width:100%;max-height:calc(var(--height)*.46);object-fit:contain;border-radius:14px;margin-bottom:16px;background:#211b19}

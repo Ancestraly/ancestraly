@@ -190,12 +190,12 @@ function modal(title,body,back=false){
  dialog.scrollTop=0;
 }
 function confirmFood(food){
- modal('Photo',`<div class="summary">${thumb(food)}<div><h3>${food.name} ?</h3><p>Suggestion à confirmer</p></div></div>
+ modal('Photo',`<div id="capturedPhoto"></div><div class="summary"><div><h3>${food.name} ?</h3><p>Suggestion à confirmer</p></div></div>
  <p>Est-ce bien cet aliment entier, nature et sans ajout ?</p>
  <button class="primary" data-food="${food.id}">Confirmer et voir la fiche</button>
  <button class="outline" data-action="noCode">Corriger par nom</button>
  <button class="text" id="readInstead">Lire les ingrédients sur cette photo</button>
- <button class="text" data-action="close">Reprendre une photo</button>`);
+ <button class="text" data-action="again">Reprendre une photo</button>`);
 }
 function analysisPanel(f){
  const result=assessment(f);
@@ -513,7 +513,7 @@ input.oninput=list;
 $('#search').onsubmit=e=>{e.preventDefault();input.blur();const code=Scan.gtin(input.value);if(code)lookup(code);else if(matches.length)choose(matches[0])};
 window.addEventListener('hashchange',navigate);
 function mobileBack(){
- if(LabelReader.close())return true;
+ if(LabelReader.close()||capture.exitPhoto())return true;
  if(dialog.open){
    if(dialog.querySelector('.modalHead [data-action="details"]'))details();
    else dialog.close();

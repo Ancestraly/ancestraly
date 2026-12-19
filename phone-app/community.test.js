@@ -10,6 +10,7 @@ function launch(storage = new Map()) {
   function element(selector) {
     if (!nodes.has(selector)) nodes.set(selector, {
       value: '', dataset: {}, setAttribute(k,v) {this[k]=v}, addEventListener() {}, scrollIntoView() {},
+      replaceChildren(child) {this.child=child},
       classList: {add() {}, remove() {}},
       showModal() { this.open = true; }, close() { this.open = false; }
     });
@@ -360,6 +361,7 @@ test('Deux modes seulement, Photo choisit un lecteur et laisse la confirmation �
   await run('capture.photo({})');
   assert.equal(run('seen.join()'),'fruit');
   assert.match(element('dialog').innerHTML,/Banane/);
+  assert.equal(run('$("#capturedPhoto").child===image'),true);
   run('$("#readInstead").onclick()');
   assert.equal(run('draft.img===image'),true);
   await run('draft=null;seen.length=0;stripes=true;capture.photo({})');
@@ -373,4 +375,38 @@ test('Deux modes seulement, Photo choisit un lecteur et laisse la confirmation �
   await run('ocr="Une publicité";capture.photo({})');
   assert.match(element('dialog').innerHTML,/Photo à préciser/);
   assert.equal(run('data.history.length'),0);
+});
+
+test('Le cadrage Photo suit le viseur en portrait et paysage sans recadrer la galerie',()=>{
+  const {run}=launch();
+  run(`
+    let args;
+    document.createElement=()=>({getContext:()=>({fillRect(){},drawImage(src,...params){args=params}})});
+    const camera={videoWidth:1200,videoHeight:1600,clientWidth:400,clientHeight:800};
+    LabelReader.cameraFrame(camera);
+  `);
+  assert.deepEqual([...run('args')],[200,0,800,1600,0,0,800,1600]);
+  run('camera.clientWidth=800;camera.clientHeight=400;LabelReader.cameraFrame(camera)');
+  assert.deepEqual([...run('args')],[0,500,1200,600,0,0,1200,600]);
+  run('LabelReader.frame({},1200,1600)');
+  assert.deepEqual([...run('args')],[0,0,1200,1600,0,0,1200,1600]);
+});
+
+test('Retour ferme le plein écran Photo, libère la caméra et laisse le scanner ouvert',async()=>{
+  const {run,element}=launch();
+  await run(`
+    location.hash='#scanner';navigate();actions.foodMode();
+    let stopped=false;
+    navigator={mediaDevices:{getUserMedia:async()=>({getTracks:()=>[{stop(){stopped=true}}]})}};
+    $('#camera').play=async()=>{};
+    actions.camera();
+  `);
+  assert.equal(element('.viewer').dataset.livePhoto,'');
+  assert.equal(run('mobileBack()'),true);
+  assert.equal(run('stopped'),true);
+  assert.equal(run('tab'),'scanner');
+  assert.equal(element('.viewer').dataset.livePhoto,undefined);
+  assert.equal(element('#camera').hidden,true);
+  run('actions.barcodeMode()');
+  assert.equal(element('#pauseCamera').textContent,'Pause');
 });

@@ -13,8 +13,10 @@ const capture=(()=>{
    stream=null;
    const video=$('#camera');
    video.srcObject=null;video.hidden=true;
+   delete $('.viewer').dataset.livePhoto;
    $('#aim').hidden=false;
    $('#pauseCamera').hidden=true;
+   $('#pauseCamera').textContent=food?'Fermer':'Pause';
    $('[data-action="camera"]').hidden=false;
    $('[data-action="shoot"]').hidden=true;
    $('.live').textContent=food?'Photo':'Code-barres';
@@ -102,19 +104,20 @@ const capture=(()=>{
      if(LabelReader.isList(result)){stop();showLabel(image,result);return}
    }
    if(candidate)confirmFood(candidate);
-   else modal('Photo à préciser',`<p>Je n’ai pas identifié l’aliment avec certitude. Tu peux recadrer les ingrédients sur cette photo ou chercher l’aliment par nom.</p>
+   else modal('Photo à préciser',`<div id="capturedPhoto"></div><p>Je n’ai pas identifié l’aliment avec certitude. Tu peux recadrer les ingrédients sur cette photo ou chercher l’aliment par nom.</p>
      <button class="primary" id="readInstead">Lire les ingrédients</button>
      <button class="outline" data-action="noCode">Chercher par nom</button>
-     <button class="text" data-action="close">Reprendre une photo</button>`);
-   const other=$('#readInstead');
+     <button class="text" data-action="again">Reprendre une photo</button>`);
+   const preview=$('#capturedPhoto'),other=$('#readInstead');
+   preview.replaceChildren(image);
    other.onclick=()=>{dialog.close();showLabel(image,null)};
-   dialog.addEventListener('close',()=>{other.onclick=null},{once:true});
+   dialog.addEventListener('close',()=>{other.onclick=null;preview.replaceChildren()},{once:true});
  }
  function shoot(){
    const video=$('#camera');
    if(!food||!stream)return;
    if(video.readyState<2){status('Caméra en préparation','Réessaie dans un instant.');return}
-   try{analyze(LabelReader.frame(video,video.videoWidth,video.videoHeight))}
+   try{analyze(LabelReader.cameraFrame(video))}
    catch{stop();status('Capture impossible','Essaie depuis la galerie.')}
  }
  function read(image,width,height,photo=false){
@@ -158,8 +161,9 @@ const capture=(()=>{
      if(token!==generation)return;
      $('#aim').hidden=true;$('#pauseCamera').hidden=false;$('[data-action="camera"]').hidden=true;
      if(food){
+       $('.viewer').dataset.livePhoto='';
        $('[data-action="shoot"]').hidden=false;
-       status('Cadre l’aliment ou la liste','Appuie sur Photographier quand l’image est nette.');
+       status('Cadre l’aliment ou la liste','Cadre l’aliment ou les ingrédients.');
        return;
      }
      $('.live').textContent='Lecture en cours';
@@ -202,5 +206,9 @@ const capture=(()=>{
  }
  // Android also pauses the activity while asking for camera permission.
  function suspend(){if(stream||cancelInference)stop()}
- return {start,stop,photo,read,suspend,mode,shoot};
+ function exitPhoto(){
+   if(!food||!stream)return false;
+   stop();return true;
+ }
+ return {start,stop,photo,read,suspend,mode,shoot,exitPhoto};
 })();
