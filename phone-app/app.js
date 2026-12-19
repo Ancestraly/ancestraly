@@ -190,10 +190,11 @@ function modal(title,body,back=false){
  dialog.scrollTop=0;
 }
 function confirmFood(food){
- modal('Photo · Analyse locale',`<div class="summary">${thumb(food)}<div><h3>${food.name} ?</h3><p>Suggestion à confirmer</p></div></div>
+ modal('Photo',`<div class="summary">${thumb(food)}<div><h3>${food.name} ?</h3><p>Suggestion à confirmer</p></div></div>
  <p>Est-ce bien cet aliment entier, nature et sans ajout ?</p>
  <button class="primary" data-food="${food.id}">Confirmer et voir la fiche</button>
  <button class="outline" data-action="noCode">Corriger par nom</button>
+ <button class="text" id="readInstead">Lire les ingrédients sur cette photo</button>
  <button class="text" data-action="close">Reprendre une photo</button>`);
 }
 function analysisPanel(f){
@@ -441,7 +442,6 @@ const actions={
      field.focus();field.scrollIntoView({block:'center'});
    });
  },
- manualLabel:()=>editProduct(''),
  undoProduct:()=>{
    selected=data.products[selected.id]=baseProduct(selected);
    externalDetails();
@@ -455,14 +455,14 @@ const actions={
    $('.analysisPanel').outerHTML=analysisPanel(selected);
  },
  camera:capture.start,stopCamera:capture.stop,noCode,
- barcodeMode:()=>capture.mode('barcode'),foodMode:()=>capture.mode('food'),labelMode:()=>capture.mode('label'),
- coverage:()=>modal('Photo IA',`<p>Le scanner peut proposer ${Vision.foods.length} aliments. Choisis-en un pour voir sa fiche ou photographie-le seul, bien éclairé.</p>${Vision.foods.map(f=>row(f)).join('')}`),
+ barcodeMode:()=>capture.mode('barcode'),foodMode:()=>capture.mode('food'),
+ coverage:()=>modal('Photo',`<p>Photographie une liste d’ingrédients en français pour la lire, ou un fruit ou légume pour l’identifier. Le scanner peut proposer ${Vision.foods.length} aliments. Choisis-en un pour voir sa fiche ou photographie-le seul, bien éclairé.</p>${Vision.foods.map(f=>row(f)).join('')}`),
  shoot:capture.shoot,searchFood:noCode,origin:()=>contribute('origin',-1,true),
  photo:()=>{capture.stop();$('#photo').click()},
  again:()=>{dialog.close();if(tab==='scanner')capture.start();else location.hash='scanner'},
  suggestFood:button=>{contribute('food');$('#contribution textarea').value='Code-barres '+button.dataset.gtin+'\n'},
  close:()=>dialog.close(),details,report,code:codeEntry,method:()=>methodInfo(false),scale:()=>methodInfo(true),
- guide:()=>modal('Mode d’emploi',`<h3>1. Choisis un aliment</h3><p>Active la caméra, importe une photo ou saisis le code. Sans code-barres, choisis Photo IA pour identifier un fruit ou un légume, confirme la suggestion ou cherche par nom. Le code sert à récupérer la fiche et sa photo sur Open Food Facts. En mode Étiquette, photographie les ingrédients, recadre la liste et vérifie le texte avant de l’utiliser. Tes prises de vue restent sur cet appareil.</p>
+ guide:()=>modal('Mode d’emploi',`<h3>1. Choisis un aliment</h3><p>Active la caméra, importe une photo ou saisis le code. Le code-barres sert à récupérer la fiche et sa photo sur Open Food Facts. En mode Photo, cadre un fruit, un légume ou la liste des ingrédients. Confirme l’aliment ou relis le texte proposé. Tes prises de vue restent sur cet appareil.</p>
  <h3>2. Vérifie le classement</h3><p>Lis les raisons du rang. Compare deux fiches, puis ouvre l’entrecôte pour voir un rang en attente.</p>
  <h3>3. Garde une trace</h3><p>Le cœur enregistre tes favoris. Retrouve-les dans Profil. Tes consultations et brouillons de correction restent dans ce navigateur.</p>
  <button class="primary" data-action="code">Saisir un code ${icon('barcode')}</button><button class="text" data-action="method">Comprendre le barème</button>`),

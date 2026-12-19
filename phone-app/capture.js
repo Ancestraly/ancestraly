@@ -1,6 +1,6 @@
 // Both inputs use the selected mode. Discard frames and stale callbacks on exit.
 const capture=(()=>{
- let stream,timeout,decode,generation=0,food=false,label=false,cancelInference;
+ let stream,timeout,decode,generation=0,food=false,cancelInference;
  function status(title,message){
    $('#scanTitle').textContent=title;
    $('#scanStatus').textContent=message;
@@ -17,25 +17,23 @@ const capture=(()=>{
    $('#pauseCamera').hidden=true;
    $('[data-action="camera"]').hidden=false;
    $('[data-action="shoot"]').hidden=true;
-   $('.live').textContent=label?'Étiquette':food?'Analyse locale':'Code-barres';
-   if(label)status('Lire les ingrédients','Cadre la liste en français, à plat et sans reflet.');
-   else if(food)status('Identifier un aliment','Centre un seul fruit ou légume bien éclairé.');
+   $('.live').textContent=food?'Photo':'Code-barres';
+   if(food)status('Photographier un produit','Cadre un fruit, un légume ou la liste des ingrédients.');
    else status('Scanner un produit','Cadre le code-barres pour retrouver sa fiche.');
  }
  function mode(next){
-   label=next==='label';food=next==='food';
+   food=next==='food';
    stop();
    $('.viewer').dataset.mode=next;
-   for(const action of ['foodMode','barcodeMode','labelMode']){
+   for(const action of ['foodMode','barcodeMode']){
      $('[data-action="'+action+'"]').setAttribute('aria-pressed',String(action===next+'Mode'));
    }
-   $('.scanTools [data-action="code"]').hidden=food||label;
-   $('[data-action="manualLabel"]').hidden=!label;
+   $('.scanTools [data-action="code"]').hidden=food;
    $('[data-action="searchFood"]').hidden=!food;
-   $('.noCode').hidden=food||label;
+   $('.noCode').hidden=food;
    $('[data-action="coverage"]').hidden=!food;
-   $('#aim').innerHTML=icon(label?'pencil':food?'leaf':'barcode');
-   $('.privacy').textContent=label?'Lecture hors ligne. Relis le texte avant de l’enregistrer.':food?'Analyse locale. L’appli ne conserve aucune photo.':
+   $('#aim').innerHTML=icon(food?'leaf':'barcode');
+   $('.privacy').textContent=food?'Analyse locale. L’appli ne conserve aucune photo.':
      'Tes photos restent ici. Le code donne accès à la fiche et à sa photo sur Open Food Facts.';
  }
  function identify(pixels){
@@ -54,40 +52,70 @@ const capture=(()=>{
      worker.postMessage(pixels,[pixels.buffer]);
    });
  }
- async function analyze(source,w,h){
-   const canvas=document.createElement('canvas');
-   canvas.width=canvas.height=224;
-   const ctx=canvas.getContext('2d'),side=Math.min(w,h);
-   ctx.drawImage(source,(w-side)/2,(h-side)/2,side,side,0,0,224,224);
-   const pixels=ctx.getImageData(0,0,224,224).data;
+ // Les lignes contrastées servent seulement à choisir le premier lecteur.
+ // Il faut une véritable liste ou une proposition du modèle avant de conclure.
+ function textLines(pixels){
+   let rows=0;
+   for(let y=0;y<224;y++){
+     let edges=0;
+     for(let i=y*896+4;i<(y+1)*896;i+=4){
+       if(Math.abs(pixels[i+1]-pixels[i-3])>48)edges++;
+     }
+     if(edges>=18&&++rows>=8)return true;
+   }
+   return false;
+ }
+ function tryLabel(image){
+   return new Promise(resolve=>{
+     try{
+       const cancel=LabelReader.read(image,null,data=>{cancelInference=null;resolve(data)});
+       cancelInference=()=>{cancel();cancelInference=null;resolve(null)};
+     }catch{resolve(null)}
+   });
+ }
+ function showLabel(image,result){
+   LabelReader.open(image,text=>editProduct('',text),result,photo=>analyze(photo,'food'));
+ }
+ async function analyze(image,force){
    stop();
    const token=generation;
-   status('Analyse en cours…','Recherche sur cet appareil.');
-   try{
-     const [answer]=await Scan.identify(pixels,{identify});
-     if(token!==generation||tab!=='scanner')return;
-     const food=Vision.foods.find(f=>f.name===answer?.name);
-     if(!food){
-       status('Aliment non reconnu','Essaie une autre photo ou recherche par nom.');return;
-     }
-     confirmFood(food);
-   }catch(error){
-     if(token===generation)status('Analyse indisponible','Réessaie ou recherche par nom.');
+   const current=()=>token===generation&&tab==='scanner'&&!document.hidden;
+   const canvas=document.createElement('canvas');
+   canvas.width=canvas.height=224;
+   const ctx=canvas.getContext('2d'),side=Math.min(image.width,image.height);
+   ctx.drawImage(image,(image.width-side)/2,(image.height-side)/2,side,side,0,0,224,224);
+   const pixels=ctx.getImageData(0,0,224,224).data;
+   const firstLabel=!force&&textLines(pixels);
+   status('Analyse de la photo…','La photo reste sur cet appareil.');
+   if(firstLabel){
+     const result=await tryLabel(image);
+     if(!current())return;
+     if(LabelReader.isList(result)){stop();showLabel(image,result);return}
    }
+   let answer;
+   try{[answer]=await Scan.identify(pixels,{identify})}catch{}
+   if(!current())return;
+   const candidate=Vision.foods.find(f=>f.name===answer?.name);
+   if(!candidate&&!firstLabel&&!force){
+     const result=await tryLabel(image);
+     if(!current())return;
+     if(LabelReader.isList(result)){stop();showLabel(image,result);return}
+   }
+   if(candidate)confirmFood(candidate);
+   else modal('Photo à préciser',`<p>Je n’ai pas identifié l’aliment avec certitude. Tu peux recadrer les ingrédients sur cette photo ou chercher l’aliment par nom.</p>
+     <button class="primary" id="readInstead">Lire les ingrédients</button>
+     <button class="outline" data-action="noCode">Chercher par nom</button>
+     <button class="text" data-action="close">Reprendre une photo</button>`);
+   const other=$('#readInstead');
+   other.onclick=()=>{dialog.close();showLabel(image,null)};
+   dialog.addEventListener('close',()=>{other.onclick=null},{once:true});
  }
  function shoot(){
    const video=$('#camera');
-   if(!(food||label)||!stream)return;
+   if(!food||!stream)return;
    if(video.readyState<2){status('Caméra en préparation','Réessaie dans un instant.');return}
-   if(label){readLabel(video,video.videoWidth,video.videoHeight);return}
-   analyze(video,video.videoWidth,video.videoHeight).catch(()=>{stop();status('Capture impossible','Essaie depuis la galerie.')});
- }
- function readLabel(source,w,h){
-   try{
-     const image=LabelReader.frame(source,w,h);
-     stop();
-     LabelReader.open(image,text=>editProduct('',text));
-   }catch{stop();status('Photo illisible','Réessaie ou saisis les ingrédients à la main.')}
+   try{analyze(LabelReader.frame(video,video.videoWidth,video.videoHeight))}
+   catch{stop();status('Capture impossible','Essaie depuis la galerie.')}
  }
  function read(image,width,height,photo=false){
    decode??=Scan.decoder(ZXing);
@@ -117,11 +145,11 @@ const capture=(()=>{
    const token=generation;
    const video=$('#camera');
    if(!navigator.mediaDevices?.getUserMedia){
-     status('Caméra indisponible',label?'Choisis une photo ou saisis les ingrédients.':food?'Choisis une photo ou recherche par nom.':'Importe une photo du code ou saisis son numéro.');return;
+     status('Caméra indisponible',food?'Choisis une photo ou recherche par nom.':'Importe une photo du code ou saisis son numéro.');return;
    }
    status('Ouverture de la caméra…','Autorise la caméra pour scanner.');
    try{
-     const media=await navigator.mediaDevices.getUserMedia(label?LabelReader.cameraOptions:{video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+     const media=await navigator.mediaDevices.getUserMedia(food?LabelReader.cameraOptions:{video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
      if(token!==generation||tab!=='scanner'||document.hidden||dialog.open){
        media.getTracks().forEach(t=>t.stop());return;
      }
@@ -129,9 +157,9 @@ const capture=(()=>{
      await video.play();
      if(token!==generation)return;
      $('#aim').hidden=true;$('#pauseCamera').hidden=false;$('[data-action="camera"]').hidden=true;
-     if(label||food){
+     if(food){
        $('[data-action="shoot"]').hidden=false;
-       status(label?'Cadre les ingrédients':'Centre l’aliment','Appuie sur Photographier quand l’image est nette.');
+       status('Cadre l’aliment ou la liste','Appuie sur Photographier quand l’image est nette.');
        return;
      }
      $('.live').textContent='Lecture en cours';
@@ -151,7 +179,7 @@ const capture=(()=>{
    }catch(error){
      if(token!==generation)return;
      stop();
-     status(error.name==='NotAllowedError'?'Accès caméra refusé':'Caméra indisponible',label?'Choisis une photo ou saisis les ingrédients.':food?'Choisis une photo ou recherche par nom.':'Tu peux réessayer, importer une photo ou saisir le numéro.');
+     status(error.name==='NotAllowedError'?'Accès caméra refusé':'Caméra indisponible',food?'Choisis une photo ou recherche par nom.':'Tu peux réessayer, importer une photo ou saisir le numéro.');
    }
  }
  async function photo(file){
@@ -161,11 +189,10 @@ const capture=(()=>{
    let bitmap;
    try{
      if(file.size>20*1024*1024)throw Error('size');
-     status('Lecture de la photo…',(food||label)?'Préparation sur cet appareil.':'Recherche du code-barres sur cet appareil.');
+     status('Lecture de la photo…',food?'Préparation sur cet appareil.':'Recherche du code-barres sur cet appareil.');
      bitmap=await createImageBitmap(file);
      if(token!==generation||document.hidden||tab!=='scanner')return;
-     if(label){readLabel(bitmap,bitmap.width,bitmap.height);return}
-     if(food){await analyze(bitmap,bitmap.width,bitmap.height);return}
+     if(food){await analyze(LabelReader.frame(bitmap,bitmap.width,bitmap.height));return}
      const code=read(bitmap,bitmap.width,bitmap.height,true);
      if(code){stop();lookup(code)}
      else status('Aucun code lisible','Recadre la photo sur le code ou choisis « Sans code-barres ».');

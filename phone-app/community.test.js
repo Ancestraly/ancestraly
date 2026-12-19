@@ -310,9 +310,9 @@ test('Les chips changent de recette sans hériter de la confirmation du paquet p
 test('Étiquette sans code, relecture avant la création, modification et historique local',()=>{
   const storage=new Map();
   const {run,submit,element}=launch(storage);
-  run('actions.labelMode()');
-  assert.equal(element('.viewer').dataset.mode,'label');
-  assert.equal(element('[data-action="manualLabel"]').hidden,false);
+  run('actions.foodMode()');
+  assert.equal(element('.viewer').dataset.mode,'food');
+  assert.match(element('#scanStatus').textContent,/ingrédients/);
   run('editProduct("", "Texte </textarea><img> à relire")');
   assert.match(element('dialog').innerHTML,/Texte &lt;\/textarea&gt;&lt;img&gt; à relire/);
   assert.equal(run('data.history.length'),0);
@@ -331,8 +331,46 @@ test('Étiquette sans code, relecture avant la création, modification et histor
   const saved=launch(storage);
   assert.equal(saved.run('get(data.history[0]).ingredients'),'Semoule de blé dur, huile.');
   assert.doesNotMatch(storage.get('ancestraly-demo-v1'),/data:image|à relire/);
-  run('actions.foodMode()');
-  assert.equal(element('[data-action="manualLabel"]').hidden,true);
+  assert.equal(run('Object.hasOwn(actions,"labelMode")'),false);
   run('actions.barcodeMode()');
   assert.equal(element('.viewer').dataset.mode,'barcode');
+});
+
+test('Deux modes seulement, Photo choisit un lecteur et laisse la confirmation à l’utilisateur',async()=>{
+  const html=readFileSync(join(__dirname,'index.html'),'utf8');
+  assert.deepEqual([...html.matchAll(/data-action="(\w+Mode)"[^>]*>([^<]+)/g)].map(m=>m[2]),['Code-barres','Photo']);
+  const {run,element}=launch();
+  run(`
+    location.hash='#scanner';navigate();actions.foodMode();
+    const seen=[], image={width:350,height:180};
+    let stripes=false,draft=null,proposal='Banane',ocr='Ingrédients : farine, eau, sucre.';
+    createImageBitmap=async()=>({...image,close(){}});
+    LabelReader.frame=()=>image;
+    LabelReader.open=(img,accept,result,asFood)=>{draft={img,result,asFood}};
+    LabelReader.read=(img,region,finish)=>{
+      seen.push('ocr');Promise.resolve().then(()=>finish({raw:ocr,confidence:95}));return ()=>{};
+    };
+    document.createElement=()=>({getContext:()=>({drawImage(){},getImageData(){
+      const data=new Uint8Array(224*224*4);
+      if(stripes)for(let i=1;i<data.length;i+=8)data[i]=255;
+      return {data};
+    }})});
+    Scan.identify=async()=>{seen.push('fruit');return proposal?[{name:proposal}]:[]};
+  `);
+  await run('capture.photo({})');
+  assert.equal(run('seen.join()'),'fruit');
+  assert.match(element('dialog').innerHTML,/Banane/);
+  run('$("#readInstead").onclick()');
+  assert.equal(run('draft.img===image'),true);
+  await run('draft=null;seen.length=0;stripes=true;capture.photo({})');
+  assert.equal(run('seen.join()'),'ocr');
+  assert.equal(run('draft.result.raw'),run('ocr'));
+  await run('draft.asFood(image)');
+  assert.equal(run('seen.join()'),'ocr,fruit');
+  await run('dialog.close();draft=null;seen.length=0;proposal=null;stripes=false;capture.photo({})');
+  assert.equal(run('seen.join()'),'fruit,ocr');
+  assert.equal(run('draft.img===image'),true);
+  await run('ocr="Une publicité";capture.photo({})');
+  assert.match(element('dialog').innerHTML,/Photo à préciser/);
+  assert.equal(run('data.history.length'),0);
 });

@@ -384,7 +384,8 @@ body[data-palette]{
  html:has(body[data-palette]){background:radial-gradient(ellipse at 50% 40%,#fff7e9,#e9ddd3)}
  body[data-palette]{box-shadow:0 0 0 7px #30201c,0 0 0 9px #70574b,0 24px 60px #46201233}
 }
-.viewer[data-mode=food] .frame{height:min(53%,245px);width:min(62%,245px)}
+.viewer[data-mode=food] .frame{height:min(53%,245px);width:80%}
+.viewer[data-mode=food] #camera{object-fit:contain;background:#27180e}
 .viewer .scanModes:not(:empty){margin:0 0 12px}
 .rZ{--shade:#482434;--symbol:#fff1de}
 .name,.summary>div,.comparison>div,.sample,.recent button{min-width:0;overflow-wrap:anywhere}
@@ -445,9 +446,6 @@ body[data-palette]{
 #productForm textarea{line-height:1.45}
 
 /* Lecture locale de l’étiquette */
-.viewer[data-mode=label] .frame{width:88%;height:43%}
-.viewer[data-mode=label] #camera{object-fit:contain;background:#27180e}
-.viewer[data-mode=label] .scanTools{grid-template-columns:1fr 1fr}
 #productForm .readLabel{margin:0 0 15px;color:var(--accent);border-color:var(--line)}
 #labelSheet .inner{padding-top:12px}
 #labelSheet .localNotice{margin:0 0 12px;color:var(--accent);font-weight:600;font-size:13px}

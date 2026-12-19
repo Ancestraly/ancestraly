@@ -39,9 +39,10 @@ Les deux catalogues peuvent se recouper. Aucun écran de galerie n’est embarqu
 
 ## Lecture d’étiquette V0.04
 
-- En mode avion, ouvrir **Scanner → Étiquette → Galerie** et choisir une photo en français. Contrôler le sens de lecture, la rotation, le recadrage et la comparaison avec le texte complet.
+- En mode avion, ouvrir **Scanner → Photo → Galerie** et choisir une photo en français. Contrôler le passage direct en relecture, le sens de lecture, la rotation, le recadrage et la comparaison avec le texte complet.
 - Annuler avant validation et vérifier qu’aucune fiche n’a été créée. Recommencer, corriger une quantité, saisir le nom et enregistrer. Vérifier l’historique et la persistance du texte corrigé après redémarrage.
 - Modifier la quantité d’une fiche existante, ouvrir **Lire une étiquette**, puis annuler ou importer une autre composition. Vérifier le maintien de la quantité, du code et du favori. Contrôler le nouveau rang après enregistrement.
+- Depuis une suggestion d’aliment, ouvrir la lecture des ingrédients sur la même photo. Depuis la relecture, essayer **Reconnaître plutôt l’aliment**. En cas de doute, garder la possibilité de chercher par nom.
 - Essayer une photo floue, un emballage incurvé, deux langues, des pourcentages décimaux et des traces hors du bloc. Vérifier le retour à la saisie manuelle. Fermer la lecture en cours et vérifier que le résultat tardif ne remplace aucune saisie.
 
 ## À vérifier dès qu’un téléphone sera disponible

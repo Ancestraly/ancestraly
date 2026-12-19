@@ -4,7 +4,7 @@ Ce dossier accueille l’application mobile Ancestraly. Son objectif est de scan
 
 ## Android V0.04
 
-La V0.04 lit les ingrédients d’une photo en français. Le numéro interne Android passe de 13 à 14. Le référentiel V0.1 et le calcul des rangs restent inchangés.
+La V0.04 lit les ingrédients d’une photo en français. Le numéro interne Android passe de 14 à 15. Le référentiel V0.1 et le calcul des rangs restent inchangés.
 
 **Recette complète.** Le scanner compare les ingrédients et les proportions aux deux recettes de pâte à tartiner, à la gaufrette enrobée et au pain de mie de référence. Une marque, un code ou une garniture ne suffisent pas. Une variation peut laisser le classement en attente.
 
@@ -16,7 +16,7 @@ L’application hybride embarque son interface mobile et ses quinze exemples dan
 
 - **Accueil** propose quatre cartes carrées sous « À découvrir », dans l’ordre Historique, Recos, Classement et Recherche. Recos indique le nombre d’alternatives disponibles. « À découvrir » ouvre la tier list et « À explorer » propose quatre aliments distincts de ceux affichés dans « Vus récemment ». L’aperçu du forum suit ces rubriques.
 - **Communauté** permet de proposer un aliment, de corriger une fiche, de documenter une origine ou de proposer une idée. Les brouillons locaux sont modifiables et restent séparés du catalogue. On y retrouve aussi les signalements saisis depuis une fiche. Un lien vers le forum se trouve en bas de page.
-- **Scanner**, au centre, lit les codes EAN-8, EAN-13 et UPC-A avec la caméra, sur une image importée ou par saisie. « Étiquette » lit la composition depuis une photo. « Photo IA » propose un fruit ou un légume à confirmer.
+- **Scanner**, au centre, lit les codes EAN-8, EAN-13 et UPC-A avec la caméra, sur une image importée ou par saisie. « Photo » propose un fruit ou un légume à confirmer ou lit une liste d’ingrédients en français.
 - **Forum** permet de créer une discussion, répondre, voter, enregistrer un fil et filtrer par thème. « Mes thèmes » permet de choisir les sujets du filtre « Suivis ». Les quatre discussions initiales sont fictives.
 - **Profil** regroupe le pseudo, les favoris, l’historique, les recos, les discussions personnelles et enregistrées, le barème et le guide.
 
@@ -45,10 +45,10 @@ Le cache SQLite Android conserve au plus 200 réponses. Après 24 heures, une no
 
 Les 260 cas du référentiel servent de tests et restent hors de l’APK. Les quinze exemples utilisent le même moteur. Les lots fictifs de miel et d’œufs précisent désormais la production artisanale et la diversité de la ration. Les biscuits sans repère et les viandes ou poissons insuffisamment documentés restent en attente.
 
-### Étiquette · OCR français
+### Photo · Lecture des ingrédients
 
-1. **Scanner → Étiquette** ouvre un parcours sans code-barres. Choisir la caméra ou la galerie, cadrer la liste à plat et éviter les reflets. Une photo importée peut peser jusqu’à 20 Mio.
-2. Tourner la photo si nécessaire. Glisser sur la zone des ingrédients pour recadrer, ou laisser l’image entière. Toucher **Lire les ingrédients**.
+1. **Scanner → Photo** ouvre un parcours sans code-barres. Choisir la caméra ou la galerie, cadrer la liste à plat et éviter les reflets. Une photo importée peut peser jusqu’à 20 Mio.
+2. L’application choisit le premier lecteur selon le contraste des lignes. En l’absence de résultat concluant, elle essaie l’autre lecteur. Une composition reconnue ouvre directement la relecture. Si un aliment a été proposé, toucher **Lire les ingrédients sur cette photo** pour réutiliser l’image. Pour recadrer, choisir **Tout cadrer**, glisser sur la zone des ingrédients, puis toucher **Lire les ingrédients**.
 3. Vérifier la liste proposée, les quantités, les allergènes et les traces en regardant le paquet. **Texte complet détecté** donne accès à la transcription brute de la zone. La lecture peut omettre des lignes ou confondre des chiffres, surtout en cas de flou, de colonnes ou de reflet. Elle ne permet jamais d’exclure un allergène.
 4. Corriger le texte et toucher **Utiliser ce texte**, puis renseigner le nom du produit. Seul **Enregistrer et analyser** écrit dans l’historique. La photo n’est ni envoyée ni enregistrée par Ancestraly.
 5. Pour compléter une fiche déjà scannée, passer par **Modifier** ou **Compléter → Lire une étiquette**. Les autres champs sont conservés. Une fiche sans code reste personnelle, sans consultation d’Open Food Facts.
@@ -65,9 +65,9 @@ Les fichiers suivants sont fournis sans modification, renommés pour le serveur 
 | `ocr.bin` | Même archive, `package/tesseract-core-lstm.wasm` | `220e2e87551edccb85519796a170469f8ab2a8055216789e3b8b1ada18b7bc2b` |
 | `fra.bin` | [tessdata_fast 4.1.0, fra.traineddata](https://github.com/tesseract-ocr/tessdata_fast/blob/4.1.0/fra.traineddata) | `ced037562e8c80c13122dece28dd477d399af80911a28791a66a63ac1e3445ca` |
 
-### Photo IA
+### Photo · Reconnaissance d’un aliment
 
-Dans **Scanner → Photo IA**, centrer un seul fruit ou légume, puis choisir **Activer la caméra → Photographier** ou **Galerie**. Les images importées sont limitées à 20 Mio. Le traitement utilise le carré central de la photo redimensionné en 224 × 224 pixels. L’application n’enregistre aucune photo. L’APK contient les poids du modèle et fonctionne hors ligne pour ce parcours.
+Dans **Scanner → Photo**, centrer un seul fruit ou légume, puis choisir **Activer la caméra → Photographier** ou **Galerie**. Les images importées sont limitées à 20 Mio. La reconnaissance d’un aliment utilise le carré central de la photo redimensionné en 224 × 224 pixels. L’application n’enregistre aucune photo. L’APK contient les poids du modèle et fonctionne hors ligne pour ce parcours.
 
 Le moteur propose au plus un aliment parmi les 22 entrées de [vision.js](vision.js). Il compare les 1 000 classes du modèle, y compris les objets non alimentaires. La première doit être prise en charge, atteindre 0,45 après softmax et dépasser la deuxième d’au moins 0,20. Ces seuils expérimentaux ne mesurent pas la fiabilité en conditions réelles. En cas de doute, réessayer ou choisir **Par nom**.
 

@@ -12,7 +12,36 @@ const LabelReader=(()=>{
     ctx.drawImage(source,0,0,c.width,c.height);
     return c;
   }
-  function open(image,accept){
+  // Un seul moteur à la fois. Une réponse annulée ne doit pas rouvrir le dialogue.
+  function read(canvas,region,finish){
+    const [x,y,width,height]=(region||[0,0,1,1]).map((v,i)=>Math.floor(v*(i%2?canvas.height:canvas.width)));
+    if(width<90||height<22)throw Error('small');
+    const data=canvas.getContext('2d').getImageData(x,y,width,height).data;
+    const pixels=new Uint8Array(width*height);
+    for(let i=0,j=0;i<pixels.length;i++,j+=4)pixels[i]=(77*data[j]+150*data[j+1]+29*data[j+2])>>8;
+    const worker=new Worker('ocr-worker.js');
+    const timer=setTimeout(()=>end({error:true}),35000);
+    let stopped=false;
+    function end(result){
+      if(stopped)return;
+      stopped=true;clearTimeout(timer);worker.terminate();
+      if(result)finish(result);
+    }
+    worker.onerror=()=>end({error:true});
+    worker.onmessage=e=>end(e.data);
+    try{worker.postMessage({pixels,width,height},[pixels.buffer])}
+    catch(e){end();throw e}
+    return ()=>end();
+  }
+  function isList(data){
+    if(!data?.raw)return false;
+    const {hasHeading,text}=LabelText.extract(data.raw);
+    if(!/[a-zÀ-ÿ]{3}/i.test(text))return false;
+    if(hasHeading)return true;
+    const words=text.toLowerCase().match(/\b(?:farine|lait|eau|sucre|huile|cacao|sel|levure|amidon|gluten|beurre|soja|vinaigre|ferments|blé|oeufs?|noisettes?)\b/g);
+    return data.confidence>=55&&new Set(words).size>=2&&/[,;•]/.test(text);
+  }
+  function open(image,accept,initial=null,asFood=null){
     active?.close();
     const sheet=$('#labelSheet');
     sheet.innerHTML=`<div class="modalHead"><h2 id="labelHeading">Lire l’étiquette</h2><button aria-label="Annuler la lecture" id="cancelLabel">${icon('close')}</button></div>
@@ -34,17 +63,18 @@ const LabelReader=(()=>{
           <button class="outline" id="importLabel">${icon('photo')} Galerie</button>
         </div>
         <input hidden type="file" id="labelFile" accept="image/*">
+        <button class="text" id="asFood" hidden>Reconnaître plutôt l’aliment</button>
         <button class="text" id="typeLabel">Saisir à la main</button>
       </div>`;
     const find=s=>sheet.querySelector(s);
     const view=find('.labelView'),box=find('.cropBox'),video=find('video');
     const draft=find('#labelDraft'),review=find('#labelReview'),status=find('#labelStatus');
-    let canvas,region,worker,timer,stream,serial=0,origin;
+    let canvas,region,cancelRead,stream,serial=0,origin;
     function stop(){
       serial++;
       stream?.getTracks().forEach(t=>t.stop());stream=null;
       video.srcObject=null;video.hidden=true;find('#takeLabel').hidden=true;
-      worker?.terminate();worker=null;clearTimeout(timer);
+      cancelRead?.();cancelRead=null;
       find('#runLabel').disabled=false;
       view.inert=false;
     }
@@ -60,7 +90,7 @@ const LabelReader=(()=>{
     function prepare(){
       view.classList.remove('reviewing');
       review.hidden=true;find('#runLabel').hidden=!canvas;find('#cropButtons').hidden=!canvas;
-      view.hidden=!canvas;
+      view.hidden=!canvas;find('#asFood').hidden=!asFood||!canvas;
     }
     function reset(){
       region=null;origin=null;box.hidden=true;
@@ -76,7 +106,7 @@ const LabelReader=(()=>{
       return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))];
     }
     view.onpointerdown=e=>{
-      if(!canvas||worker||!review.hidden||!e.isPrimary)return;
+      if(!canvas||cancelRead||!review.hidden||!e.isPrimary)return;
       view.setPointerCapture(e.pointerId);origin=point(e);
     };
     view.onpointermove=e=>{
@@ -107,7 +137,7 @@ const LabelReader=(()=>{
         const media=await navigator.mediaDevices.getUserMedia(cameraOptions);
         if(token!==serial||document.hidden){media.getTracks().forEach(t=>t.stop());return}
         stream=media;video.srcObject=media;video.hidden=false;
-        view.hidden=true;review.hidden=true;
+        view.hidden=true;review.hidden=true;find('#asFood').hidden=true;
         find('#runLabel').hidden=true;find('#cropButtons').hidden=true;
         find('#takeLabel').hidden=false;
         status.textContent='Cadre la liste de près, à plat et sans reflet.';
@@ -133,34 +163,32 @@ const LabelReader=(()=>{
       }catch{if(token===serial)fail('Photo illisible. Essaie une image JPEG ou PNG.')}
       finally{bitmap?.close()}
     };
+    function reviewText(data){
+      const result=LabelText.extract(data.raw);
+      if(!/[a-zÀ-ÿ]{3}/i.test(result.text)){fail('Aucun texte lisible. Essaie une photo plus proche ou tourne l’image.');return}
+      find('#rawLabel').textContent=data.raw;draft.value=result.text;
+      status.textContent=[data.confidence<65?'Lecture incertaine.':'',result.warning,'Compare avec le paquet, surtout les quantités et les allergènes.'].filter(Boolean).join(' ');
+      find('#runLabel').hidden=true;review.hidden=false;
+      view.classList.add('reviewing');
+      status.scrollIntoView({block:'nearest'});
+    }
     find('#runLabel').onclick=()=>{
-      if(!canvas||worker)return;
+      if(!canvas||cancelRead)return;
       stop();const token=serial;
-      const [x,y,width,height]=(region||[0,0,1,1]).map((v,i)=>Math.floor(v*(i%2?canvas.height:canvas.width)));
-      if(width<90||height<22){fail('Zone trop petite. Cadre une liste plus large.');return}
       try{
-        const data=canvas.getContext('2d').getImageData(x,y,width,height).data;
-        const pixels=new Uint8Array(width*height);
-        for(let i=0,j=0;i<pixels.length;i++,j+=4)pixels[i]=(77*data[j]+150*data[j+1]+29*data[j+2])>>8;
         status.textContent='Lecture en cours sur cet appareil…';
         view.inert=true;find('#cropButtons').hidden=true;find('#runLabel').disabled=true;
-        worker=new Worker('ocr-worker.js');
-        const error=()=>{if(token===serial)fail('Lecture interrompue. Réessaie sur une zone plus petite ou saisis le texte.')};
-        worker.onerror=error;timer=setTimeout(error,35000);
-        worker.onmessage=({data})=>{
+        cancelRead=read(canvas,region,data=>{
           if(token!==serial)return;
-          if(data.error){error();return}
-          stop();prepare();
-          const result=LabelText.extract(data.raw);
-          if(!/[a-zÀ-ÿ]{3}/i.test(result.text)){fail('Aucun texte lisible. Essaie une photo plus proche ou tourne l’image.');return}
-          find('#rawLabel').textContent=data.raw;draft.value=result.text;
-          status.textContent=[data.confidence<65?'Lecture incertaine.':'',result.warning,'Compare avec le paquet, surtout les quantités et les allergènes.'].filter(Boolean).join(' ');
-          find('#runLabel').hidden=true;review.hidden=false;
-          view.classList.add('reviewing');
-          status.scrollIntoView({block:'nearest'});
-        };
-        worker.postMessage({pixels,width,height},[pixels.buffer]);
-      }catch{fail('Lecture indisponible. Réessaie ou saisis les ingrédients à la main.')}
+          if(data.error){fail('Lecture interrompue. Réessaie sur une zone plus petite ou saisis le texte.');return}
+          stop();prepare();reviewText(data);
+        });
+      }catch(e){fail(e.message==='small'?'Zone trop petite. Cadre une liste plus large.':'Lecture indisponible. Réessaie ou saisis les ingrédients à la main.')}
+    };
+    find('#asFood').onclick=()=>{
+      const photo=canvas;
+      if(!photo||!asFood)return;
+      close();asFood(photo);
     };
     find('#useLabel').onclick=()=>{
       const value=draft.value.trim();
@@ -173,10 +201,10 @@ const LabelReader=(()=>{
     find('#typeLabel').onclick=()=>done(null);
     find('#cancelLabel').onclick=close;
     sheet.oncancel=e=>{e.preventDefault();close()};
-    active={close,suspend(){if(stream||worker)fail('Lecture en pause. Reprends quand tu es prêt.')}};
+    active={close,suspend(){if(stream||cancelRead)fail('Lecture en pause. Reprends quand tu es prêt.')}};
     sheet.showModal();sheet.scrollTop=0;
-    if(image)present(image);
+    if(image){present(image);if(initial)reviewText(initial)}
     else status.textContent='Photographie uniquement la liste des ingrédients, de près et sans reflet.';
   }
-  return {open,frame,cameraOptions,close(){if(!active)return false;active.close();return true},suspend(){active?.suspend()}};
+  return {open,frame,cameraOptions,read,isList,close(){if(!active)return false;active.close();return true},suspend(){active?.suspend()}};
 })();

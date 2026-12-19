@@ -16,5 +16,5 @@ self.onmessage=async({data})=>{
    }));
    stage='image';
    self.postMessage(await Vision.predict(tf,model,data));
- }catch(error){console.warn('Photo IA',stage,error.message);self.postMessage({stage})}
+ }catch(error){console.warn('Photo',stage,error.message);self.postMessage({stage})}
 };
