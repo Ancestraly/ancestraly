@@ -124,10 +124,12 @@
   function modifiers(fiche){
     if(!fiche?.external||!text(fiche.ingredients)||fiche.ingredients.length>=5000)return {};
     const flags={};
-    const raw=fiche.ingredients.split(/\b(?:peut (?:aussi )?contenir|traces? de|may contain)\b/i)[0];
+    const raw=fiche.ingredients.split(/\b(?:peut (?:aussi |[ée]galement )?contenir\b|traces? (?:[ée]ventuelles? )?(?:de\b|d['’]|of\b)|traces?\s*:|may (?:also )?contain\b)/i)[0];
     for(const part of raw.split(/[,;•\n.]/)){
       const term=normalize(part);
       if(/\b(?:sans|non|aucune?|ni|pas|no|not|without|free)\b/.test(term))continue;
+      if(/\bfriture industrielle\b/.test(term))flags.fritureIndustrielle=true;
+      if(/\breconstitution industrielle\b/.test(term))flags.reconstitutionIndustrielle=true;
       if(/\bsirop de glucose fructose\b/.test(term))flags.siropGlucoseFructose=true;
       if(/\baromes? artificiels?\b/.test(term))flags.aromeArtificiel=true;
       if(/\bcolorants? artificiels?\b/.test(term))flags.colorantArtificiel=true;
@@ -238,6 +240,83 @@
     return found({produit:'chocolat',type:'noir',cacaoPourcent},'Chocolat noir',cacaoPourcent+' % de cacao');
   }
 
+  // Recettes courtes, vérifiées en entier. Chaque extraction crée ses propres
+  // entrées pour que les modificateurs d'une fiche ne contaminent pas la suivante.
+  const plainFoods = [
+    [/^amandes?$/, 'amande'], [/^noisettes?$/, 'noisette'], [/^pistaches?$/, 'pistache'],
+    [/^chataignes?$/, 'chataigne'], [/^noix de macadamia$/, 'macadamia'],
+    [/^noix de cajou$/, 'noix-de-cajou'], [/^noix de pecan$/, 'noix-de-pecan'],
+    [/^noix du bresil$/, 'noix-du-bresil'], [/^noix de grenoble$/, 'noix-de-grenoble']
+  ];
+  const legumes = new Map([
+    ['lentilles vertes','lentille-verte'],['pois chiches','pois-chiche'],
+    ['haricots rouges','haricot-rouge'],['haricots blancs','haricot-blanc'],['haricots noirs','haricot-noir'],
+    ['cacahuetes','arachide'],['arachides','arachide']
+  ]);
+  const roots = new Map([
+    ['patates douces','patate-douce'],['patate douce','patate-douce'],['ignames','igname'],['igname','igname'],
+    ['manioc','manioc'],['taro','taro'],['topinambours','topinambour'],['topinambour','topinambour']
+  ]);
+  const sweeteners = new Map([
+    ['sirop d erable',{produit:'sirop',origine:'érable',pur:true}],
+    ['sirop d agave',{produit:'sirop',origine:'agave'}],
+    ['sirop de glucose fructose',{produit:'sirop',composition:'glucose-fructose'}],
+    ['sucre de canne complet',{produit:'sucre',origine:'canne',forme:'complet'}],
+    ['sucre de coco',{produit:'sucre',origine:'coco'}],
+    ['sucre roux',{produit:'sucre',forme:'roux'}],
+    ['sucre blanc raffine',{produit:'sucre',forme:'blanc raffiné'}]
+  ]);
+  const fabacee=(produit,preparation)=>({produit,familleBotanique:'Fabacées',partieConsommee:'Graines',preparation});
+  function pantry(name,ingredients,labels){
+    const plain=s=>simple(s).replace(/ (?:bio|biologique|biologiques)$/,'');
+    const n=plain(name),i=plain(ingredients);
+    if (/^(?:skyr|fromage blanc) nature$/.test(n)){
+      if (/\b(?:vegan|vegetalien|sans lait|aromatise|sucre ajoute)\b/.test(labels)
+        || !/^lait(?: de vache)?(?: entier| demi ecreme| ecreme)?(?: pasteurise)? (?:et )?ferments(?: lactiques)?(?: presure)?$/.test(i)) return conflict();
+      return found({produit:n==='skyr nature'?'skyr-nature':'fromage-blanc-nature'},'Recette nature au lait et aux ferments');
+    }
+    if (/^beurre(?: doux)?(?: de creme pasteurisee)?$/.test(n)){
+      if (/\b(?:vegan|vegetalien|sans lait|crue?|non pasteurisee?|sans pasteurisation)\b/.test(labels)
+        || !/^creme(?: de lait)?(?: pasteurisee)?(?: ferments(?: lactiques)?)?$/.test(i)) return conflict();
+      if (!/\bpasteurisee\b/.test(n+' '+i))
+        return ask('La crème utilisée pour le beurre est-elle pasteurisée ?');
+      return found({produit:'beurre',traitementCreme:'pasteurisee'},'Crème pasteurisée avant barattage');
+    }
+    const compote=n.match(/^compote (?:de |d )?(pommes?|poires?|peches?|abricots?|fraises?|bananes?|mangues?)(?: sans sucres? ajoutes?)?$/);
+    if (compote){
+      if (compote[1].replace(/s$/,'')!==i.replace(/s$/,'') || /\b(?:sucree|avec sucre)\b/.test(labels))return conflict();
+      return found({produit:'fruit',forme:'compote',sucreAjoute:false},'Compote de fruits','Un seul fruit, sans ajout');
+    }
+    if (/^(?:pates(?: seches)?|penne|fusilli|torsades) (?:de |aux )?lentilles(?: corail| vertes)?$/.test(n)){
+      if (!/^farine de lentilles(?: corail| vertes)?$/.test(i)
+        || /\bcorail\b/.test(n+' '+i) && /\bvertes\b/.test(n+' '+i))return conflict();
+      return found({...fabacee('pates-seches','farine façonnée en pâtes'),ingredients:['farine-de-lentilles']},'Farine de lentilles seule');
+    }
+    if (/^flocons de pommes de terre deshydrates$/.test(n) && /^(?:flocons de pommes de terre deshydrates|pommes de terre deshydratees)$/.test(i))
+      return found({produit:'pomme-de-terre',forme:'flocons-deshydrates'},'Pomme de terre déshydratée en flocons');
+    if (/\b(?:grille[es]*|torrefie[es]*|frit[es]*|sale[es]*|en conserve|precuit[es]*|pele[es]*|epluche[es]*|decoupe[es]*)\b/.test(labels))return;
+    if (/^(?:beurre|puree) (?:de cacahuetes?|d arachides?)$/.test(n) && /^(?:cacahuetes?|arachides?)$/.test(i))
+      return found(fabacee('arachide','broyage sans ajout'),'Arachides broyées sans ajout');
+    if (/^(?:tahini|tahin|puree de sesame)$/.test(n) && /^(?:graines de )?sesame$/.test(i))
+      return found({produit:'sesame',groupeCulinaire:'Graines',preparation:'purée'},'Sésame en purée sans ajout');
+    if (/^puree d amandes?$/.test(n) && /^amandes?$/.test(i))
+      return found({produit:'amande',groupeCulinaire:'Fruits à coque',preparation:'purée'},'Amandes en purée sans ajout');
+    const nut=plainFoods.find(([pattern])=>pattern.test(n)&&pattern.test(i));
+    if (nut)return found({produit:nut[1],groupeCulinaire:'Fruits à coque',preparation:'nature'},'Fruits à coque nature');
+    if (n!==i)return;
+    const seed=n.match(/^graines de (chia|lin|chanvre|tournesol|courge|sesame)$/);
+    if (seed)return found({produit:seed[1],groupeCulinaire:'Graines',preparation:'nature'},'Graines seules, sans ajout');
+    if (/^(?:quinoa|sarrasin|amarante)$/.test(n))
+      return found({produit:n,groupeCulinaire:'Pseudo-céréales',preparation:'nature'},'Pseudo-céréale nature');
+    if (legumes.has(n))return found(fabacee(legumes.get(n),'nature'),'Graines de légumineuse nature');
+    if (roots.has(n))return found({produit:roots.get(n),forme:'nature'},'Tubercule ou racine nature');
+    if (/^pommes? de terre$/.test(n))
+      return found({produit:'pomme-de-terre',forme:'nature',familleBotanique:'Solanacées',partieConsommee:'Tubercule',preparation:'nature'},'Tubercule nature');
+    if (sweeteners.has(n)){
+      if (/\b(?:sans sucres?|melange)\b/.test(labels)||n==='sucre blanc raffine'&&/\bnon raffine\b/.test(labels))return conflict();
+      return found({...sweeteners.get(n)},'Sucrant vendu seul, sans mélange');
+    }
+  }
   function read(fiche) {
     const name=normalize(fiche?.name);
     if (!name || name==='produit sans nom') return ask('Quel est le nom complet du produit ?');
@@ -257,6 +336,8 @@
     }
     const complex=industrial(name,ingredients,labels);
     if(complex)return complex;
+    const basic=pantry(name,ingredients,labels);
+    if(basic)return basic;
     const fat=/^(?:graisse|huile)(?: vegetale)?(?: de (?:soja|palme|tournesol))? (partiellement |totalement |entierement )?hydrogenee$/;
     if (fat.test(name) && simple(ingredients)===name) {
       const qualifier=name.match(fat)[1];
@@ -302,10 +383,6 @@
       const produit=name.startsWith('biere')?'bière':name.split(' ')[0];
       return found({produit,alcool:true},'Teneur en alcool indiquée dans le nom');
     }
-    if (/^compote (?:de )?pommes?(?: sans sucres? ajoutes?)?$/.test(name) && /^pommes?$/.test(simple(ingredients)))
-      return found({produit:'fruit',forme:'compote',sucreAjoute:false},'Compote de pommes','Pommes seules');
-    if (name===simple(ingredients) && /^(?:amandes?|noisettes?|pistaches?)$/.test(name))
-      return found({produit:name.replace(/s$/,''),groupeCulinaire:'Fruits à coque',preparation:'nature'},'Fruits à coque nature');
     if (name===simple(ingredients) && /^(?:orange|pomme|fraise|poire|avocat|kiwi|mandarine|citron|peche|mangue|carotte|courgette|concombre|poivron)s?$/.test(name))
       return whole(name.replace(/s$/,''));
     return ask('Peux-tu préciser la recette et les procédés indiqués sur le produit ?');
@@ -317,7 +394,7 @@
       result.mentions=flags;
       for(const choice of result.choix||[])Object.assign(choice.entrees,flags);
       // Les tablettes simples ont une liste fermée, lécithines incluses.
-      if(result.entrees&&(result.entrees.produit!=='chocolat'||result.entrees.type==='blanc'))
+      if(result.entrees&&result.entrees.composition!=='glucose-fructose'&&(result.entrees.produit!=='chocolat'||result.entrees.type==='blanc'))
         Object.assign(result.entrees,flags);
     }
     // L'utilisateur peut uniquement compléter un fait absent parmi les choix

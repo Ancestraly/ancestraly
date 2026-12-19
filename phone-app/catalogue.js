@@ -62,7 +62,7 @@ function assessment(f){
   const result=inputs?gradingEngine.grade(inputs):{
     rang:null,etat:facts.etat||'donnee-manquante',raisons:[],question:facts.question
   };
-  return {...result,ceiling:!result.rang?gradingEngine.ceiling(facts.mentions):null,indices:facts.indices||[],avertissement:facts.avertissement,
+  return {...result,inputs,ceiling:!result.rang?gradingEngine.ceiling(facts.mentions):null,indices:facts.indices||[],avertissement:facts.avertissement,
     choices,answer:answer?.libelle,question:result.question||(!answer?facts.question:undefined)};
 }
 function foodRank(f){return assessment(f).rang||'?'}
@@ -70,13 +70,50 @@ function rankedFoods(pool){
   const order=[...grades,'?'];
   return pool.map(f=>({f,pos:order.indexOf(foodRank(f))})).sort((a,b)=>a.pos-b.pos).map(v=>v.f);
 }
-function alternatives(history){
+// Un repère est une idée d’achat, jamais une fiche, un prix ou une marque.
+// Chaque jeu de faits est contrôlé contre le référentiel dans catalogue.test.js.
+const suggestions=[
+  [['pain-de-mie','pates-seches'],'Patate douce nature',{produit:'patate-douce',forme:'nature'},'Pour accompagner un repas, un tubercule entier à préparer à la place du pain ou des pâtes.'],
+  [['pomme-de-terre'],'Pomme de terre nature',{produit:'pomme-de-terre',forme:'nature',surgeleSansAjout:false,familleBotanique:'Solanacées',partieConsommee:'Tubercule',preparation:'nature'},'Le tubercule à préparer, sans préfriture ni déshydratation.'],
+  [['yaourt-aux-fruits','yaourt-nature'],'Yaourt nature',{produit:'yaourt-nature',traitementLait:'pasteurise',ingredients:['lait','ferments']},'Lait pasteurisé et ferments, sans préparation de fruits sucrée.'],
+  [['lait'],'Lait entier pasteurisé',{produit:'lait',traitementLait:'pasteurise',matiereGrasse:'entier'},'Le lait garde sa matière grasse et ne subit pas de traitement UHT.'],
+  [['huile'],'Huile d’olive vierge extra',{produit:'huile',matierePremiere:'olive',raffinage:'aucun',qualite:'vierge extra'},'Une huile de fruit non raffinée. Vérifie la mention « vierge extra ».'],
+  [['eau'],'Eau nature en verre',{produit:'eau',potable:true,conditionnement:'bouteille',materiau:'verre'},'À eau potable nature comparable, seul le matériau de la bouteille change.'],
+  [['pâte à tartiner'],'Purée d’amandes',{produit:'amande',groupeCulinaire:'Fruits à coque',preparation:'purée'},'À tartiner, des amandes seules, sans sucre ni huile ajoutés.'],
+  [['chocolat','barre chocolatée','gaufrette-fourree-enrobee'],'Chocolat noir 85 %',{produit:'chocolat',type:'noir',cacaoPourcent:85},'Pour une pause chocolatée, une tablette simple sans fourrage.'],
+  [['sirop','sucre'],'Sirop d’érable pur',{produit:'sirop',origine:'érable',pur:true},'Pour sucrer, cherche un sirop composé uniquement d’érable.'],
+  [['fruit','bonbons'],'Pomme entière',{produit:'pomme',forme:'entier'},'Pour une collation sucrée, le fruit entier sans ajout.']
+].map(([types,name,entrees,why])=>({types,name,entrees,why,reference:true}));
+
+function alternatives(history,products={}){
   const ranked=rankedFoods(foods.filter(f=>!rawIds.has(f.id)));
+  const scans=new Map(),best=new Map();
+  for(const id of history){
+    const f=products[id];
+    if(!f?.external)continue;
+    const a=assessment(f);
+    if(!a.rang)continue;
+    const type=a.inputs.produit,group=suggestions.find(s=>s.types.includes(type));
+    if(!group)continue;
+    // Pour deux scans, exiger un usage comparable, jamais une marque commune.
+    const key=type.startsWith('yaourt-')?'yaourt':type;
+    const item={f,key,group,pos:grades.indexOf(a.rang),why:a.raisons[0]};
+    scans.set(id,item);
+    if(!a.avertissement&&!/\bmiel\b/.test(normalize(f.name+' '+f.ingredients))&&
+       (!best.has(key)||best.get(key).pos>item.pos))best.set(key,item);
+  }
   return history.flatMap(id=>{
+    const scan=scans.get(id);
+    if(scan){
+      const {f:from,key,pos,group}=scan,other=best.get(key);
+      if(other&&other.pos<pos)return [{from,to:other.f,why:other.why}];
+      const target=grades.indexOf(foodRank(group));
+      return target>=0&&target<pos?[{from,to:group,why:group.why}]:[];
+    }
     const from=ranked.find(f=>f.id===id);
     if(!from||foodRank(from)==='?')return [];
     const to=ranked.find(f=>f.kind===from.kind&&grades.indexOf(foodRank(f))<grades.indexOf(foodRank(from)));
-    return to?[{from,to}]:[];
+    return to?[{from,to,why:to.why}]:[];
   });
 }
 function normalize(s){
@@ -89,4 +126,4 @@ function findFoods(pool,query,type='Tous'){
     (f.id==='boeuf'&&['boeuf','viande'].some(alias=>alias.startsWith(q)))||
     (f.code&&f.code===q.replace(/[ -]/g,''))));
 }
-if(typeof module!=='undefined')module.exports={foods,grades,assessment,foodRank,findFoods,rawIds,rankedFoods,alternatives};
+if(typeof module!=='undefined')module.exports={foods,grades,assessment,foodRank,findFoods,rawIds,rankedFoods,alternatives,suggestions};

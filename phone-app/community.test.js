@@ -410,3 +410,35 @@ test('Retour ferme le plein écran Photo, libère la caméra et laisse le scanne
   run('actions.barcodeMode()');
   assert.equal(element('#pauseCamera').textContent,'Pause');
 });
+
+test('La confirmation industrielle actualise les recos, le retrait et la correction les invalident',()=>{
+  const {run,element,submit}=launch();
+  run('editProduct("3228857000852")');
+  const values={name:'Pain de mie <img>',kind:'Maison',size:'500g',ingredients:'Farine de blé, levure, huile de tournesol, sucre, sel'};
+  submit('#productForm',values);
+  assert.equal(run('recommendations().length'),0);
+  run('actions.clarify({dataset:{value:"industrielle"}})');
+  assert.match(element('.analysisPanel').outerHTML,/Patate douce/);
+  assert.match(element('.labelPanel').outerHTML,/Sucre ajouté · déjà pris en compte/);
+  assert.match(element('.analysisPanel').outerHTML,/Rang F/);
+  run('location.hash="#recos";navigate();actions.alerts()');
+  for(const node of ['.list','dialog']){
+    assert.match(element(node).innerHTML,/Pain de mie &lt;img&gt;/);
+    assert.doesNotMatch(element(node).innerHTML,/<img>/);
+  }
+  run('dialog.close();details();actions.clarify({dataset:{}})');
+  assert.doesNotMatch(element('.analysisPanel').outerHTML,/Patate douce/);
+  assert.doesNotMatch(element('.labelPanel').outerHTML,/déjà pris en compte/);
+  run('actions.clarify({dataset:{value:"industrielle"}});actions.editProduct()');
+  submit('#productForm',{...values,ingredients:'Farine de blé, sel'});
+  assert.equal(run('recommendations().length'),0);
+  assert.equal(run('foodRank(selected)'),'?');
+});
+
+test('Le comparateur garde les précautions indépendantes des rangs',()=>{
+  const {run,element}=launch();
+  run('selected=get("miel");compare({name:"Fromage au lait cru",ingredients:"Lait cru, ferments, sel",kind:"Test",external:true,id:"test"})');
+  assert.match(element('dialog').innerHTML,/Pas de miel avant un an/);
+  assert.match(element('dialog').innerHTML,/Le lait cru peut contenir/);
+  assert.match(element('dialog').innerHTML,/Rang S/);
+});

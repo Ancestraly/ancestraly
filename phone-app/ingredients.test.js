@@ -65,3 +65,15 @@ test('Un qualificatif reste attaché à son ingrédient, une mention de conditio
   assert.equal(ingredients.length, 2);
   assert.deepEqual(procedes, [{nom:'Mise sous vide', indice:'Conditionné sous vide'}]);
 });
+
+test('Lecture de la recette, sous-ingrédients et plafonds explicites hors traces',()=>{
+  const {ingredients,procedes}=analyse({ingredients:'Farine de blé, huile de colza, sel, arôme naturel, garniture (sucre, chocolat, émulsifiant E322), colorant artificiel, sans friture industrielle. Traces : lait UHT.'});
+  assert.deepEqual(ingredients.map(i=>i.influence),['Défavorable · céréale','Défavorable · huile de graines','Neutre','Effet non isolé',undefined,'Plafond F']);
+  assert.deepEqual(ingredients[4].composants.map(c=>c.nom),['sucre','chocolat','émulsifiant E322']);
+  assert.equal(ingredients[4].composants[2].influence,'Selon la substance');
+  assert.deepEqual(procedes,[]);
+  assert.equal(analyse({ingredients:'Huile de palme'}).ingredients[0].influence,'Selon l’origine et le procédé');
+  assert.equal(analyse({ingredients:'Arôme artificiel'}).ingredients[0].influence,'Plafond D');
+  assert.deepEqual(analyse({ingredients:'Reconstitution industrielle, friture industrielle, lait thermisé, lait déshydraté, préfriture, mise en conserve'}).procedes.map(p=>p.nom),
+    ['Reconstitution industrielle','Friture industrielle','Thermisation','Déshydratation','Préfriture','Mise en conserve']);
+});

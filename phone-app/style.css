@@ -500,3 +500,17 @@ body:has(.viewer[data-live-photo]) nav{display:none}
  height:60px;width:62px;background:#17131280;color:white;font-size:12px;flex-direction:column;gap:3px
 }
 #capturedPhoto canvas{display:block;width:100%;max-height:calc(var(--height)*.46);object-fit:contain;border-radius:14px;margin-bottom:16px;background:#211b19}
+/* Lecture de la recette et alternatives */
+.betterChoice{display:grid;gap:7px;width:100%;margin:16px 0;padding:16px;text-align:left;background:var(--light);border:1px solid var(--line);border-radius:18px;overflow-wrap:anywhere}
+.betterChoice small,.labelPanel .readingGuide{font-size:13px;color:var(--muted);line-height:1.45}
+.comparison .precaution{display:block;padding:9px;font-size:13px}
+.betterChoice .pair{font-size:18px;line-height:1.2}
+.betterChoice b{display:flex;align-items:center;gap:5px;color:var(--accent);font-size:14px}
+.betterChoice b .icon{width:16px;height:16px}
+.swap,.pair>span,.alertRow span{min-width:0;overflow-wrap:anywhere}
+.swap{width:100%}
+.labelPanel .influence{display:block;color:var(--deep);font-size:13px;font-weight:600;margin-top:4px}
+.labelPanel li p{color:var(--muted)}
+.labelPanel li details{font-size:13px;margin:6px 0 0;border:0}
+.labelPanel li summary{padding:5px 0}
+.precaution b{display:block}

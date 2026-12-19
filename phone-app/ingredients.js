@@ -7,6 +7,22 @@
 
   // Seul le composant principal détermine la famille, jamais un sous-ingrédient.
   const familles = [
+    [/^(?:patates? douces?|ignames?|taro|manioc|topinambours?)\b/, 'Racine ou tubercule', 'La préparation se vérifie séparément.'],
+    [/^(?:lentilles?|pois chiches?|haricots? (?:rouges?|blancs?|noirs?)|arachides?|cacahuetes?)\b/, 'Légumineuse', 'Le repère dépend de la graine et de sa préparation.'],
+    [/^(?:graines? de )?(?:chia|lin|chanvre|tournesol|sesame)\b|^graines? de courge\b/, 'Graine', 'La graine entière se distingue de son huile et de sa purée.'],
+    [/^(?:quinoa|amarante|sarrasin)\b/, 'Pseudo-céréale', 'La graine se classe selon sa préparation.'],
+    [/^(?:chataignes?|noix (?:de macadamia|de pecan|du bresil|de grenoble))\b/, 'Fruit à coque', 'La variété et la préparation comptent dans le classement.'],
+    [/^sirop d (?:erable|agave)\b/, 'Sucrant', 'La plante d’origine et la pureté du sirop distinguent les recettes.'],
+    [/^presure\b/, 'Coagulant', 'Elle permet au lait de cailler.'],
+    [/^creme(?: pasteurisee| crue)\b/, 'Laitier', 'La crème apporte la matière grasse du lait.'],
+    [/^colorants?\b/, 'Colorant', 'Modifie la couleur du produit.'],
+    [/^edulcorants?\b/, 'Édulcorant', 'Apporte une saveur sucrée.'],
+    [/^epices?\b/, 'Épices', 'Assaisonnement de la recette.'],
+    [/^ferments? (?:lactiques?|lactobacilles?)\b/, 'Ferments', 'Participent à la fermentation du lait.'],
+    [/^pommes? de terre\b/, 'Tubercule', 'La forme et la préparation déterminent le repère applicable.'],
+    [/^(?:amandes?|noix de cajou|pistaches?)\b/, 'Fruit à coque', 'La forme nature se distingue des recettes composées.'],
+    [/^(?:pommes?|poires?|fraises?|bananes?|peches?|abricots?|framboises?|mangues?)\b/, 'Fruit', 'La forme du fruit compte dans le classement.'],
+    [/^(?:pate de cacao|masse de cacao)\b/, 'Cacao', 'Le pourcentage de cacao se vérifie sur la tablette.'],
     [/^(?:noisettes?|hazelnuts?)\b/, 'Fruit à coque', 'La noisette apporte notamment des matières grasses.'],
     [/^(?:cacao|cocoa powder)\b/, 'Cacao', 'Le cacao contribue au goût et à la couleur de la préparation.'],
     [/^(?:farines? de (?:ble|froment|seigle|riz|mais)|wheat flour|rye flour)\b/, 'Farine', 'Farine de céréale obtenue par mouture du grain.'],
@@ -22,7 +38,7 @@
     [/^(?:levure|yeast|baker s yeast)\b/, 'Levure', 'Elle aide la pâte à lever. La durée de fermentation reste inconnue.'],
     [/^(?:eau|water)\b/, 'Eau', 'Sa présence dans la recette ne précise ni son origine ni son traitement.'],
     [/^(?:sel|sea salt|salt)\b/, 'Sel', 'Le sel relève le goût et peut participer à la conservation.'],
-    [/^(?:sucres?|sugar|cane sugar|dextrose|saccharose|fructose|glucose|sirop de (?:glucose|fructose|sucre|canne)|(?:glucose|corn) syrup)\b/, 'Sucrant', 'Sucrant ajouté à la recette.'],
+    [/^(?:sucres?|sugar|cane sugar|dextrose|saccharose|fructose|glucose|sirop de (?:glucose|fructose|sucre|canne)|(?:glucose|corn) syrup)\b/, 'Sucrant', 'Cet ingrédient apporte une saveur sucrée.'],
     [/^(?:huiles?|matieres? grasses?|graisses?|(?:[a-z]+ ){0,4}oils?)\b/, 'Lipides', 'C’est une source de matière grasse. La mention d’une huile ne suffit pas à déduire son raffinage.'],
     [/^(?:lait de (?:coco|soja|riz)|lait d (?:amandes?|avoine)|(?:soy|oat|almond|coconut) milk|beurre de (?:cacao|cacahuetes?|karite)|cocoa butter)\b/, 'Végétal', 'Ce composant est d’origine végétale.'],
     [/^(?:lait|milk|(?:whole|skimmed) milk|beurre|butter|lactoserum|whey|fromage|yaourt|creme de lait)\b/, 'Laitier', 'Ce composant est issu du lait.'],
@@ -36,6 +52,12 @@
   ];
 
   const traitements = [
+    [/\b(?:friture industrielle|frits? industriellement|frites? industriellement)\b/, 'Friture industrielle'],
+    [/\b(?:reconstitution industrielle|reconstitue[es]* industriellement)\b/, 'Reconstitution industrielle'],
+    [/\b(?:deshydrate[es]*|deshydratation)\b/, 'Déshydratation'],
+    [/\b(?:mise? en conserve|en conserve)\b/, 'Mise en conserve'],
+    [/\b(?:thermise[es]*|thermisation)\b/, 'Thermisation'],
+    [/\b(?:prefrit[es]*|prefriture)\b/, 'Préfriture'],
     [/\b(?:uht|ultra haute temperature)\b/, 'Traitement UHT'],
     [/\b(?:pasteurise[es]*|pasteuri[sz]ed|pasteurisation)\b/, 'Pasteurisation'],
     [/\b(?:partiellement hydrogene[es]*|partially hydrogenated|hydrogenation partielle)\b/, 'Hydrogénation partielle'],
@@ -65,10 +87,40 @@
     return morceaux.map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
   }
 
+  // Lecture éditoriale. Aucun effet n’est additionné au rang de la recette.
+  function influence(base,famille) {
+    if (/\b(?:sans|ni|aucun|pas|without|no|free)\b/.test(base)) return;
+    if (/^sirop de glucose fructose\b/.test(base)) return 'Plafond F';
+    if (/^aromes? artificiels?\b/.test(base)) return 'Plafond D';
+    if (/^(?:colorants?|edulcorants?) artificiels?\b/.test(base)) return 'Plafond F';
+    if (/^huiles? de (?:colza|soja|tournesol|sesame|lin|pepins de raisin|mais|arachide)\b|^(?:rapeseed|canola|sunflower) oil\b/.test(base))
+      return 'Défavorable · huile de graines';
+    if (famille==='Céréale'||/^(?:farines? de (?:ble|froment|seigle|riz|mais)|wheat flour|rye flour)\b/.test(base))
+      return 'Défavorable · céréale';
+    if (famille==='Sucrant') return 'Défavorable si ajouté';
+    if (famille==='Graine') return 'Défavorable · graine';
+    if (famille==='Sel') return 'Neutre';
+    if (famille==='Épices') return 'Légèrement défavorable';
+    if (['Émulsifiant','Conservateur','Additif','Colorant','Édulcorant'].includes(famille)) return 'Selon la substance';
+    if (famille==='Lipides') return 'Selon l’origine et le procédé';
+    if (famille==='Laitier') return 'Selon le traitement du lait';
+    if (famille==='Arôme') return /\bnaturel[s]?\b/.test(base)?'Effet non isolé':'Type à vérifier';
+  }
+  const effets={
+    'Traitement UHT':'Très défavorable selon la famille',
+    'Pasteurisation':'Défavorable selon la famille',
+    'Raffinage':'Défavorable selon la matière première',
+    'Friture industrielle':'Plafond D',
+    'Reconstitution industrielle':'Plafond F',
+    'Mise sous vide':'Neutre',
+    'Surgélation':'Neutre sans ajout',
+    'Mise en conserve':'Un à deux rangs de moins selon la recette',
+    'Hydrogénation partielle':'Z pour la graisse seule. Effet sur une recette à préciser.'
+  };
   function decrire(nom) {
     const base = normalise(nom.split(/[(\[{]/, 1)[0].replace(/^\d+(?:[,.]\d+)?\s*%\s*/, ''));
     const regle = familles.find(([motif]) => motif.test(base));
-    if (regle) return {nom, famille:regle[1], detail:regle[2]};
+    if (regle) return {nom, famille:regle[1], detail:regle[2], influence:influence(base,regle[1])};
     const ouverture = nom.search(/[(\[{]/);
     if (ouverture >= 0 && /[,;]/.test(nom.slice(ouverture))) {
       return {nom, famille:'Composé', detail:'Les composants indiqués entre parenthèses ou crochets font partie de cet ingrédient.'};
@@ -108,10 +160,15 @@
       if (!mots || /^(?:sans|aucune?|ni|dont sucres|contient des sucres naturellement|without|no|contains no|sugar free|preservative free)\b/.test(mots)) continue;
       relever(morceau);
       if (/^(?:(?:conditionne|emballe|mis) sous vide|vacuum packed|produit (?:pasteurise|surgele|fermente))\b/.test(mots)) continue;
-      ingredients.push(decrire(morceau));
+      const item=decrire(morceau);
+      const contenu=morceau.match(/[(\[{](.*)[)\]}]/);
+      if(contenu&&/[,;•]/.test(contenu[1])){
+        item.composants=decoupe(contenu[1]).map(decrire);
+      }
+      ingredients.push(item);
     }
     return {ingredients, procedes, traces};
   }
-  globalThis.AncestralyIngredients = {analyse};
+  globalThis.AncestralyIngredients = {analyse,effets};
   if (typeof module !== 'undefined') module.exports = globalThis.AncestralyIngredients;
 })();

@@ -62,3 +62,29 @@ test('Les recos suivent les consultations et restent dans la même catégorie',(
   assert.ok(pairs.every(({from,to})=>from.kind===to.kind&&grades.indexOf(foodRank(from))>grades.indexOf(foodRank(to))));
   assert.deepEqual(alternatives([]),[]);
 });
+
+test('Les idées à chercher correspondent aux cas décidés du référentiel sans rang codé dans la recommandation',()=>{
+  const {suggestions}=require('./catalogue.js');
+  const controls=require('../referentiel/controle-v0.1.json').cas;
+  for(const item of suggestions){
+    const ref=controls.find(t=>require('node:util').isDeepStrictEqual(t.entrees,item.entrees));
+    assert.ok(ref?.attendu.rang,item.name);
+    assert.equal(foodRank(item),ref.attendu.rang);
+    assert.equal(item.id,undefined);
+  }
+});
+
+test('Les scans privilégient un produit mieux classé de même usage, sans confondre la marque et le type',()=>{
+  const item=(id,name,ingredients)=>({external:true,kind:'Même marque',id,name,ingredients});
+  const products={
+    a:item('a','Lait entier UHT','Lait entier UHT'),
+    b:item('b','Lait entier pasteurisé','Lait entier pasteurisé'),
+    c:item('c','Patate douce','Patate douce'),
+    d:item('d','Lait','Lait')
+  };
+  const swaps=alternatives(['a','b','c','d'],products);
+  assert.deepEqual(swaps.map(s=>[s.from.id,s.to.id]),[['a','b']]);
+  assert.equal(alternatives(['a','c'],products)[0].to.reference,true);
+  products.a.ingredients='Lait entier UHT, sucre';
+  assert.deepEqual(alternatives(['a','b','c','d'],products),[]);
+});

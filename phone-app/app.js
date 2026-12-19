@@ -99,13 +99,13 @@ function list(){
    return;
  }
  if(tab==='recos'){
-   const swaps=alternatives(data.history);
-   box.innerHTML=swaps.length?`<p class="caption">Alternatives mieux classées dans la même catégorie · Démo</p>`+swaps.map(({from,to})=>{
-     return `<button class="swap" data-swap="${from.id}" data-alt="${to.id}">
-       <span class="pair">${thumb(from)}<span>${from.name}<small>${note(from)}</small></span>${rank(foodRank(from))}</span>
-       <span class="pair">${thumb(to)}<span>${to.name}<small>${note(to)}</small></span>${rank(foodRank(to))}</span>
-       <span class="swapWhy">${to.why}</span><b>Comparer les fiches ${icon('next')}</b></button>`;
-   }).join(''):emptyState('recos','Aucune alternative pour l’instant','Consulte le yaourt aux fruits pour le comparer au yaourt nature.','recherche','Explorer les aliments');
+   const swaps=recommendations();
+   box.innerHTML=swaps.length?`<p class="caption">Mieux classés selon Ancestraly · Vérifie les ingrédients et allergènes avant de remplacer un produit.</p>`+swaps.map(({from,to,why})=>`
+     <button class="swap" data-swap="${escapeHTML(from.id)}">
+       <span class="pair">${thumb(from)}<span>${escapeHTML(from.name)}<small>${from.external?'Ton produit':'Démo'}</small></span>${rank(foodRank(from))}</span>
+       <span class="pair">${suggestionIcon(to)}<span>${escapeHTML(to.name)}<small>${suggestionSource(to)}</small></span>${rank(foodRank(to))}</span>
+       <span class="swapWhy">${escapeHTML(why)}</span><b>Comparer ${icon('next')}</b></button>`).join(''):
+     emptyState('recos','Aucune alternative pour l’instant','Tes suggestions apparaîtront ici quand un produit aura une alternative mieux classée.','scanner','Scanner un produit');
    return;
  }
  const editing=tab!=='recherche';
@@ -197,17 +197,31 @@ function confirmFood(food){
  <button class="text" id="readInstead">Lire les ingrédients sur cette photo</button>
  <button class="text" data-action="again">Reprendre une photo</button>`);
 }
+function recommendations(){return alternatives(data.history,data.products)}
+function suggestionIcon(f){return f.reference?`<span class="thumb packaged">${icon('search')}</span>`:thumb(f)}
+function suggestionSource(f){return f.reference?'Idée à chercher · Repère V0.1':f.external?'Déjà dans ton historique':'Exemple fictif'}
+function recommendationPanel(f){
+ const swap=recommendations().find(s=>s.from.id===f.id);
+ if(!swap)return '';
+ const {to,why}=swap;
+ return `<button class="betterChoice" data-swap="${escapeHTML(f.id)}">
+   <small>${suggestionSource(to)}</small><span class="pair">${escapeHTML(to.name)}${rank(foodRank(to))}</span>
+   <span>${escapeHTML(why)}</span><b>Comparer ${icon('next')}</b></button>`;
+}
+function precautions(f,avertissement){
+ const safety=new Set([avertissement].filter(Boolean));
+ const label=normalize(f.name+' '+(f.ingredients||''));
+ if(/\bmiel\b/.test(label))safety.add('Pas de miel avant un an (Anses).');
+ if(/\blait (?:entier )?cru\b/.test(label))safety.add('Le lait cru peut contenir des microbes dangereux. La pasteurisation réduit ce risque (CDC).');
+ return [...safety].map(t=>`<aside class="precaution">${icon('info')}<span><b>Précaution sanitaire</b> ${escapeHTML(t)}</span></aside>`).join('');
+}
 function analysisPanel(f){
  const result=assessment(f);
  const {rang,etat,raisons,question,indices,avertissement}=result;
  const title=rang?'Rang Ancestraly':etat==='methode-a-preciser'?'Règle en attente':'En attente';
  const details=raisons?.filter(Boolean)||[];
- const source=f.external?(f.original?productSource(f)+' · Sur cet appareil':'Données collaboratives · Vérifie ton emballage'):f.generic?'Aliment entier, nature · Repère générique':'Lot fictif · Exemple';
+ const source=f.external?(f.original||f.localOnly?productSource(f)+' · Sur cet appareil':'Données collaboratives · Vérifie ton emballage'):f.generic?'Aliment entier, nature · Repère générique':'Lot fictif · Exemple';
  const message=question||(!rang&&details.length===0?'La fiche ne permet pas encore de déterminer un rang.':'');
- const safety=new Set([avertissement].filter(Boolean));
- const label=normalize(f.name+' '+(f.ingredients||''));
- if(/\bmiel\b/.test(label))safety.add('Pas de miel avant un an (Anses).');
- if(/\blait (?:entier )?cru\b/.test(label))safety.add('Le lait cru peut contenir des microbes dangereux. La pasteurisation réduit ce risque (CDC).');
  return `<div class="analysisPanel"><section class="assessment r${rang||'X'}">
    <div class="assessmentHead">${rank(rang||'?')}<div><h3>${title}</h3><small>${source}</small></div></div>
    ${details.map(t=>`<p>${escapeHTML(t)}</p>`).join('')}
@@ -217,7 +231,7 @@ function analysisPanel(f){
      result.choices.length?`<div class="clarifications">${result.choices.map(x=>`<button data-action="clarify" data-value="${x.valeur}">${escapeHTML(x.libelle)}</button>`).join('')}</div><small>Facultatif · D’après ton emballage</small>`:''}
    ${indices.length?`<details><summary>Informations retenues ${icon('down')}</summary><ul>${indices.map(x=>`<li>${escapeHTML(x)}</li>`).join('')}</ul></details>`:''}
    <button class="text" data-action="scale">${icon('info')} Comprendre les rangs</button>
- </section>${[...safety].map(t=>`<aside class="precaution">${icon('info')}<span>${escapeHTML(t)}</span></aside>`).join('')}</div>`;
+ </section>${precautions(f,avertissement)}${f.external&&rang?recommendationPanel(f):''}</div>`;
 }
 function details(){
  if(selected.external){externalDetails();return}
@@ -240,14 +254,15 @@ function compare(other){
  const items=[selected,other];
  modal('Comparer',`<div class="comparison">${items.map(f=>{
    const a=assessment(f);
-   return `<div>${thumb(f)}<h3>${escapeHTML(f.name)}</h3>${rank(a.rang||'?')}<p>${escapeHTML(a.raisons?.[0]||a.question||'En attente')}</p><small>${f.external?productSource(f):f.generic?'Aliment entier':'Exemple fictif'}</small></div>`;
+   return `<div>${suggestionIcon(f)}<h3>${escapeHTML(f.name)}</h3>${rank(a.rang||'?')}<p>${escapeHTML(a.raisons?.[0]||a.question||'En attente')}</p><small>${f.external?productSource(f):f.generic?'Aliment entier':suggestionSource(f)}</small>${precautions(f,a.avertissement)}</div>`;
  }).join('')}</div>
- <button class="primary" data-food="${other.id}">Voir la fiche · ${escapeHTML(other.name)}</button><button class="text" data-action="compare">Changer d’aliment</button>`,true);
+ ${other.reference?`<p class="caption">${escapeHTML(other.why)} Ce repère décrit un type d’aliment. Vérifie la composition du produit choisi.</p><button class="primary" data-action="details">Retour au produit</button>`:`<button class="primary" data-food="${other.id}">Voir la fiche · ${escapeHTML(other.name)}</button>`}<button class="text" data-action="compare">Changer d’aliment</button>`,true);
 }
 function methodInfo(back){
  modal('Les rangs Ancestraly',`<p>Du plus proche au plus éloigné de nos préférences alimentaires.</p>
  <div class="scale">${grades.map(r=>rank(r)).join('')}</div>
  <h3>Comment le rang est choisi</h3><p>L’application compare le produit à nos repères selon sa composition, ses transformations et son mode de production. Par exemple, pour le lait entier classique, le lait cru est A, le pasteurisé B et l’UHT C.</p>
+ <h3>Comment lire les ingrédients</h3><p>Le sel est neutre. Un sucre ajouté peut coûter un rang si la recette de référence ne le compte pas déjà. Un plafond indique le meilleur rang possible. Si plusieurs plafonds se cumulent, seul le plus strict s’applique.</p>
  <h3>Pourquoi un point d’interrogation ?</h3><p>Une information manque ou la recette n’a pas encore de règle. Un rang en attente ne pénalise pas le produit.</p>
  <div class="source"><b>Référentiel alimentaire V0.1</b><p>Le rang exprime une préférence éditoriale. Il ne mesure ni les bénéfices pour la santé ni la sécurité d’un produit. La pasteurisation du lait réduit les risques microbiens.</p></div>
  <button class="text" data-action="guide">Comment tester l’application ?</button>`,back);
@@ -362,16 +377,28 @@ function editProduct(code,text=null,existing=null){
    externalDetails();
  };
 }
+function ingredientLine(i,inputs){
+ let effect=i.influence||'Effet non isolé';
+ if(i.famille==='Sucrant'&&inputs?.sucreAjoute&&effect==='Défavorable si ajouté')effect='Sucre ajouté · déjà pris en compte';
+ if(i.famille==='Sucrant'&&['sucre','sirop'].includes(inputs?.produit))effect='Sucrant vendu seul';
+ const family=i.famille&&normalize(i.nom)!==normalize(i.famille)?`<small>${escapeHTML(i.famille)}</small>`:'';
+ const nested=i.composants?.map(c=>`<p>${escapeHTML(c.nom)} · ${escapeHTML(c.influence||c.famille)}</p>`).join('');
+ return `<li><div><strong>${escapeHTML(i.nom)}</strong>${family}</div>
+   <span class="influence">${escapeHTML(effect)}</span>
+   <p>${escapeHTML(i.detail)}</p>
+   ${nested?`<details><summary>Dans cet ingrédient ${icon('down')}</summary>${nested}</details>`:''}</li>`;
+}
 function labelPanel(f){
  const {ingredients,procedes,traces}=AncestralyIngredients.analyse(f);
+ const result=assessment(f);
  const count=ingredients.length;
  return `<section class="labelPanel">
  <h3>Ingrédients${count?` <span>${count}</span>`:''}</h3>
- ${count?`<ol>${ingredients.map(i=>`<li><div><strong>${escapeHTML(i.nom)}</strong>${i.famille&&normalize(i.nom)!==normalize(i.famille)?`<small>${escapeHTML(i.famille)}</small>`:''}</div>${i.detail?`<p>${escapeHTML(i.detail)}</p>`:''}</li>`).join('')}</ol>`:'<p>Liste indisponible. Ajoute la composition depuis ton emballage.</p>'}
+ ${count?`<p class="readingGuide">Le rang Ancestraly porte sur la recette entière. Les effets ci-dessous ne s’additionnent pas.</p><ol>${ingredients.map(i=>ingredientLine(i,result.rang?result.inputs:null)).join('')}</ol>`:'<p>Liste indisponible. Ajoute la composition depuis ton emballage.</p>'}
  ${traces?`<p class="traces">${escapeHTML(traces)}</p>`:''}
  ${f.ingredients?`<details><summary>Lire la liste originale ${icon('down')}</summary><p>${escapeHTML(f.ingredients)}</p></details>`:''}
  <h3>Procédés repérés</h3>
- ${procedes.length?procedes.map(p=>`<div class="process"><strong>${escapeHTML(p.nom)}</strong><small>« ${escapeHTML(p.indice)} »</small></div>`).join(''):'<p>Aucun procédé identifié dans les mentions disponibles.</p>'}
+ ${procedes.length?procedes.map(p=>`<div class="process"><strong>${escapeHTML(p.nom)}</strong><span class="influence">${escapeHTML(AncestralyIngredients.effets[p.nom]||'Selon la recette')}</span><small>« ${escapeHTML(p.indice)} »</small></div>`).join(''):'<p>Aucun procédé identifié dans les mentions disponibles.</p>'}
  </section>`;
 }
 function externalDetails(source='cache'){
@@ -451,8 +478,9 @@ const actions={
    const value=button.dataset.value;
    if(value && assessment(selected).choices.some(x=>x.valeur===value))selected.precision=value;
    else delete selected.precision;
-   save();list();
+   save();list();updateBell();
    $('.analysisPanel').outerHTML=analysisPanel(selected);
+   $('.labelPanel').outerHTML=labelPanel(selected);
  },
  camera:capture.start,stopCamera:capture.stop,noCode,
  barcodeMode:()=>capture.mode('barcode'),foodMode:()=>capture.mode('food'),
@@ -496,7 +524,10 @@ document.addEventListener('click',e=>{
  else if(d.page)location.hash=d.page==='bruts'?'classement/bruts':'classement';
  else if(d.category)location.hash='classement/'+encodeURIComponent(d.category);
  else if(d.inspect){selected=get(d.inspect);details()}
- else if(d.swap){selected=get(d.swap);compare(get(d.alt))}
+ else if(d.swap){
+   const swap=recommendations().find(s=>s.from.id===d.swap);
+   if(swap){selected=swap.from;compare(swap.to)}
+ }
  else if(d.food)choose(get(d.food));
  else if(d.compare)compare(get(d.compare));
  else if(d.code){$('#ean input').value=d.code;$('#codeError').textContent='';$('#ean input').focus()}
@@ -548,7 +579,7 @@ function homeScreen(){
  const recent=data.history.map(get).filter(Boolean).slice(0,4);
  const picks=foods.filter(f=>!recent.includes(f)).slice(0,4);
  const preview=items=>`<div class="recent">${items.map(f=>`<button data-inspect="${f.id}">${thumb(f)}${rank(foodRank(f))}<span>${escapeHTML(f.name)}</span></button>`).join('')}</div>`;
- const count=alternatives(data.history).length;
+ const count=recommendations().length;
  const post=allPosts()[0];
  return `<a href="#classement/bruts" class="feature">
    <div><small>À DÉCOUVRIR</small><h2>Le top des<br>aliments bruts</h2><span>Voir la tier list ${icon('next')}</span></div>
@@ -608,7 +639,7 @@ function profileScreen(){
  <div><h2>${escapeHTML(name)}</h2><small>Profil local</small></div>${iconButton('pencil','Modifier le pseudo','rename')}</div>
  <div class="group">${item('heart','Favoris',data.likes.length,'data-action="favorites"')}
  ${item('clock','Historique',data.history.length,'data-route="historique"')}
- ${item('compare','Recommandations',alternatives(data.history).length,'data-route="recos"')}</div>
+ ${item('compare','Recommandations',recommendations().length,'data-route="recos"')}</div>
  <div class="group">${item('forum','Mes discussions',mine,'data-action="mine"')}
  ${item('bookmark','Discussions enregistrées',local.pins.length,'data-action="pinned"')}</div>
  <div class="group">${item('info','Barème','','data-action="method"')}${item('help','Mode d’emploi','','data-action="guide"')}</div>
@@ -676,7 +707,7 @@ function collection(saved){
 }
 function notices(){
  return [
-   ...alternatives(data.history).map(({from,to})=>({key:from.id,icon:'compare',title:'Une alternative pour '+from.name,body:to.name+' · '+note(to),route:'recos'})),
+   ...recommendations().map(({from,to})=>({key:from.id,icon:'compare',title:'Une alternative pour '+from.name,body:to.name+' · '+note(to),route:'recos'})),
    {key:'bruts',icon:'trophy',title:'La tier list est disponible',body:'Découvre les huit aliments bruts.',route:'classement/bruts'},
    {key:'forum',icon:'forum',title:'Bienvenue sur le forum',body:'Explore les discussions de démonstration.',route:'forum'}
  ];
@@ -690,7 +721,7 @@ function updateBell(){
 }
 function alerts(){
  modal('Notifications',notices().map(n=>`<button class="alertRow ${local.read.includes(n.key)?'':'fresh'}" data-notice="${n.key}">${icon(n.icon)}
- <span><b>${n.title}</b><small>${n.body}</small></span>${icon('right')}</button>`).join('')+
+ <span><b>${escapeHTML(n.title)}</b><small>${escapeHTML(n.body)}</small></span>${icon('right')}</button>`).join('')+
  (notices().some(n=>!local.read.includes(n.key))?'<button class="text" data-action="readAll">Tout marquer comme lu</button>':'<p>Tout est lu.</p>'));
 }
 function rename(){

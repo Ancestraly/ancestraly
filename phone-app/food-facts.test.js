@@ -111,6 +111,63 @@ test('La confirmation photo et la recherche en vrac partagent les mêmes repère
 
 const {assessment}=require('./catalogue');
 const analyze=(name,ingredients,precision,labels)=>assessment({external:true,name,ingredients,precision,labels});
+test('Les recettes courtes concordent avec les données et le rang du référentiel',()=>{
+  for(const [id,name,ingredients=name] of [
+    ['skyr','Skyr nature','Lait écrémé pasteurisé, ferments lactiques'],
+    ['fromage-blanc','Fromage blanc nature','Lait entier, ferments lactiques, présure'],
+    ['beurre-pasteurise','Beurre doux','Crème de lait pasteurisée, ferments lactiques'],
+    ['beurre-pasteurise','Beurre de crème pasteurisée','Crème'],
+    ['compote','Compote de poires sans sucres ajoutés','100 % poire'],
+    ['compote','Compote d’abricots','Abricots 100 %'],
+    ['pates-lentilles','Fusilli de lentilles corail','100% farine de lentilles corail'],
+    ['puree-flocons','Flocons de pommes de terre déshydratés','Pommes de terre déshydratées'],
+    ['patate-douce','Patates douces'],['igname','Igname'],['taro','Taro'],['manioc','Manioc'],['topinambour','Topinambours'],
+    ['lentilles-vertes','Lentilles vertes bio','Lentilles vertes'],['pois-chiches','Pois chiches'],
+    ['haricots-rouges','Haricots rouges'],['haricots-noirs','Haricots noirs'],['haricots-blancs','Haricots blancs'],
+    ['cacahuetes','Cacahuètes'],['beurre-cacahuete','Beurre de cacahuète','Cacahuètes 100%'],
+    ['puree-amandes','Purée d’amandes','100 % amandes'],['tahini','Tahin','Graines de sésame'],
+    ['chia','Graines de chia'],['lin','Graines de lin'],['sesame','Graines de sésame'],
+    ['tournesol','Graines de tournesol'],['courge-graines','Graines de courge'],['chanvre','Graines de chanvre'],
+    ['cajou','Noix de cajou'],['macadamia','Noix de macadamia'],['chataigne','Châtaignes'],
+    ['noix-grenoble','Noix de Grenoble'],['pecan','Noix de pécan'],['noix-bresil','Noix du Brésil'],
+    ['quinoa','Quinoa'],['amarante','Amarante'],['sarrasin','Sarrasin'],
+    ['sucre-canne-complet','Sucre de canne complet'],['sucre-coco','Sucre de coco'],['sucre-roux','Sucre roux'],
+    ['sucre-blanc','Sucre blanc raffiné'],['sirop-erable','Sirop d’érable','100% sirop d’érable'],
+    ['sirop-agave','Sirop d’agave'],['sirop-glucose-fructose','Sirop de glucose-fructose']
+  ]){
+    const result=scan(name,ingredients);
+    assert.deepEqual(result.entrees,facts(id),name);
+    assert.ok(result.indices.length);
+    assert.equal(analyze(name,ingredients).rang,cases.find(c=>c.id===id).attendu.rang,name);
+  }
+  assert.equal(analyze('Pommes de terre','Pommes de terre').rang,'A');
+  assert.equal(scan('Pommes de terre','Pommes de terre').entrees.surgeleSansAjout,undefined);
+});
+test('Une recette enrichie ou un traitement non établi ne reprend pas le rang nature',()=>{
+  for(const args of [
+    ['Beurre doux','Crème'],['Beurre cru','Crème pasteurisée'],['Beurre doux','Crème pasteurisée','Non pasteurisée'],
+    ['Skyr nature','Lait, ferments, sucre'],['Skyr vanille','Lait, ferments'],
+    ['Fromage blanc nature','Lait, ferments','Sans lait'],['Compote de poires','Pommes'],
+    ['Compote de poires','Poires, sucre'],['Compote de poires','Poires 90%'],
+    ['Fusilli de lentilles corail','Farine de lentilles vertes'],['Pâtes de lentilles','Farine de lentilles, blé'],
+    ['Noix de cajou','Noix de cajou, sel'],['Noix de cajou','Noix de cajou','Grillées'],
+    ['Tahin','Sésame, huile'],['Beurre de cacahuètes','Arachides, sucre'],
+    ['Pommes de terre pelées','Pommes de terre'],['Pois chiches','Pois chiches, eau'],
+    ['Sucre blanc','Sucre blanc'],['Sucre blanc raffiné','Sucre blanc raffiné','Non raffiné'],
+    ['Sirop d’érable','Sirop d’érable, eau'],['Dattes séchées','Dattes séchées']
+  ])expectUnknown(...args);
+});
+test('Les procédés industriels explicites plafonnent sans fixer de rang ni compter les traces',()=>{
+  const check=ingredients=>analyze('Recette',ingredients);
+  assert.equal(check('Farine, friture industrielle').ceiling.limit,'D');
+  const result=check('Farine, friture industrielle, reconstitution industrielle');
+  assert.equal(result.ceiling.limit,'F');
+  assert.equal(result.rang,null);
+  for(const suffix of ['sans friture industrielle','non issu de reconstitution industrielle',
+    'Traces : colorant artificiel','Traces éventuelles de sirop de glucose-fructose',
+    'Peut également contenir des arômes artificiels','May also contain E471, colorant artificiel'])
+    assert.equal(check('Farine. '+suffix).ceiling,null,suffix);
+});
 const bread='Farine de BLÉ 62,5%, eau, sucre, huile de colza, sel, levure, vinaigre, gluten de BLÉ, farine de fèves, arôme (contient alcool), extrait d’acérola.';
 const hazelnut='Sucre, huile de palme, noisettes 13%, cacao maigre 7,4%, lait écrémé en poudre 6,6%, lactosérum en poudre, émulsifiants : lécithines [SOJA], vanilline. Sans gluten.';
 const wafer='Chocolat au LAIT_31,5%, sucre, huile de palme, farine de blé, noisettes 10,8%, lait écrémé en poudre 8,5%, lait en poudre 5,5%, chocolat noir 1,5%, cacao maigre, lécithines, carbonate acide de sodium, sel, vanilline.';

@@ -2,9 +2,13 @@
 
 Ce dossier accueille l’application mobile Ancestraly. Son objectif est de scanner un aliment, d’afficher son rang de S à Z et d’expliquer les critères qui ont conduit à ce classement.
 
-## Android V0.04
+## Android V0.05
 
-La V0.04 lit les ingrédients d’une photo en français. La caméra Photo s’ouvre en plein écran et la capture correspond au cadrage visible. Le mode Code-barres conserve son viseur compact. Le numéro interne Android passe à 16. Le référentiel V0.1 et le calcul des rangs restent inchangés.
+La V0.05 explique la recette et propose des alternatives à partir de l’historique local. Les rangs restent ceux du référentiel V0.1. Les indications par ingrédient décrivent les préférences d’Ancestraly. Elles ne s’additionnent pas. Les précautions sanitaires restent visibles sur la fiche et dans le comparateur, quel que soit le rang. Voir les [précautions et leurs sources](../referentiel/README.md#precautions).
+
+Les listes courtes reconnues incluent désormais le skyr nature, le fromage blanc nature, le beurre de crème pasteurisée, plusieurs compotes de fruit seul, des tubercules, des pâtes de lentilles, des légumineuses, des graines, des fruits à coque, des purées, des sucres et des sirops. La liste doit correspondre à un cas connu. La lecture française des étiquettes reste partielle.
+
+L’application lit les ingrédients d’une photo en français. La caméra Photo s’ouvre en plein écran et la capture correspond au cadrage visible. Le mode Code-barres conserve son viseur compact. Le numéro interne Android passe à 17.
 
 **Recette complète.** Le scanner compare les ingrédients et les proportions aux deux recettes de pâte à tartiner, à la gaufrette enrobée et au pain de mie de référence. Une marque, un code ou une garniture ne suffisent pas. Une variation peut laisser le classement en attente.
 
@@ -22,7 +26,9 @@ L’application hybride embarque son interface mobile et ses quinze exemples dan
 
 La cloche en haut à droite ouvre les notifications locales et signale les entrées non lues. Elle inclut les alternatives disponibles après consultation d’un produit. Le forum et les notifications fonctionnent sur cet appareil uniquement, sans publication en ligne ni notification push.
 
-Les recos se limitent aux produits consultés qui ont une alternative mieux classée de la même famille dans la démo. « Mes produits scannés » regroupe les fiches Open Food Facts enregistrées, classées par rang. Les exemples emballés et la tier list de huit aliments bruts restent distincts. Chaque lot incomplet est affiché séparément.
+**Recos** privilégie un produit de même type déjà consulté et strictement mieux classé. À défaut, dix idées d’achat génériques couvrent certains usages, par exemple un accompagnement ou une pâte à tartiner. Leurs rangs sont recalculés à partir des cas de contrôle. Une idée n’atteste ni disponibilité en rayon ni compatibilité avec des allergies. Une fiche en attente ne déclenche aucune suggestion. Les exemples de démo ne sont comparés qu’entre eux.
+
+« Mes produits scannés » regroupe les fiches Open Food Facts enregistrées, classées par rang. Les exemples emballés et la tier list de huit aliments bruts restent distincts. Chaque lot incomplet est affiché séparément.
 
 ### Lecture d’un produit
 
@@ -83,7 +89,7 @@ Le fichier `zxing.js` est le fichier `package/umd/index.min.js` non modifié du 
 
 ### Construire l’APK de test
 
-Depuis ce dossier, sous Windows, lancer `python android/build.py`. Le script utilise le SDK Android et le JDK locaux, compile les ressources et l’activité, puis signe et vérifie `android/build/Ancestraly-0.04-debug.apk`. Il vérifie aussi que les fichiers embarqués sont identiques aux sources.
+Depuis ce dossier, sous Windows, lancer `python android/build.py`. Le script utilise le SDK Android et le JDK locaux, compile les ressources et l’activité, puis signe et vérifie `android/build/Ancestraly-0.05-debug.apk`. Il vérifie aussi que les fichiers embarqués sont identiques aux sources.
 
 Compilation vérifiée avec le JDK 21, la plateforme android-37.2 et les Build Tools 37.0.0. Les variables JAVA_HOME, ANDROID_HOME, ANDROID_PLATFORM et BUILD_TOOLS_VERSION permettent de préciser les chemins et versions. La clé locale de débogage dans android/build sert uniquement aux essais. Conserver cette clé pour les mises à jour locales. Ne jamais la publier.
 
