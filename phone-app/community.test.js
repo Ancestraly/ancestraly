@@ -22,7 +22,7 @@ function launch(storage = new Map()) {
     localStorage: {getItem: k => storage.get(k), setItem: (k,v) => storage.set(k,v)}
   });
   const run = script => vm.runInContext(script,context);
-  for (const file of ['grading.js','food-facts.js','catalogue.js','aliments.js','ingredients.js','scanner.js','vision.js','capture.js','app.js']) run(readFileSync(join(__dirname,file),'utf8'));
+  for (const file of ['grading.js','food-facts.js','catalogue.js','aliments.js','ingredients.js','scanner.js','vision.js','label-text.js','label-reader.js','capture.js','app.js']) run(readFileSync(join(__dirname,file),'utf8'));
   function submit(selector,values) {
     const elements = Object.fromEntries(Object.entries(values).map(([k,value]) => [k,{value}]));
     element(selector).onsubmit({preventDefault() {}, target: {elements}});
@@ -305,4 +305,34 @@ test('Les chips changent de recette sans hériter de la confirmation du paquet p
   assert.equal(run('foodRank(selected)'),'F');
   run('actions.clarify({dataset:{}})');
   assert.equal(run('foodRank(selected)'),'?' );
+});
+
+test('Étiquette sans code, relecture avant la création, modification et historique local',()=>{
+  const storage=new Map();
+  const {run,submit,element}=launch(storage);
+  run('actions.labelMode()');
+  assert.equal(element('.viewer').dataset.mode,'label');
+  assert.equal(element('[data-action="manualLabel"]').hidden,false);
+  run('editProduct("", "Texte </textarea><img> à relire")');
+  assert.match(element('dialog').innerHTML,/Texte &lt;\/textarea&gt;&lt;img&gt; à relire/);
+  assert.equal(run('data.history.length'),0);
+  const fields={name:'Spaghetti',kind:'',size:'',ingredients:'Semoule de blé dur.'};
+  submit('#productForm',fields);
+  const id=run('selected.id');
+  assert.match(id,/^label-/);
+  assert.match(element('dialog').innerHTML,/Sans code-barres/);
+  assert.doesNotMatch(element('dialog').innerHTML,/data-lookup=|Open Food Facts/);
+  assert.equal(run('foodRank(selected)'),'D');
+  run('actions.editProduct()');
+  submit('#productForm',{...fields,ingredients:'Semoule de blé dur, huile.'});
+  assert.equal(run('selected.id'),id);
+  assert.equal(run('foodRank(selected)'),'?' );
+  assert.equal(run('data.history.length'),1);
+  const saved=launch(storage);
+  assert.equal(saved.run('get(data.history[0]).ingredients'),'Semoule de blé dur, huile.');
+  assert.doesNotMatch(storage.get('ancestraly-demo-v1'),/data:image|à relire/);
+  run('actions.foodMode()');
+  assert.equal(element('[data-action="manualLabel"]').hidden,true);
+  run('actions.barcodeMode()');
+  assert.equal(element('.viewer').dataset.mode,'barcode');
 });

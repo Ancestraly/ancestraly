@@ -37,6 +37,13 @@ Les deux catalogues peuvent se recouper. Aucun écran de galerie n’est embarqu
 - Modifier la quantité, enregistrer puis actualiser. La quantité personnelle doit rester visible. Rétablir les données Open Food Facts depuis le formulaire et vérifier le retour à la quantité publique.
 - Hors connexion, consulter une fiche déjà ouverte et créer une fiche personnelle pour un autre code valide. Vérifier l’historique après redémarrage.
 
+## Lecture d’étiquette V0.04
+
+- En mode avion, ouvrir **Scanner → Étiquette → Galerie** et choisir une photo en français. Contrôler le sens de lecture, la rotation, le recadrage et la comparaison avec le texte complet.
+- Annuler avant validation et vérifier qu’aucune fiche n’a été créée. Recommencer, corriger une quantité, saisir le nom et enregistrer. Vérifier l’historique et la persistance du texte corrigé après redémarrage.
+- Modifier la quantité d’une fiche existante, ouvrir **Lire une étiquette**, puis annuler ou importer une autre composition. Vérifier le maintien de la quantité, du code et du favori. Contrôler le nouveau rang après enregistrement.
+- Essayer une photo floue, un emballage incurvé, deux langues, des pourcentages décimaux et des traces hors du bloc. Vérifier le retour à la saisie manuelle. Fermer la lecture en cours et vérifier que le résultat tardif ne remplace aucune saisie.
+
 ## À vérifier dès qu’un téléphone sera disponible
 
 | Essai sur Yuka | Élément à relever pour décider |

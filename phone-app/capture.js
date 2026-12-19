@@ -1,6 +1,6 @@
 // Both inputs use the selected mode. Discard frames and stale callbacks on exit.
 const capture=(()=>{
- let stream,timeout,decode,generation=0,food=false,cancelInference;
+ let stream,timeout,decode,generation=0,food=false,label=false,cancelInference;
  function status(title,message){
    $('#scanTitle').textContent=title;
    $('#scanStatus').textContent=message;
@@ -17,23 +17,25 @@ const capture=(()=>{
    $('#pauseCamera').hidden=true;
    $('[data-action="camera"]').hidden=false;
    $('[data-action="shoot"]').hidden=true;
-   $('.live').textContent=food?'Analyse locale':'Code-barres';
-   if(food)status('Identifier un aliment','Centre un seul fruit ou légume bien éclairé.');
+   $('.live').textContent=label?'Étiquette':food?'Analyse locale':'Code-barres';
+   if(label)status('Lire les ingrédients','Cadre la liste en français, à plat et sans reflet.');
+   else if(food)status('Identifier un aliment','Centre un seul fruit ou légume bien éclairé.');
    else status('Scanner un produit','Cadre le code-barres pour retrouver sa fiche.');
  }
- function mode(isFood){
-   food=isFood;
+ function mode(next){
+   label=next==='label';food=next==='food';
    stop();
-   $('.viewer').dataset.mode=food?'food':'barcode';
-   for(const action of ['foodMode','barcodeMode']){
-     $('[data-action="'+action+'"]').setAttribute('aria-pressed',String((action==='foodMode')===food));
+   $('.viewer').dataset.mode=next;
+   for(const action of ['foodMode','barcodeMode','labelMode']){
+     $('[data-action="'+action+'"]').setAttribute('aria-pressed',String(action===next+'Mode'));
    }
-   $('.scanTools [data-action="code"]').hidden=food;
+   $('.scanTools [data-action="code"]').hidden=food||label;
+   $('[data-action="manualLabel"]').hidden=!label;
    $('[data-action="searchFood"]').hidden=!food;
-   $('.noCode').hidden=food;
+   $('.noCode').hidden=food||label;
    $('[data-action="coverage"]').hidden=!food;
-   $('#aim').innerHTML=icon(food?'leaf':'barcode');
-   $('.privacy').textContent=food?'Analyse locale. L’appli ne conserve aucune photo.':
+   $('#aim').innerHTML=icon(label?'pencil':food?'leaf':'barcode');
+   $('.privacy').textContent=label?'Lecture hors ligne. Relis le texte avant de l’enregistrer.':food?'Analyse locale. L’appli ne conserve aucune photo.':
      'Tes photos restent ici. Le code donne accès à la fiche et à sa photo sur Open Food Facts.';
  }
  function identify(pixels){
@@ -75,9 +77,17 @@ const capture=(()=>{
  }
  function shoot(){
    const video=$('#camera');
-   if(!food||!stream)return;
+   if(!(food||label)||!stream)return;
    if(video.readyState<2){status('Caméra en préparation','Réessaie dans un instant.');return}
+   if(label){readLabel(video,video.videoWidth,video.videoHeight);return}
    analyze(video,video.videoWidth,video.videoHeight).catch(()=>{stop();status('Capture impossible','Essaie depuis la galerie.')});
+ }
+ function readLabel(source,w,h){
+   try{
+     const image=LabelReader.frame(source,w,h);
+     stop();
+     LabelReader.open(image,text=>editProduct('',text));
+   }catch{stop();status('Photo illisible','Réessaie ou saisis les ingrédients à la main.')}
  }
  function read(image,width,height,photo=false){
    decode??=Scan.decoder(ZXing);
@@ -107,11 +117,11 @@ const capture=(()=>{
    const token=generation;
    const video=$('#camera');
    if(!navigator.mediaDevices?.getUserMedia){
-     status('Caméra indisponible',food?'Choisis une photo ou recherche par nom.':'Importe une photo du code ou saisis son numéro.');return;
+     status('Caméra indisponible',label?'Choisis une photo ou saisis les ingrédients.':food?'Choisis une photo ou recherche par nom.':'Importe une photo du code ou saisis son numéro.');return;
    }
    status('Ouverture de la caméra…','Autorise la caméra pour scanner.');
    try{
-     const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+     const media=await navigator.mediaDevices.getUserMedia(label?LabelReader.cameraOptions:{video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
      if(token!==generation||tab!=='scanner'||document.hidden||dialog.open){
        media.getTracks().forEach(t=>t.stop());return;
      }
@@ -119,9 +129,9 @@ const capture=(()=>{
      await video.play();
      if(token!==generation)return;
      $('#aim').hidden=true;$('#pauseCamera').hidden=false;$('[data-action="camera"]').hidden=true;
-     if(food){
+     if(label||food){
        $('[data-action="shoot"]').hidden=false;
-       status('Centre l’aliment','Appuie sur Photographier quand l’image est nette.');
+       status(label?'Cadre les ingrédients':'Centre l’aliment','Appuie sur Photographier quand l’image est nette.');
        return;
      }
      $('.live').textContent='Lecture en cours';
@@ -141,7 +151,7 @@ const capture=(()=>{
    }catch(error){
      if(token!==generation)return;
      stop();
-     status(error.name==='NotAllowedError'?'Accès caméra refusé':'Caméra indisponible',food?'Choisis une photo ou recherche par nom.':'Tu peux réessayer, importer une photo ou saisir le numéro.');
+     status(error.name==='NotAllowedError'?'Accès caméra refusé':'Caméra indisponible',label?'Choisis une photo ou saisis les ingrédients.':food?'Choisis une photo ou recherche par nom.':'Tu peux réessayer, importer une photo ou saisir le numéro.');
    }
  }
  async function photo(file){
@@ -151,9 +161,10 @@ const capture=(()=>{
    let bitmap;
    try{
      if(file.size>20*1024*1024)throw Error('size');
-     status('Lecture de la photo…',food?'Préparation sur cet appareil.':'Recherche du code-barres sur cet appareil.');
+     status('Lecture de la photo…',(food||label)?'Préparation sur cet appareil.':'Recherche du code-barres sur cet appareil.');
      bitmap=await createImageBitmap(file);
      if(token!==generation||document.hidden||tab!=='scanner')return;
+     if(label){readLabel(bitmap,bitmap.width,bitmap.height);return}
      if(food){await analyze(bitmap,bitmap.width,bitmap.height);return}
      const code=read(bitmap,bitmap.width,bitmap.height,true);
      if(code){stop();lookup(code)}

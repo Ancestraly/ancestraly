@@ -109,7 +109,8 @@ public final class MainActivity extends Activity {
                     try {
                         return new WebResourceResponse(mime, file.endsWith(".png") || file.endsWith(".bin") ? null : "UTF-8", 200, "OK",
                             Collections.singletonMap("Content-Security-Policy",
-                              "default-src 'self'; img-src 'self' https://images.openfoodfacts.org/images/products/; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"),
+                              ("ocr-worker.js".equals(file) ? "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'" :
+                              "default-src 'self'; img-src 'self' https://images.openfoodfacts.org/images/products/; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")),
                             getAssets().open(file));
                     } catch (IOException missing) { /* Handle missing assets below. */ }
                 }
@@ -144,7 +145,7 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onPause(){
-        screen.evaluateJavascript("if(typeof capture!=='undefined')capture.suspend()",null);
+        screen.evaluateJavascript("if(typeof capture!=='undefined')capture.suspend();if(typeof LabelReader!=='undefined')LabelReader.suspend()",null);
         screen.onPause();super.onPause();
     }
     @Override protected void onResume(){super.onResume();screen.onResume();}

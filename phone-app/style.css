@@ -443,3 +443,25 @@ body[data-palette]{
 .process small{display:block;color:var(--muted);margin-top:3px;font-size:13px}
 #productForm label{display:block;margin-bottom:16px}
 #productForm textarea{line-height:1.45}
+
+/* Lecture locale de l’étiquette */
+.viewer[data-mode=label] .frame{width:88%;height:43%}
+.viewer[data-mode=label] #camera{object-fit:contain;background:#27180e}
+.viewer[data-mode=label] .scanTools{grid-template-columns:1fr 1fr}
+#productForm .readLabel{margin:0 0 15px;color:var(--accent);border-color:var(--line)}
+#labelSheet .inner{padding-top:12px}
+#labelSheet .localNotice{margin:0 0 12px;color:var(--accent);font-weight:600;font-size:13px}
+#labelSheet video{width:100%;max-height:42dvh;background:#201511;border-radius:14px}
+.labelView{position:relative;display:table;margin:auto;touch-action:none;user-select:none;overflow:hidden;border-radius:9px;outline:1px solid var(--line);cursor:crosshair}
+.labelView.reviewing{cursor:auto;touch-action:pan-y}
+.labelView canvas{display:block;max-height:34dvh;max-width:calc(var(--screen) - 38px);width:auto;height:auto}
+.cropBox{position:absolute;box-shadow:0 0 0 600px #1c0d0a88;border:2px solid #d6451d;pointer-events:none}
+#labelSheet .primary{margin:12px 0}
+#labelSheet .primary:disabled{opacity:.55}
+#labelSheet .outline{margin:0;font-size:14px;min-height:44px}
+#labelStatus{margin:11px 0;color:var(--ink)}
+#labelReview textarea{line-height:1.45}
+#labelReview details summary{justify-content:space-between}
+#rawLabel{white-space:pre-wrap}
+.labelSources,#cropButtons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+#labelSheet .text{margin:0 auto}

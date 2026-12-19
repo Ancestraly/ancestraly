@@ -1,0 +1,5 @@
+# Préserver les octets des ressources OCR issues de la distribution.
+tesseract.js -text -diff
+LICENSE-TESSERACT -text
+*.bin binary
+*.deflate binary

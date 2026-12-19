@@ -2,9 +2,9 @@
 
 Ce dossier accueille l’application mobile Ancestraly. Son objectif est de scanner un aliment, d’afficher son rang de S à Z et d’expliquer les critères qui ont conduit à ce classement.
 
-## Android V0.03
+## Android V0.04
 
-La V0.03 reconnaît des recettes industrielles sur les fiches scannées et saisies. Le numéro interne Android passe de 12 à 13. Le référentiel alimentaire garde sa propre version.
+La V0.04 lit les ingrédients d’une photo en français. Le numéro interne Android passe de 13 à 14. Le référentiel V0.1 et le calcul des rangs restent inchangés.
 
 **Recette complète.** Le scanner compare les ingrédients et les proportions aux deux recettes de pâte à tartiner, à la gaufrette enrobée et au pain de mie de référence. Une marque, un code ou une garniture ne suffisent pas. Une variation peut laisser le classement en attente.
 
@@ -16,7 +16,7 @@ L’application hybride embarque son interface mobile et ses quinze exemples dan
 
 - **Accueil** propose quatre cartes carrées sous « À découvrir », dans l’ordre Historique, Recos, Classement et Recherche. Recos indique le nombre d’alternatives disponibles. « À découvrir » ouvre la tier list et « À explorer » propose quatre aliments distincts de ceux affichés dans « Vus récemment ». L’aperçu du forum suit ces rubriques.
 - **Communauté** permet de proposer un aliment, de corriger une fiche, de documenter une origine ou de proposer une idée. Les brouillons locaux sont modifiables et restent séparés du catalogue. On y retrouve aussi les signalements saisis depuis une fiche. Un lien vers le forum se trouve en bas de page.
-- **Scanner**, au centre, lit les codes EAN-8, EAN-13 et UPC-A avec la caméra, sur une image importée ou par saisie. « Photo IA » propose un fruit ou un légume à confirmer. La recherche par nom reste accessible dans les deux modes.
+- **Scanner**, au centre, lit les codes EAN-8, EAN-13 et UPC-A avec la caméra, sur une image importée ou par saisie. « Étiquette » lit la composition depuis une photo. « Photo IA » propose un fruit ou un légume à confirmer.
 - **Forum** permet de créer une discussion, répondre, voter, enregistrer un fil et filtrer par thème. « Mes thèmes » permet de choisir les sujets du filtre « Suivis ». Les quatre discussions initiales sont fictives.
 - **Profil** regroupe le pseudo, les favoris, l’historique, les recos, les discussions personnelles et enregistrées, le barème et le guide.
 
@@ -41,9 +41,29 @@ Le cache SQLite Android conserve au plus 200 réponses. Après 24 heures, une no
 1. [scanner.js](scanner.js) vérifie le code et normalise la fiche Open Food Facts. Les sept codes de démonstration restent réservés aux lots fictifs.
 2. [food-facts.js](food-facts.js) reconnaît certaines formulations françaises explicites, notamment pour les pâtes simples, les laitages, les huiles, les chocolats et certaines boissons. La couverture des étiquettes est plus étroite que celle des cas structurés. Une recette ambiguë, modifiée ou inconnue reste en attente.
 3. [catalogue.js](catalogue.js) envoie les faits seuls au moteur et recalcule le rang à la lecture, y compris dans l’historique, les favoris et les comparaisons. Une précision facultative peut renseigner la bouteille d’une eau, l’écrémage d’un yaourt au lait cru ou le degré d’hydrogénation d’une matière grasse. La réponse est locale, réversible et retirée au changement de version ou de contenu de la fiche.
-4. La fiche donne le rang, ses raisons ou la question en suspens, les indices disponibles et la source. Vérifier la recette sur l’emballage. La lecture automatique du texte d’une photo d’étiquette reste à venir.
+4. La fiche donne le rang, ses raisons ou la question en suspens, les indices disponibles et la source. Vérifier la recette sur l’emballage. Le texte issu de la photo doit être relu avant validation.
 
 Les 260 cas du référentiel servent de tests et restent hors de l’APK. Les quinze exemples utilisent le même moteur. Les lots fictifs de miel et d’œufs précisent désormais la production artisanale et la diversité de la ration. Les biscuits sans repère et les viandes ou poissons insuffisamment documentés restent en attente.
+
+### Étiquette · OCR français
+
+1. **Scanner → Étiquette** ouvre un parcours sans code-barres. Choisir la caméra ou la galerie, cadrer la liste à plat et éviter les reflets. Une photo importée peut peser jusqu’à 20 Mio.
+2. Tourner la photo si nécessaire. Glisser sur la zone des ingrédients pour recadrer, ou laisser l’image entière. Toucher **Lire les ingrédients**.
+3. Vérifier la liste proposée, les quantités, les allergènes et les traces en regardant le paquet. **Texte complet détecté** donne accès à la transcription brute de la zone. La lecture peut omettre des lignes ou confondre des chiffres, surtout en cas de flou, de colonnes ou de reflet. Elle ne permet jamais d’exclure un allergène.
+4. Corriger le texte et toucher **Utiliser ce texte**, puis renseigner le nom du produit. Seul **Enregistrer et analyser** écrit dans l’historique. La photo n’est ni envoyée ni enregistrée par Ancestraly.
+5. Pour compléter une fiche déjà scannée, passer par **Modifier** ou **Compléter → Lire une étiquette**. Les autres champs sont conservés. Une fiche sans code reste personnelle, sans consultation d’Open Food Facts.
+
+Le [lecteur](label-reader.js) réduit la photo à 4 mégapixels au plus. Un [worker dédié](ocr-worker.js) reçoit uniquement les pixels de la zone choisie en niveaux de gris. Le moteur et les poids français sont embarqués, chargés à la demande sans service distant et libérés après la lecture. [L’extraction du bloc](label-text.js) privilégie le français, conserve les traces du bloc et signale les limites incertaines. Aucun texte n’est transmis au calcul avant validation. La saisie manuelle reste disponible en cas d’échec.
+
+#### Ressources OCR
+
+Les fichiers suivants sont fournis sans modification, renommés pour le serveur local et la WebView. [Licence Apache 2.0](LICENSE-TESSERACT).
+
+| Fichier | Origine | SHA-256 |
+|---|---|---|
+| `tesseract.js` | [tesseract.js-core 6.0.0](https://registry.npmjs.org/tesseract.js-core/-/tesseract.js-core-6.0.0.tgz), `package/tesseract-core-lstm.js` | `48a3ee8e00924cb8c7f0cc0d099b1318fea120af56b3ee8fb3a70dd2311806c2` |
+| `ocr.bin` | Même archive, `package/tesseract-core-lstm.wasm` | `220e2e87551edccb85519796a170469f8ab2a8055216789e3b8b1ada18b7bc2b` |
+| `fra.bin` | [tessdata_fast 4.1.0, fra.traineddata](https://github.com/tesseract-ocr/tessdata_fast/blob/4.1.0/fra.traineddata) | `ced037562e8c80c13122dece28dd477d399af80911a28791a66a63ac1e3445ca` |
 
 ### Photo IA
 
@@ -63,7 +83,7 @@ Le fichier `zxing.js` est le fichier `package/umd/index.min.js` non modifié du 
 
 ### Construire l’APK de test
 
-Depuis ce dossier, sous Windows, lancer `python android/build.py`. Le script utilise le SDK Android et le JDK locaux, compile les ressources et l’activité, puis signe et vérifie `android/build/Ancestraly-0.03-debug.apk`. Il vérifie aussi que les fichiers embarqués sont identiques aux sources.
+Depuis ce dossier, sous Windows, lancer `python android/build.py`. Le script utilise le SDK Android et le JDK locaux, compile les ressources et l’activité, puis signe et vérifie `android/build/Ancestraly-0.04-debug.apk`. Il vérifie aussi que les fichiers embarqués sont identiques aux sources.
 
 Compilation vérifiée avec le JDK 21, la plateforme android-37.2 et les Build Tools 37.0.0. Les variables JAVA_HOME, ANDROID_HOME, ANDROID_PLATFORM et BUILD_TOOLS_VERSION permettent de préciser les chemins et versions. La clé locale de débogage dans android/build sert uniquement aux essais. Conserver cette clé pour les mises à jour locales. Ne jamais la publier.
 

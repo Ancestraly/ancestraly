@@ -152,6 +152,7 @@ function filters(){
 }
 let rawTier=false,category=null;
 function navigate(){
+ LabelReader.close();
  if(tab==='scanner')capture.stop();
  const [page,kind]=location.hash.slice(1).split('/');
  tab=Object.hasOwn(pageTitles,page)?page:page==='explorer'?'recherche':'accueil';
@@ -333,15 +334,19 @@ function baseProduct(f){
  const {original,precision,...base}=f;
  return {...base,...original};
 }
-function editProduct(code){
- const current=data.products['off-'+code];
- const f=current||{...Scan.product({status:1,product:{code}},code),localOnly:true};
- modal(current?'Modifier ma fiche':'Créer ma fiche',`<p>Code ${escapeHTML(code)} · Tes saisies restent sur cet appareil. Recopie la liste complète pour obtenir une analyse fidèle.</p>
+function editProduct(code,text=null,existing=null){
+ const current=existing||(code?data.products['off-'+code]:null);
+ const f=current||(code?{...Scan.product({status:1,product:{code}},code),localOnly:true}:{
+   id:'label-'+Date.now()+'-'+Math.random().toString(36).slice(2),external:true,localOnly:true,code:'',
+   name:'',kind:'',size:'',ingredients:'',labels:'',origins:'',type:'Emballés',color:'#f5e6d4'
+ });
+ modal(current?'Modifier ma fiche':'Créer ma fiche',`<p>${code?`Code ${escapeHTML(code)} · `:'Sans code-barres · '}Tes saisies restent sur cet appareil. Vérifie le nom et la liste complète avant l’analyse.</p>
  <form id="productForm">
  <label>Nom du produit<input required name="name" maxlength="240" value="${escapeHTML(f.name==='Produit sans nom'?'':f.name)}" placeholder="Pain de mie nature"></label>
  <label>Marque<input name="kind" maxlength="240" value="${escapeHTML(f.kind==='Marque non indiquée'?'':f.kind)}"></label>
  <label>Quantité<input name="size" maxlength="240" value="${escapeHTML(f.size)}" placeholder="500 g"></label>
- <label>Ingrédients<textarea name="ingredients" maxlength="5000" rows="6" placeholder="Farine de blé, eau…">${escapeHTML(f.ingredients)}</textarea></label>
+ <button type="button" class="outline readLabel" data-action="attachLabel">${icon('photo')} Lire une étiquette</button>
+ <label>Ingrédients<textarea name="ingredients" ${code?'':'required'} maxlength="5000" rows="6" placeholder="Farine de blé, eau…">${escapeHTML(text??f.ingredients)}</textarea></label>
  <button class="primary">Enregistrer et analyser</button></form>
  ${f.original&&!f.localOnly?'<button class="text" data-action="undoProduct">Rétablir la fiche Open Food Facts</button>':''}`,!!current);
  $('#productForm').onsubmit=e=>{
@@ -349,6 +354,7 @@ function editProduct(code){
    const fields=e.target.elements;
    if(!validField(fields.name))return;
    const values=Object.fromEntries(editableFields.map(k=>[k,fields[k].value.trim()]));
+   if(!code&&!validField(fields.ingredients))return;
    if(!values.kind)values.kind='Marque non indiquée';
    selected=data.products[f.id]=applyEdits(baseProduct(f),values);
    if(f.precision&&editableFields.every(k=>f[k]===selected[k]))selected.precision=f.precision;
@@ -381,10 +387,10 @@ function externalDetails(source='cache'){
  <button class="outline" data-action="compare">${icon('compare')} Comparer avec un autre aliment</button>
  ${f.localOnly?'':`<h3>Origine déclarée</h3><p>${escapeHTML(f.origins||'Non renseignée')}</p>
  ${f.labels?`<h3>Labels déclarés</h3><p>${escapeHTML(f.labels)}</p>`:''}`}
- <div class="source"><b>${label}</b><p>${escapeHTML(f.code)}${updated?' · Mise à jour du '+updated:''}
+ <div class="source"><b>${label}</b><p>${escapeHTML(f.code||'Sans code-barres')}${updated?' · Mise à jour du '+updated:''}
  ${f.localOnly?'':`<br>Contributeurs Open Food Facts · ODbL${f.image||f.imageThumb?'<br>Photo · CC BY-SA 3.0':''}`}
  ${f.original&&!f.localOnly?'<br>Tes saisies locales sont prioritaires.':''}</p></div>
- <button class="outline" data-lookup="${f.code}">Actualiser la fiche</button>
+ ${f.code?`<button class="outline" data-lookup="${f.code}">Actualiser la fiche</button>`:''}
  <button class="text" data-action="report">${icon('pencil')} Proposer une correction</button>
  <button class="primary" data-action="again">Scanner un autre produit</button>`);
 }
@@ -426,7 +432,16 @@ function contribute(kind,index=-1,fromFood=false){
 }
 const actions={
  newProduct:button=>editProduct(button.dataset.gtin),
- editProduct:()=>editProduct(selected.code),
+ editProduct:()=>editProduct(selected.code,null,selected),
+ attachLabel:()=>{
+   const field=$('#productForm textarea');
+   LabelReader.open(null,text=>{
+     if(!field.isConnected)return;
+     if(text!==null)field.value=text;
+     field.focus();field.scrollIntoView({block:'center'});
+   });
+ },
+ manualLabel:()=>editProduct(''),
  undoProduct:()=>{
    selected=data.products[selected.id]=baseProduct(selected);
    externalDetails();
@@ -440,14 +455,14 @@ const actions={
    $('.analysisPanel').outerHTML=analysisPanel(selected);
  },
  camera:capture.start,stopCamera:capture.stop,noCode,
- barcodeMode:()=>capture.mode(false),foodMode:()=>capture.mode(true),
+ barcodeMode:()=>capture.mode('barcode'),foodMode:()=>capture.mode('food'),labelMode:()=>capture.mode('label'),
  coverage:()=>modal('Photo IA',`<p>Le scanner peut proposer ${Vision.foods.length} aliments. Choisis-en un pour voir sa fiche ou photographie-le seul, bien éclairé.</p>${Vision.foods.map(f=>row(f)).join('')}`),
  shoot:capture.shoot,searchFood:noCode,origin:()=>contribute('origin',-1,true),
  photo:()=>{capture.stop();$('#photo').click()},
  again:()=>{dialog.close();if(tab==='scanner')capture.start();else location.hash='scanner'},
  suggestFood:button=>{contribute('food');$('#contribution textarea').value='Code-barres '+button.dataset.gtin+'\n'},
  close:()=>dialog.close(),details,report,code:codeEntry,method:()=>methodInfo(false),scale:()=>methodInfo(true),
- guide:()=>modal('Mode d’emploi',`<h3>1. Choisis un aliment</h3><p>Active la caméra, importe une photo ou saisis le code. Sans code-barres, choisis Photo IA pour identifier un fruit ou un légume, confirme la suggestion ou cherche par nom. Le code sert à récupérer la fiche et sa photo sur Open Food Facts. Tes prises de vue restent sur cet appareil.</p>
+ guide:()=>modal('Mode d’emploi',`<h3>1. Choisis un aliment</h3><p>Active la caméra, importe une photo ou saisis le code. Sans code-barres, choisis Photo IA pour identifier un fruit ou un légume, confirme la suggestion ou cherche par nom. Le code sert à récupérer la fiche et sa photo sur Open Food Facts. En mode Étiquette, photographie les ingrédients, recadre la liste et vérifie le texte avant de l’utiliser. Tes prises de vue restent sur cet appareil.</p>
  <h3>2. Vérifie le classement</h3><p>Lis les raisons du rang. Compare deux fiches, puis ouvre l’entrecôte pour voir un rang en attente.</p>
  <h3>3. Garde une trace</h3><p>Le cœur enregistre tes favoris. Retrouve-les dans Profil. Tes consultations et brouillons de correction restent dans ce navigateur.</p>
  <button class="primary" data-action="code">Saisir un code ${icon('barcode')}</button><button class="text" data-action="method">Comprendre le barème</button>`),
@@ -498,6 +513,7 @@ input.oninput=list;
 $('#search').onsubmit=e=>{e.preventDefault();input.blur();const code=Scan.gtin(input.value);if(code)lookup(code);else if(matches.length)choose(matches[0])};
 window.addEventListener('hashchange',navigate);
 function mobileBack(){
+ if(LabelReader.close())return true;
  if(dialog.open){
    if(dialog.querySelector('.modalHead [data-action="details"]'))details();
    else dialog.close();
@@ -510,8 +526,8 @@ function mobileBack(){
 }
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
 $('#photo').onchange=e=>{const file=e.target.files[0];e.target.value='';capture.photo(file)};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)capture.suspend()});
-window.addEventListener('pagehide',capture.stop);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){capture.suspend();LabelReader.suspend()}});
+window.addEventListener('pagehide',()=>{capture.stop();LabelReader.close()});
 // Forum de démonstration. Les données saisies restent dans le stockage de l’appareil.
 const samples=[
  {id:'miel',author:'Inès',topic:'Étiquettes',votes:24,title:'Comment reconnaître un miel chauffé ?',body:'Mon pot indique seulement « extrait à froid ». Est-ce que ça dit quelque chose sur la mise en pot ?',replies:[['Léo','Je demande à l’apiculteur la température utilisée pour la mise en pot.'],['Maya','Sur mon pot, le numéro du lot m’a permis de retrouver la fiche du rucher.']]},
