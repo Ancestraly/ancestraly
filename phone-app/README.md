@@ -2,13 +2,15 @@
 
 Ce dossier accueille l’application mobile Ancestraly. Son objectif est de scanner un aliment, d’afficher son rang de S à Z et d’expliquer les critères qui ont conduit à ce classement.
 
-## Android V0.05
+## Android V0.06
+
+**Photo** reconnaît désormais quatre familles supplémentaires en local. L’utilisateur confirme la famille puis peut choisir parmi 20 profils du référentiel. La photo ne permet de déduire ni l’élevage, ni l’espèce exacte, ni le traitement du lait. Une nouvelle photo commence sans précision, même après l’enregistrement d’un profil en favori.
 
 La V0.05 explique la recette et propose des alternatives à partir de l’historique local. Les rangs restent ceux du référentiel V0.1. Les indications par ingrédient décrivent les préférences d’Ancestraly. Elles ne s’additionnent pas. Les précautions sanitaires restent visibles sur la fiche et dans le comparateur, quel que soit le rang. Voir les [précautions et leurs sources](../referentiel/README.md#precautions).
 
 Les listes courtes reconnues incluent désormais le skyr nature, le fromage blanc nature, le beurre de crème pasteurisée, plusieurs compotes de fruit seul, des tubercules, des pâtes de lentilles, des légumineuses, des graines, des fruits à coque, des purées, des sucres et des sirops. La liste doit correspondre à un cas connu. La lecture française des étiquettes reste partielle.
 
-L’application lit les ingrédients d’une photo en français. La caméra Photo s’ouvre en plein écran et la capture correspond au cadrage visible. Le mode Code-barres conserve son viseur compact. Le numéro interne Android passe à 17.
+L’application lit les ingrédients d’une photo en français. La caméra Photo s’ouvre en plein écran et la capture correspond au cadrage visible. Le mode Code-barres conserve son viseur compact. Le numéro interne Android passe à 18.
 
 **Recette complète.** Le scanner compare les ingrédients et les proportions aux deux recettes de pâte à tartiner, à la gaufrette enrobée et au pain de mie de référence. Une marque, un code ou une garniture ne suffisent pas. Une variation peut laisser le classement en attente.
 
@@ -20,7 +22,7 @@ L’application hybride embarque son interface mobile et ses quinze exemples dan
 
 - **Accueil** propose quatre cartes carrées sous « À découvrir », dans l’ordre Historique, Recos, Classement et Recherche. Recos indique le nombre d’alternatives disponibles. « À découvrir » ouvre la tier list et « À explorer » propose quatre aliments distincts de ceux affichés dans « Vus récemment ». L’aperçu du forum suit ces rubriques.
 - **Communauté** permet de proposer un aliment, de corriger une fiche, de documenter une origine ou de proposer une idée. Les brouillons locaux sont modifiables et restent séparés du catalogue. On y retrouve aussi les signalements saisis depuis une fiche. Un lien vers le forum se trouve en bas de page.
-- **Scanner**, au centre, lit les codes EAN-8, EAN-13 et UPC-A avec la caméra, sur une image importée ou par saisie. « Photo » propose un fruit ou un légume à confirmer ou lit une liste d’ingrédients en français.
+- **Scanner**, au centre, lit les codes EAN-8, EAN-13 et UPC-A avec la caméra, sur une image importée ou par saisie. « Photo » propose un aliment à confirmer ou lit une liste d’ingrédients en français.
 - **Forum** permet de créer une discussion, répondre, voter, enregistrer un fil et filtrer par thème. « Mes thèmes » permet de choisir les sujets du filtre « Suivis ». Les quatre discussions initiales sont fictives.
 - **Profil** regroupe le pseudo, les favoris, l’historique, les recos, les discussions personnelles et enregistrées, le barème et le guide.
 
@@ -73,11 +75,28 @@ Les fichiers suivants sont fournis sans modification, renommés pour le serveur 
 
 ### Photo · Reconnaissance d’un aliment
 
-Dans **Scanner → Photo**, centrer un seul fruit ou légume, puis choisir **Activer la caméra → Photographier** ou **Galerie**. Les images importées sont limitées à 20 Mio. La reconnaissance d’un aliment utilise le carré central de la photo redimensionné en 224 × 224 pixels. L’application n’enregistre aucune photo. L’APK contient les poids du modèle et fonctionne hors ligne pour ce parcours.
+Dans **Scanner → Photo**, centrer un seul aliment, puis choisir **Activer la caméra → Photographier** ou **Galerie**. Les images importées sont limitées à 20 Mio. La reconnaissance d’un aliment utilise le carré central de la photo redimensionné en 224 × 224 pixels. L’application n’enregistre aucune photo. L’APK contient les poids du modèle et fonctionne hors ligne pour ce parcours.
 
-Le moteur propose au plus un aliment parmi les 22 entrées de [vision.js](vision.js). Il compare les 1 000 classes du modèle, y compris les objets non alimentaires. La première doit être prise en charge, atteindre 0,45 après softmax et dépasser la deuxième d’au moins 0,20. Ces seuils expérimentaux ne mesurent pas la fiabilité en conditions réelles. En cas de doute, réessayer ou choisir **Par nom**.
+Pour les 22 végétaux de [vision.js](vision.js), la première des 1 000 classes ImageNet doit être prise en charge, atteindre 0,45 après softmax et dépasser la deuxième d’au moins 0,20. Sinon, une couche entraînée sur les mêmes caractéristiques visuelles propose une famille ou s’abstient. Un résultat proche entre viande et poisson présente deux choix. En cas d’erreur, utiliser **Corriger par nom**.
 
-Seule la fiche consultée rejoint l’historique. Confirmer une pomme ou la chercher par nom ouvre la même fiche générique. Le rang éventuel s’applique à l’aliment entier et nature confirmé. La provenance, la variété et la maturité ne sont pas déduites de l’image. **Documenter l’origine** crée un brouillon local.
+| Famille | Profils disponibles | Précisions à vérifier |
+|---|---:|---|
+| Viande | 4 | Type de viande, élevage, ration selon le morceau |
+| Poisson | 6 | Espèce, origine et éventuellement élevage |
+| Œuf | 6 | Œuf de poule en coquille, mode d’élevage |
+| Fromage | 4 | Traitement du lait ou fromage fondu industriel |
+
+Sans élément vérifiable, laisser le rang en attente. L’historique et les favoris distinguent les profils confirmés. Deux réponses identiques pour une famille partagent une fiche. Les brouillons restent attachés à leur fiche initiale.
+
+#### Évaluation locale du moteur V0.06
+
+Sur 24 vignettes de contrôle, le moteur a donné 17 suggestions uniques correctes, 2 doubles choix contenant la bonne famille, 4 abstentions et 1 confusion poisson → viande. Les 6 œufs, 5 viandes, 4 fromages et seulement 2 poissons ont reçu une réponse unique correcte. Sur 12 autres images, aucune des quatre nouvelles familles n’a été proposée. Le lecteur végétal a proposé du brocoli pour un plat composé. Ces essais portent sur le modèle [avec des photos publiques sélectionnées](tools/photos.json), hors lecture de texte. Ce petit échantillon ne mesure pas la performance de la caméra d’un téléphone.
+
+La couche linéaire utilise 1 280 caractéristiques normalisées de MobileNet et un histogramme RVB de 512 cases. L’ajustement par régression ridge utilise 149 photos (29 viandes, 23 poissons, 23 œufs, 25 fromages et 49 autres). Les 36 photos de contrôle sont séparées. La cinquième classe sert au rejet. Le meilleur score doit atteindre 0,42 avec 0,16 d’écart, sauf hésitation viande/poisson. Ces scores ne sont pas des probabilités.
+
+Le [manifeste](tools/photos.json) conserve les identifiants Wikimedia Commons, auteurs, licences, liens et empreintes des vignettes. Les images ne sont pas incluses dans le dépôt ni dans l’APK. Pour reproduire l’entraînement, placer les 185 vignettes référencées dans un dossier de travail sous le nom `<id>.jpg`. Utiliser Python, Pillow, NumPy et Node.js puis exécuter `python tools/train_photo.py <dossier>`. Le script vérifie les empreintes, régénère `userDefinedMetadata.animalHead` de `vision.json` et exécute les 36 contrôles. Cette étape est facultative pour construire l’application.
+
+Seule la fiche consultée rejoint l’historique. Confirmer une pomme ou la chercher par nom ouvre la même fiche générique. Pour un végétal, le rang éventuel concerne l’aliment entier et nature confirmé. La provenance, la variété et la maturité ne sont pas déduites de l’image. **Documenter l’origine** crée un brouillon local.
 
 #### Origine et reproduction du modèle
 
@@ -89,7 +108,7 @@ Le fichier `zxing.js` est le fichier `package/umd/index.min.js` non modifié du 
 
 ### Construire l’APK de test
 
-Depuis ce dossier, sous Windows, lancer `python android/build.py`. Le script utilise le SDK Android et le JDK locaux, compile les ressources et l’activité, puis signe et vérifie `android/build/Ancestraly-0.05-debug.apk`. Il vérifie aussi que les fichiers embarqués sont identiques aux sources.
+Depuis ce dossier, sous Windows, lancer `python android/build.py`. Le script utilise le SDK Android et le JDK locaux, compile les ressources et l’activité, puis signe et vérifie `android/build/Ancestraly-0.06-debug.apk`. Il vérifie aussi que les fichiers embarqués sont identiques aux sources.
 
 Compilation vérifiée avec le JDK 21, la plateforme android-37.2 et les Build Tools 37.0.0. Les variables JAVA_HOME, ANDROID_HOME, ANDROID_PLATFORM et BUILD_TOOLS_VERSION permettent de préciser les chemins et versions. La clé locale de débogage dans android/build sert uniquement aux essais. Conserver cette clé pour les mises à jour locales. Ne jamais la publier.
 

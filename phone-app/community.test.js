@@ -442,3 +442,37 @@ test('Le comparateur garde les précautions indépendantes des rangs',()=>{
   assert.match(element('dialog').innerHTML,/Le lait cru peut contenir/);
   assert.match(element('dialog').innerHTML,/Rang S/);
 });
+
+test('Photo animale, confirmation sans rang, deux lots et historique sans réutiliser la réponse',()=>{
+ const storage=new Map(),{run,element}=launch(storage);
+ run('confirmFood(get("raw-fish"),get("raw-meat"))');
+ assert.match(element('dialog').innerHTML,/Viande ou poisson/);
+ assert.equal(run('data.history.length'),0);
+ assert.equal(run('animalProfiles.length'),20);
+ run('choose(get("raw-egg"));actions.like()');
+ assert.equal(run('foodRank(selected)'),'?' );
+ run('actions.clarify({dataset:{value:"boeuf-herbe"}})');
+ assert.equal(run('foodRank(selected)'),'?' );
+ run('actions.clarify({dataset:{value:"oeuf-bio"}})');
+ assert.equal(run('foodRank(selected)'),'A');
+ run('choose(get("raw-egg"))');
+ assert.equal(run('foodRank(selected)'),'?' );
+ run('actions.clarify({dataset:{value:"oeuf-cage"}})');
+ assert.equal(run('foodRank(selected)'),'C');
+ const fresh=launch(storage);
+ assert.deepEqual([...fresh.run('data.history.map(get).map(foodRank)')],['C','A']);
+ assert.equal(fresh.run('foodRank(get(data.likes[0]))'),'A');
+ assert.equal(fresh.run('foodRank(get("raw-egg"))'),'?' );
+});
+
+test('La confirmation du traitement du fromage active la précaution uniquement si nécessaire',()=>{
+ const {run,element}=launch();
+ run('choose(get("raw-cheese"));actions.clarify({dataset:{value:"fromage-cru"}})');
+ assert.match(element('dialog').innerHTML,/Rang A"/);
+ assert.match(element('dialog').innerHTML,/Précaution sanitaire/);
+ run('actions.clarify({dataset:{}})');
+ assert.equal(run('foodRank(selected)'),'?' );
+ run('actions.clarify({dataset:{value:"fromage-pasteurise"}})');
+ assert.match(element('dialog').innerHTML,/Rang B"/);
+ assert.doesNotMatch(element('dialog').innerHTML,/Précaution sanitaire/);
+});

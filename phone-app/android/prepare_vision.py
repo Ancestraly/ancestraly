@@ -41,6 +41,11 @@ for tensor in group["weights"]:
 assert offset == len(raw)
 group["paths"] = ["vision.bin"]
 tf = verified("tf.js", "300DFAE273D20B4046F46A06D735688F03675A807561E9BCB5F664EB2F3D2831")
+# Retain the offline classifier trained with this pinned backbone.
+if (ROOT / "vision.json").exists():
+    previous = json.loads((ROOT / "vision.json").read_text(encoding="utf-8"))
+    if "userDefinedMetadata" in previous:
+        spec["userDefinedMetadata"] = previous["userDefinedMetadata"]
 (ROOT / "vision.json").write_text(json.dumps(spec, separators=(",", ":")) + "\n", encoding="utf-8")
 (ROOT / "vision.bin").write_bytes(output)
 (ROOT / "tf.js").write_bytes(tf)

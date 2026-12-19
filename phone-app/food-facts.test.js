@@ -110,6 +110,32 @@ test('La confirmation photo et la recherche en vrac partagent les mêmes repère
 });
 
 const {assessment}=require('./catalogue');
+for (const [id,name,values] of [
+  ['raw-meat','Viande',['boeuf-herbe','boeuf-mixte','boeuf-intensif','poulet-industriel']],
+  ['raw-fish','Poisson',['saumon-sauvage','saumon-qualite','saumon-industriel','sardine-sauvage','cabillaud-sauvage','thon-sauvage']],
+  ['raw-egg','Œuf',['oeuf-paturage','oeuf-fermier','oeuf-bio','oeuf-plein-air','oeuf-sol','oeuf-cage']],
+  ['raw-cheese','Fromage',['fromage-cru','fromage-thermise','fromage-pasteurise','fromage-fondu']]
+]) {
+  test(name+' en photo reste sans rang avant confirmation et suit les cas de contrôle V0.1',()=>{
+    const item={id,name,generic:true};
+    const pending=assessment(item);
+    assert.equal(pending.rang,null);
+    assert.ok(pending.question);
+    assert.deepEqual(pending.choices.map(c=>c.valeur),values);
+    for (const precision of values) {
+      const expected=cases.find(t=>t.id===precision);
+      const confirmed=assessment({...item,precision});
+      assert.deepEqual(confirmed.inputs,expected.entrees,precision);
+      assert.equal(confirmed.rang,expected.attendu.rang,precision);
+      assert.ok(confirmed.answer && !confirmed.question,precision);
+    }
+    const precision=name==='Œuf'?'fromage-cru':'oeuf-cage';
+    assert.equal(assessment({...item,precision,entrees:facts(precision)}).rang,null);
+    for(const override of [{ingredients:'Sucre'},{external:true},{generic:false}]){
+      assert.equal(assessment({...item,...override,precision:values[0]}).rang,null);
+    }
+  });
+}
 const analyze=(name,ingredients,precision,labels)=>assessment({external:true,name,ingredients,precision,labels});
 test('Les recettes courtes concordent avec les données et le rang du référentiel',()=>{
   for(const [id,name,ingredients=name] of [

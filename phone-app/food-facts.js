@@ -14,8 +14,49 @@
   const conflict = () => ask('Le nom et la composition ne permettent pas de retenir une recette unique. Que dit l’emballage ?');
   const simple = s => s.replace(/^100% | 100%$/g,'').trim();
 
-  // La recherche sans code et la confirmation photo portent sur un aliment
-  // entier, nature. Ni le degré de maturité ni l’origine ne sont déduits.
+  // Référentiel V0.1, §1–4. Une image ne renseigne ni l’élevage ni les
+  // traitements. Les valeurs des choix reprennent les identifiants de contrôle.
+  function animal(name) {
+    const choice=(valeur,libelle,entrees)=>({valeur,libelle,entrees});
+    const profiles=(question,...choix)=>({...ask(question),choix});
+    if(name==='viande'){
+      const cote={produit:'cote-de-boeuf',etat:'brut',elevage:'qualite-documentee'};
+      return profiles('Pour cette viande brute sans préparation, quel élevage peux-tu confirmer ? Pour la côte, vérifie aussi la ration sur la durée.',
+        choice('boeuf-herbe','Côte de bœuf · élevage de qualité documenté, ration à l’herbe',{...cote,ration:'herbe'}),
+        choice('boeuf-mixte','Côte de bœuf · élevage de qualité documenté, herbe et céréales',{...cote,ration:'herbe-et-cereales'}),
+        choice('boeuf-intensif','Bœuf · élevage intensif',{produit:'boeuf',etat:'brut',elevage:'intensif'}),
+        choice('poulet-industriel','Poulet · élevage industriel',{produit:'poulet',etat:'brut',elevage:'industriel'}));
+    }
+    if(name==='poisson'){
+      const fish=(id,label,produit,origine)=>choice(id,label,{produit,origine,preparation:'nature'});
+      return profiles('Pour ce poisson nature, frais ou surgelé sans ajout, quelle espèce et quelle origine peux-tu confirmer ?',
+        fish('saumon-sauvage','Saumon sauvage','saumon','sauvage'),
+        fish('saumon-qualite','Saumon · élevage de qualité documenté','saumon','elevage-qualite-documentee'),
+        fish('saumon-industriel','Saumon · élevage industriel','saumon','elevage-industriel'),
+        fish('sardine-sauvage','Sardine sauvage','sardine','sauvage'),
+        fish('cabillaud-sauvage','Cabillaud sauvage','cabillaud','sauvage'),
+        fish('thon-sauvage','Thon sauvage','thon','sauvage'));
+    }
+    if(name==='oeuf'){
+      const egg=(id,label,elevage,extra)=>choice(id,label,{produit:'oeuf',forme:'coquille',espece:'poule',elevage,...extra});
+      return profiles('Pour cet œuf de poule en coquille, quel mode d’élevage peux-tu vérifier ?',
+        egg('oeuf-paturage','Pâturage et alimentation diversifiée','paturage',{alimentation:'diversifiee'}),
+        egg('oeuf-fermier','Élevage fermier de qualité documentée','fermier-qualite-documentee'),
+        egg('oeuf-bio','Bio','bio'),
+        egg('oeuf-plein-air','Plein air','plein-air'),
+        egg('oeuf-sol','Au sol en bâtiment','sol-en-batiment'),
+        egg('oeuf-cage','En cage','cage'));
+    }
+    if(name==='fromage'){
+      return profiles('Quelle mention figure sur le fromage ? La cuisson de la pâte ne suffit pas à connaître le traitement du lait.',
+        choice('fromage-cru','Fromage nature · lait cru',{produit:'fromage-nature',traitementLait:'cru'}),
+        choice('fromage-thermise','Fromage nature · lait thermisé',{produit:'fromage-nature',traitementLait:'thermise'}),
+        choice('fromage-pasteurise','Fromage nature · lait pasteurisé',{produit:'fromage-nature',traitementLait:'pasteurise'}),
+        choice('fromage-fondu','Fromage fondu industriel',{produit:'fromage-fondu',fabrication:'industrielle'}));
+    }
+  }
+
+  // Pour les végétaux entiers, ni la maturité ni l’origine ne sont déduites.
   const fruits = new Set('orange pomme poire ananas citron fraise mandarine cerise mangue papaye kiwi framboise raisin avocat peche nectarine myrtille'.split(' '));
   const plants = new Map([
     ['brocoli',['Brassicacées','Boutons floraux et tiges']],
@@ -320,7 +361,7 @@
   function read(fiche) {
     const name=normalize(fiche?.name);
     if (!name || name==='produit sans nom') return ask('Quel est le nom complet du produit ?');
-    if (fiche.generic===true && !fiche.external && !fiche.ingredients) return whole(name);
+    if (fiche.generic===true && !fiche.external && !fiche.ingredients) return animal(name)||whole(name);
     if (fiche.external!==true || fiche.generic) return ask('Sélectionne un aliment entier ou scanne un produit.');
     const labels=normalize(fiche.labels);
     const ingredients=normalize(fiche.ingredients).replace(/^ingredients? /,'');
@@ -411,7 +452,8 @@
       }));
     }
     const rawMilk=/\blait (?:de (?:vache|brebis|chevre) )?(?:(?:entier|demi ecreme|ecreme) )?cru\b/;
-    if (result.entrees?.traitementLait==='cru' || [fiche?.name,fiche?.ingredients].some(s=>rawMilk.test(normalize(s)))) {
+    const selected=result.choix?.find(c=>c.valeur===fiche?.precision);
+    if (selected?.entrees.traitementLait==='cru' || result.entrees?.traitementLait==='cru' || [fiche?.name,fiche?.ingredients].some(s=>rawMilk.test(normalize(s)))) {
       result.avertissement='Le lait cru peut contenir des microbes dangereux. La pasteurisation réduit ce risque (CDC).';
     }
     return result;

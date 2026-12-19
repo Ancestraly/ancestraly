@@ -30,7 +30,11 @@ const paths={
 };
 const icon=k=>`<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[k]}"/></svg>`;
 const escapeHTML=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const get=id=>foods.find(f=>f.id===id)||Vision.foods.find(f=>f.id===id)||data.products[id];
+// A fresh photo always starts from the family, never from a previous answer.
+const animalProfiles=Vision.families.flatMap(f=>assessment(f).choices.map(c=>({
+ ...f,id:f.id+'-'+c.valeur,familyId:f.id,precision:c.valeur,kind:c.libelle
+})));
+const get=id=>animalProfiles.find(f=>f.id===id)||foods.find(f=>f.id===id)||Vision.foods.find(f=>f.id===id)||data.products[id];
 const rank=r=>`<span class="rank r${r==='?'?'X':r}" aria-label="${r==='?'?'Rang en attente':'Rang '+r}">${r}</span>`;
 function productPhoto(f,large=false){
  const url=Scan.safeImage(large?f.image:f.imageThumb,f.code)||Scan.safeImage(large?f.imageThumb:f.image,f.code);
@@ -41,7 +45,7 @@ document.addEventListener('error',e=>{
  if(e.target.matches?.('.productPhoto img'))e.target.remove();
 },true);
 const productSource=f=>f.localOnly?'Fiche personnelle':f.original?'Fiche complétée':'Open Food Facts';
-const thumb=f=>f.generic?`<span class="thumb packaged">${icon("leaf")}</span>`:f.external?productPhoto(f):`<span class="thumb" style="background:${f.color}">${artwork(f.id)}</span>`;
+const thumb=f=>f.generic?`<span class="thumb packaged">${icon(f.animal?"photo":"leaf")}</span>`:f.external?productPhoto(f):`<span class="thumb" style="background:${f.color}">${artwork(f.id)}</span>`;
 const tabs={accueil:['home','Accueil'],communaute:['people','Communauté'],scanner:['scan','Scanner'],forum:['forum','Forum'],profil:['profile','Profil']};
 const input=$('#search input'), dialog=$('dialog');
 let selected=foods[0],tab='scanner',type='Tous',matches=[],timer,temporary=false;
@@ -74,7 +78,7 @@ const pageTitles={...Object.fromEntries(Object.entries(tabs).map(([id,[,title]])
 const iconButton=(key,title,action)=>`<button class="tool" aria-label="${title}" data-action="${action}">${icon(key)}</button>`;
 const note=f=>foodRank(f)==='?'?'En attente':'Rang '+foodRank(f);
 function row(f,index,editable=false){
- const meta=f.generic?'Entier, nature':f.external?productSource(f):'Exemple · '+f.size;
+ const meta=f.animal?(f.precision?'Précision confirmée':'À préciser'):f.generic?'Entier, nature':f.external?productSource(f):'Exemple · '+f.size;
  return `<div class="item"><button class="row" data-inspect="${f.id}">
  ${index?'<b class="position">'+index+'</b>':''}${thumb(f)}
  <span class="name">${escapeHTML(f.name)}<small>${escapeHTML(f.kind)} · ${meta}</small></span>
@@ -189,10 +193,12 @@ function modal(title,body,back=false){
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;
 }
-function confirmFood(food){
- modal('Photo',`<div id="capturedPhoto"></div><div class="summary"><div><h3>${food.name} ?</h3><p>Suggestion à confirmer</p></div></div>
- <p>Est-ce bien cet aliment entier, nature et sans ajout ?</p>
- <button class="primary" data-food="${food.id}">Confirmer et voir la fiche</button>
+function confirmFood(food,other){
+ const prompt=other?'Quel aliment as-tu photographié ?':food.animal?'Confirme la famille. La photo ne suffit pas pour donner un rang.':'Est-ce bien cet aliment entier, nature et sans ajout ?';
+ modal('Photo',`<div id="capturedPhoto"></div><div class="summary"><div><h3>${other?'Viande ou poisson':food.name} ?</h3><p>Suggestion à confirmer</p></div></div>
+ <p>${prompt}</p>
+ <button class="${other?'outline':'primary'}" data-food="${food.id}">${food.animal?food.name+' · Préciser':'Confirmer et voir la fiche'}</button>
+ ${other?`<button class="outline" data-food="${other.id}">${other.name} · Préciser</button>`:''}
  <button class="outline" data-action="noCode">Corriger par nom</button>
  <button class="text" id="readInstead">Lire les ingrédients sur cette photo</button>
  <button class="text" data-action="again">Reprendre une photo</button>`);
@@ -220,15 +226,15 @@ function analysisPanel(f){
  const {rang,etat,raisons,question,indices,avertissement}=result;
  const title=rang?'Rang Ancestraly':etat==='methode-a-preciser'?'Règle en attente':'En attente';
  const details=raisons?.filter(Boolean)||[];
- const source=f.external?(f.original||f.localOnly?productSource(f)+' · Sur cet appareil':'Données collaboratives · Vérifie ton emballage'):f.generic?'Aliment entier, nature · Repère générique':'Lot fictif · Exemple';
+ const source=f.external?(f.original||f.localOnly?productSource(f)+' · Sur cet appareil':'Données collaboratives · Vérifie ton emballage'):f.animal?(f.precision?'D’après ta précision':'Famille à préciser'):f.generic?'Aliment entier, nature · Repère générique':'Lot fictif · Exemple';
  const message=question||(!rang&&details.length===0?'La fiche ne permet pas encore de déterminer un rang.':'');
  return `<div class="analysisPanel"><section class="assessment r${rang||'X'}">
    <div class="assessmentHead">${rank(rang||'?')}<div><h3>${title}</h3><small>${source}</small></div></div>
    ${details.map(t=>`<p>${escapeHTML(t)}</p>`).join('')}
    ${message&&!details.includes(message)?`<p class="missing">${escapeHTML(message)}</p>`:''}
    ${result.ceiling?`<p class="limit"><strong>${escapeHTML(result.ceiling.label)}</strong> · Au mieux ${result.ceiling.limit} selon le barème. Le rang final reste ouvert.</p>`:''}
-   ${result.answer?`<p>Ta précision · ${escapeHTML(result.answer)}</p><button class="text" data-action="clarify">Retirer ma précision</button>`:
-     result.choices.length?`<div class="clarifications">${result.choices.map(x=>`<button data-action="clarify" data-value="${x.valeur}">${escapeHTML(x.libelle)}</button>`).join('')}</div><small>Facultatif · D’après ton emballage</small>`:''}
+   ${result.answer?`${f.animal?'':`<p>Ta précision · ${escapeHTML(result.answer)}</p>`}<button class="text" data-action="clarify">Retirer ma précision</button>`:
+     result.choices.length?`<div class="clarifications${f.animal?' familyOptions':''}">${result.choices.map(x=>`<button data-action="clarify" data-value="${x.valeur}">${escapeHTML(x.libelle)}</button>`).join('')}</div><small>${f.animal?'En cas de doute, laisse le rang en attente.':'Facultatif · D’après ton emballage'}</small>`:''}
    ${indices.length?`<details><summary>Informations retenues ${icon('down')}</summary><ul>${indices.map(x=>`<li>${escapeHTML(x)}</li>`).join('')}</ul></details>`:''}
    <button class="text" data-action="scale">${icon('info')} Comprendre les rangs</button>
  </section>${precautions(f,avertissement)}${f.external&&rang?recommendationPanel(f):''}</div>`;
@@ -237,8 +243,8 @@ function details(){
  if(selected.external){externalDetails();return}
  const f=selected;
  visit(f);list();
- const title=f.generic?'Fiche générique':'Exemple · Analyse';
- modal(title,`<div class="summary">${thumb(f)}<div><h3>${escapeHTML(f.name)}</h3><p>${f.generic?f.kind+' · En vrac':f.size}</p></div></div>
+ const title=f.animal?'Fiche aliment':f.generic?'Fiche générique':'Exemple · Analyse';
+ modal(title,`<div class="summary">${thumb(f)}<div><h3>${escapeHTML(f.name)}</h3><p>${f.animal?escapeHTML(f.kind):f.generic?f.kind+' · En vrac':f.size}</p></div></div>
  <button class="text saveFood" data-action="like" ${heart()} ${data.likes.includes(f.id)?'Retirer des favoris':'Ajouter aux favoris'}</button>
  ${analysisPanel(f)}
  ${f.generic?`<button class="outline" data-action="origin">Documenter l’origine</button>`:`
@@ -254,7 +260,7 @@ function compare(other){
  const items=[selected,other];
  modal('Comparer',`<div class="comparison">${items.map(f=>{
    const a=assessment(f);
-   return `<div>${suggestionIcon(f)}<h3>${escapeHTML(f.name)}</h3>${rank(a.rang||'?')}<p>${escapeHTML(a.raisons?.[0]||a.question||'En attente')}</p><small>${f.external?productSource(f):f.generic?'Aliment entier':suggestionSource(f)}</small>${precautions(f,a.avertissement)}</div>`;
+   return `<div>${suggestionIcon(f)}<h3>${escapeHTML(f.name)}</h3>${rank(a.rang||'?')}<p>${escapeHTML(a.raisons?.[0]||a.question||'En attente')}</p><small>${f.external?productSource(f):f.animal?escapeHTML(f.kind):f.generic?'Aliment entier':suggestionSource(f)}</small>${precautions(f,a.avertissement)}</div>`;
  }).join('')}</div>
  ${other.reference?`<p class="caption">${escapeHTML(other.why)} Ce repère décrit un type d’aliment. Vérifie la composition du produit choisi.</p><button class="primary" data-action="details">Retour au produit</button>`:`<button class="primary" data-food="${other.id}">Voir la fiche · ${escapeHTML(other.name)}</button>`}<button class="text" data-action="compare">Changer d’aliment</button>`,true);
 }
@@ -289,7 +295,7 @@ function noCode(){
  <div id="rawResults"></div><button class="outline" data-contribute="food">Proposer un aliment</button>`);
  const field=$('#rawSearch');
  field.oninput=()=>{
-   const pool=field.value?[...Vision.foods,...foods,...Object.values(data.products)]:[...Vision.foods,...foods.filter(f=>rawIds.has(f.id))];
+   const pool=field.value?[...Vision.foods,...foods,...Object.values(data.products)]:[...Vision.families,...Vision.foods.filter(f=>!f.animal),...foods.filter(f=>rawIds.has(f.id))];
    $('#rawResults').innerHTML=findFoods(pool,field.value).map(f=>row(f)).join('')||'<p>Aucun aliment trouvé sur cet appareil.</p>';
  };
  field.oninput();field.focus();
@@ -435,7 +441,7 @@ function contribute(kind,index=-1,fromFood=false){
  const linked=kind==='fix'||kind==='origin';
  const id=draft?.id||(fromFood?selected.id:'');
  const options=['Recette modifiée','Origine incorrecte','Produit mal identifié','Calcul du rang','Autre'];
- const field=linked?`<select name="subject" required><option value="">Choisir un aliment</option>${[...Vision.foods,...foods,...Object.values(data.products)].map(f=>`<option value="${f.id}" ${f.id===id?'selected':''}>${escapeHTML(f.name)}</option>`).join('')}</select>`
+ const field=linked?`<select name="subject" required><option value="">Choisir un aliment</option>${[...Vision.foods,...foods,...animalProfiles.filter(p=>p.id===id||data.history.includes(p.id)),...Object.values(data.products)].map(f=>`<option value="${f.id}" ${f.id===id?'selected':''}>${escapeHTML(f.precision&&f.animal?f.kind:f.name)}</option>`).join('')}</select>`
    :`<input name="subject" required maxlength="100" value="${escapeHTML(draft?.subject||'')}">`;
  modal(title,`<form id="contribution">
  <label>${subject}${field}</label>
@@ -474,8 +480,18 @@ const actions={
    externalDetails();
  },
  clarify:button=>{
-   if(!selected.external)return;
    const value=button.dataset.value;
+   if(selected.animal){
+     const family=selected.familyId||selected.id;
+     const next=value?animalProfiles.find(p=>p.familyId===family&&p.precision===value):get(family);
+     if(!next)return;
+     // A saved contribution concerns its original profile even when the displayed choice changes.
+     const previous=selected.id;
+     data.history=data.history.filter(id=>id!==previous);
+     data.likes=[...new Set(data.likes.map(id=>id===previous?next.id:id))];
+     choose(next);return;
+   }
+   if(!selected.external)return;
    if(value && assessment(selected).choices.some(x=>x.valeur===value))selected.precision=value;
    else delete selected.precision;
    save();list();updateBell();
@@ -484,17 +500,19 @@ const actions={
  },
  camera:capture.start,stopCamera:capture.stop,noCode,
  barcodeMode:()=>capture.mode('barcode'),foodMode:()=>capture.mode('food'),
- coverage:()=>modal('Photo',`<p>Photographie une liste d’ingrédients en français pour la lire, ou un fruit ou légume pour l’identifier. Le scanner peut proposer ${Vision.foods.length} aliments. Choisis-en un pour voir sa fiche ou photographie-le seul, bien éclairé.</p>${Vision.foods.map(f=>row(f)).join('')}`),
+ coverage:()=>modal('Photo',`<p>Cadre un seul aliment ou une liste d’ingrédients en français. Confirme toujours la suggestion.</p>
+ <h3>Familles à préciser</h3><p>La photo ne révèle ni l’élevage, ni l’origine, ni le traitement du lait.</p>
+ ${Vision.families.map(f=>row(f)).join('')}<h3>Fruits et légumes</h3>${Vision.foods.filter(f=>!f.animal).map(f=>row(f)).join('')}`),
  shoot:capture.shoot,searchFood:noCode,origin:()=>contribute('origin',-1,true),
  photo:()=>{capture.stop();$('#photo').click()},
  again:()=>{dialog.close();if(tab==='scanner')capture.start();else location.hash='scanner'},
  suggestFood:button=>{contribute('food');$('#contribution textarea').value='Code-barres '+button.dataset.gtin+'\n'},
  close:()=>dialog.close(),details,report,code:codeEntry,method:()=>methodInfo(false),scale:()=>methodInfo(true),
- guide:()=>modal('Mode d’emploi',`<h3>1. Choisis un aliment</h3><p>Active la caméra, importe une photo ou saisis le code. Le code-barres sert à récupérer la fiche et sa photo sur Open Food Facts. En mode Photo, cadre un fruit, un légume ou la liste des ingrédients. Confirme l’aliment ou relis le texte proposé. Tes prises de vue restent sur cet appareil.</p>
+ guide:()=>modal('Mode d’emploi',`<h3>1. Choisis un aliment</h3><p>Active la caméra, importe une photo ou saisis le code. Le code-barres sert à récupérer la fiche et sa photo sur Open Food Facts. En mode Photo, cadre un seul aliment ou la liste des ingrédients. Pour la viande, le poisson, les œufs et les fromages, précise uniquement les faits vérifiables. Confirme l’aliment ou relis le texte proposé. Tes prises de vue restent sur cet appareil.</p>
  <h3>2. Vérifie le classement</h3><p>Lis les raisons du rang. Compare deux fiches, puis ouvre l’entrecôte pour voir un rang en attente.</p>
  <h3>3. Garde une trace</h3><p>Le cœur enregistre tes favoris. Retrouve-les dans Profil. Tes consultations et brouillons de correction restent dans ce navigateur.</p>
  <button class="primary" data-action="code">Saisir un code ${icon('barcode')}</button><button class="text" data-action="method">Comprendre le barème</button>`),
- compare:()=>modal('Comparer avec…',[...Object.values(data.products),...foods,...Vision.foods].filter(f=>f.id!==selected.id).map(f=>`<button class="sample" data-compare="${f.id}">${thumb(f)}${escapeHTML(f.name)}${icon('right')}</button>`).join(''),true),
+ compare:()=>modal('Comparer avec…',[...Object.values(data.products),...animalProfiles.filter(p=>data.history.includes(p.id)),...foods,...Vision.foods].filter(f=>f.id!==selected.id).map(f=>`<button class="sample" data-compare="${f.id}">${thumb(f)}${escapeHTML(f.familyId?f.kind:f.name)}${icon('right')}</button>`).join(''),true),
  reset:()=>{location.hash='recherche';navigate()},
  favorites:()=>{dialog.close();location.hash='favoris'},
  menu:()=>modal('Ancestraly',`<button class="sample" data-action="favorites">${icon('star')} Favoris ${icon('right')}</button>
@@ -578,7 +596,7 @@ const replies=p=>[...p.replies,...(local.comments[p.id]||[]).map(t=>[local.name|
 function homeScreen(){
  const recent=data.history.map(get).filter(Boolean).slice(0,4);
  const picks=foods.filter(f=>!recent.includes(f)).slice(0,4);
- const preview=items=>`<div class="recent">${items.map(f=>`<button data-inspect="${f.id}">${thumb(f)}${rank(foodRank(f))}<span>${escapeHTML(f.name)}</span></button>`).join('')}</div>`;
+ const preview=items=>`<div class="recent">${items.map(f=>`<button data-inspect="${f.id}">${thumb(f)}${rank(foodRank(f))}<span>${escapeHTML(f.familyId?f.kind:f.name)}</span></button>`).join('')}</div>`;
  const count=recommendations().length;
  const post=allPosts()[0];
  return `<a href="#classement/bruts" class="feature">

@@ -15,6 +15,6 @@ self.onmessage=async({data})=>{
      modelTopology:spec.modelTopology,weightSpecs:spec.weightsManifest[0].weights,weightData
    }));
    stage='image';
-   self.postMessage(await Vision.predict(tf,model,data));
+   self.postMessage(await Vision.predict(tf,model,data,spec.userDefinedMetadata?.animalHead));
  }catch(error){console.warn('Photo',stage,error.message);self.postMessage({stage})}
 };

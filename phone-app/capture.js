@@ -20,7 +20,7 @@ const capture=(()=>{
    $('[data-action="camera"]').hidden=false;
    $('[data-action="shoot"]').hidden=true;
    $('.live').textContent=food?'Photo':'Code-barres';
-   if(food)status('Photographier un produit','Cadre un fruit, un légume ou la liste des ingrédients.');
+   if(food)status('Photographier un produit','Centre un seul aliment ou la liste des ingrédients.');
    else status('Scanner un produit','Cadre le code-barres pour retrouver sa fiche.');
  }
  function mode(next){
@@ -94,16 +94,16 @@ const capture=(()=>{
      if(!current())return;
      if(LabelReader.isList(result)){stop();showLabel(image,result);return}
    }
-   let answer;
-   try{[answer]=await Scan.identify(pixels,{identify})}catch{}
+   let answers=[];
+   try{answers=await Scan.identify(pixels,{identify})}catch{}
    if(!current())return;
-   const candidate=Vision.foods.find(f=>f.name===answer?.name);
+   const [candidate,otherFood]=answers.map(a=>Vision.foods.find(f=>f.name===a.name));
    if(!candidate&&!firstLabel&&!force){
      const result=await tryLabel(image);
      if(!current())return;
      if(LabelReader.isList(result)){stop();showLabel(image,result);return}
    }
-   if(candidate)confirmFood(candidate);
+   if(candidate)confirmFood(candidate,otherFood);
    else modal('Photo à préciser',`<div id="capturedPhoto"></div><p>Je n’ai pas identifié l’aliment avec certitude. Tu peux recadrer les ingrédients sur cette photo ou chercher l’aliment par nom.</p>
      <button class="primary" id="readInstead">Lire les ingrédients</button>
      <button class="outline" data-action="noCode">Chercher par nom</button>
