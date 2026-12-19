@@ -55,7 +55,7 @@ test('Les ingrédients priment sur les codes et marques, sans reconnaître à to
   expectUnknown('Biscuits fourrés',recipe);
 });
 test('Sur une recette divergente, la fiche explique pourquoi le rang reste en attente',()=>{
-  const result=scan('Nutella','Sucre, huile de palme, NOISETTES 13%, cacao maigre 7,4%, LAIT écrémé en poudre 6,6%, LACTOSERUM en poudre, émulsifiants: lécithines [SOJA), vanilline. Sans gluten.');
+  const result=scan('Nutella','Sucre, huile de palme, NOISETTES 13%, cacao maigre 7,9%, LAIT écrémé en poudre 6,6%, LACTOSERUM en poudre, émulsifiants: lécithines [SOJA), vanilline. Sans gluten.');
   assert.equal(result.entrees,null);
   assert.match(result.question,/6,6 %.*lactosérum.*8,7 %/);
   assert.doesNotMatch(result.question,/nutella/i);
@@ -107,4 +107,68 @@ test('La confirmation photo et la recherche en vrac partagent les mêmes repère
     assert.ok(byName(name).question);
   }
   assert.equal(vision.foods.filter(f=>extract(f).entrees).length,14);
+});
+
+const {assessment}=require('./catalogue');
+const analyze=(name,ingredients,precision,labels)=>assessment({external:true,name,ingredients,precision,labels});
+const bread='Farine de BLÉ 62,5%, eau, sucre, huile de colza, sel, levure, vinaigre, gluten de BLÉ, farine de fèves, arôme (contient alcool), extrait d’acérola.';
+const hazelnut='Sucre, huile de palme, noisettes 13%, cacao maigre 7,4%, lait écrémé en poudre 6,6%, lactosérum en poudre, émulsifiants : lécithines [SOJA], vanilline. Sans gluten.';
+const wafer='Chocolat au LAIT_31,5%, sucre, huile de palme, farine de blé, noisettes 10,8%, lait écrémé en poudre 8,5%, lait en poudre 5,5%, chocolat noir 1,5%, cacao maigre, lécithines, carbonate acide de sodium, sel, vanilline.';
+
+test('Recettes complètes, traces et synonymes sans dépendance au code ni à la marque',()=>{
+  for(const [id,name,ingredients] of [
+    ['pain-mie-industriel-ble','Pain de mie 100% mie nature',bread],
+    ['tartiner-lactoserum','Autre marque',hazelnut],
+    ['kinder-bueno','Gaufrette fourrée',wafer],
+    ['kinder-bueno','Autre marque',wafer.replace('lécithines','E322')]
+  ]){
+    const text=ingredients+' Peut contenir des traces de soja.';
+    assert.deepEqual(scan(name,text).entrees,facts(id));
+    assert.equal(analyze(name,text).rang,'F');
+  }
+});
+test('Une recette modifiée, un emballage contradictoire ou un fourrage seul ne suffit pas',()=>{
+  for(const [n,i,l] of [
+    ['Pain de mie',bread.replace('sucre','miel')],['Pain de mie',bread,'Sans sucres ajoutés'],
+    ['Pain de mie',bread.replace('colza','olive')],['Pain de mie artisanal',bread],
+    ['Pâte à tartiner',hazelnut,'Sans huile de palme'],['Pâte à tartiner',hazelnut.replace('6,6','6,7')],
+    ['Chocolat blanc',hazelnut],['Gaufrette',wafer.replace('10,8','11')],['Biscuits fourrés',wafer],
+    ['Bonbons industriels','Sucre, gélatine, huile partiellement hydrogénée'],
+    ['Yaourt aux fruits industriel','Lait, sucre, arôme fraise, ferments'],
+    ['Chips de pomme de terre','Pommes de terre, huile de colza, protéine de lait, arôme']
+  ])assert.equal(analyze(n,i,'industrielle',l).rang,null,n);
+  const biscuit=analyze('Biscuits','Pâte à tartiner 40% ('+hazelnut+'), farine de blé, sucre.');
+  assert.equal(biscuit.etat,'methode-a-preciser');
+  assert.match(biscuit.question,/fourrage/);
+});
+test('Confirmer la fabrication quand la composition seule est insuffisante',()=>{
+  for(const [name,ingredients,id] of [
+    ['Bonbons','Sucre, gélatine, arôme','bonbons-industriels'],
+    ['Barre chocolatée','Chocolat au lait, sucre, caramel','barres-chocolatees'],
+    ['Chocolat blanc','Sucre, beurre de cacao, lait en poudre','chocolat-blanc'],
+    ['Poisson pané','Filets de colin, chapelure, huile','poisson-pane'],
+    ['Surimi','Chair de poisson, amidon de blé','surimi'],
+    ['Yaourt à la fraise','Lait, fraise, sucre, ferments lactiques','yaourt-fruits'],
+    ['Pain de mie','Farine de blé, levure, huile de tournesol, sucre, sel','pain-mie-industriel-ble']
+  ]){
+    assert.equal(analyze(name,ingredients).rang,null);
+    assert.deepEqual(analyze(name,ingredients).choices[0].entrees,facts(id),id);
+    assert.equal(analyze(name,ingredients,'industrielle').rang,cases.find(c=>c.id===id).attendu.rang);
+    assert.equal(analyze(name,ingredients,'inconnu').rang,null);
+  }
+});
+test('Chips en tranches et reconstituées, plafond le plus strict, pas de rang sans base',()=>{
+  const sliced='Pommes de terre, huile de tournesol, sel';
+  const paste='Flocons de pommes de terre, farine de maïs, huile de colza, sel';
+  assert.equal(analyze('Chips',sliced,'tranches').rang,'D');
+  assert.equal(analyze('Chips',paste,'pate').rang,'F');
+  assert.equal(analyze('Chips',paste,'tranches').rang,null);
+  assert.equal(analyze('Chips reconstituées',sliced,'tranches').rang,null);
+  const flags=analyze('Biscuits','Farine, arôme artificiel, sirop de glucose-fructose.');
+  assert.equal(flags.rang,null);
+  assert.equal(flags.ceiling.limit,'F');
+  assert.equal(analyze('Biscuits','Farine, sans colorants artificiels. Peut contenir du sirop de glucose-fructose.').ceiling,null);
+  assert.equal(analyze('Poisson pané industriel','Colin, panure, colorant artificiel').rang,'F');
+  for(const term of ['E282','propionate de calcium','E471','émulsifiant'])
+    assert.equal(analyze('Poisson pané industriel','Colin, panure, '+term).rang,null);
 });

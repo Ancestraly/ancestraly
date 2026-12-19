@@ -210,6 +210,7 @@ function analysisPanel(f){
    <div class="assessmentHead">${rank(rang||'?')}<div><h3>${title}</h3><small>${source}</small></div></div>
    ${details.map(t=>`<p>${escapeHTML(t)}</p>`).join('')}
    ${message&&!details.includes(message)?`<p class="missing">${escapeHTML(message)}</p>`:''}
+   ${result.ceiling?`<p class="limit"><strong>${escapeHTML(result.ceiling.label)}</strong> · Au mieux ${result.ceiling.limit} selon le barème. Le rang final reste ouvert.</p>`:''}
    ${result.answer?`<p>Ta précision · ${escapeHTML(result.answer)}</p><button class="text" data-action="clarify">Retirer ma précision</button>`:
      result.choices.length?`<div class="clarifications">${result.choices.map(x=>`<button data-action="clarify" data-value="${x.valeur}">${escapeHTML(x.libelle)}</button>`).join('')}</div><small>Facultatif · D’après ton emballage</small>`:''}
    ${indices.length?`<details><summary>Informations retenues ${icon('down')}</summary><ul>${indices.map(x=>`<li>${escapeHTML(x)}</li>`).join('')}</ul></details>`:''}
@@ -255,6 +256,7 @@ function codeEntry(){
  <p>Le code et la photo du produit sont recherchés sur Open Food Facts. Essaie un exemple.</p>
  <button class="sample" data-code="3228857000852">Pain de mie <small>3228857000852</small></button>
  <button class="sample" data-code="8076800195057">Spaghetti n°5 <small>8076800195057</small></button>
+ <button class="sample" data-code="80052760">Kinder Bueno <small>80052760</small></button>
  <button class="sample" data-code="3017620422003">Nutella <small>3017620422003</small></button>`);
  $('#ean').onsubmit=e=>{
    e.preventDefault();

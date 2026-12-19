@@ -114,7 +114,112 @@
 
   // La recette chiffrée permet de reconnaître le profil d'une pâte à
   // tartiner sans indexer un code ou une marque. Refuser les reformulations.
-  const spread=/^sucre huile de palme noisettes? 13% lait ecreme en poudre 8\.7% cacao maigre(?: en poudre)? 7\.4% emulsifiants? lecithines? (?:de )?soja vanilline$/;
+  const spread=/^sucre huile de palme noisettes? 13% lait ecreme en poudre 8\.7% cacao maigre(?: en poudre)? 7\.4% emulsifiants? (?:lecithines? (?:de )?soja|e ?322) vanilline(?: sans gluten)?$/;
+  // Comparer la recette entière. Un fourrage à l’intérieur d’un biscuit
+  // ne suffit jamais à reconnaître le produit fini.
+  const spreadVariant=/^sucre huile de palme noisettes? 13% cacao maigre(?: en poudre)? 7\.4% lait ecreme en poudre 6\.6% lactoserum en poudre emulsifiants? (?:lecithines? (?:de )?soja|e ?322) vanilline(?: sans gluten)?$/;
+  const wafer=/^chocolat au lait 31\.5% sucre huile de palme farine de ble noisettes? 10\.8% lait ecreme en poudre 8\.5% lait en poudre 5\.5% chocolat noir 1\.5% cacao maigre (?:emulsifiants? )?(?:lecithines?|e ?322) carbonate acide de sodium sel vanilline$/;
+  // Mentions explicites de la liste d'ingrédients. Le moteur reste seul
+  // responsable de l'effet d'un plafond ou d'un procédé sur la recette.
+  function modifiers(fiche){
+    if(!fiche?.external||!text(fiche.ingredients)||fiche.ingredients.length>=5000)return {};
+    const flags={};
+    const raw=fiche.ingredients.split(/\b(?:peut (?:aussi )?contenir|traces? de|may contain)\b/i)[0];
+    for(const part of raw.split(/[,;•\n.]/)){
+      const term=normalize(part);
+      if(/\b(?:sans|non|aucune?|ni|pas|no|not|without|free)\b/.test(term))continue;
+      if(/\bsirop de glucose fructose\b/.test(term))flags.siropGlucoseFructose=true;
+      if(/\baromes? artificiels?\b/.test(term))flags.aromeArtificiel=true;
+      if(/\bcolorants? artificiels?\b/.test(term))flags.colorantArtificiel=true;
+      if(/\bedulcorants? artificiels?\b/.test(term))flags.edulcorantArtificiel=true;
+      if(/\b(?:conservateurs?|propionate de calcium|e ?282)\b/.test(term))flags.conservateur=true;
+      if(/\b(?:emulsifiants?|lecithines?|e ?322|e ?471)\b/.test(term))flags.emulsifiants=true;
+    }
+    return flags;
+  }
+  function industrial(name,ingredients,labels){
+    const recipe=ingredients.replace(/ (?:peut contenir (?:des traces )?|traces de |may contain ).*$/,'');
+    const claims=name+' '+labels+' '+recipe;
+    const bread=/^(?:pains? de mie|100% mie)\b/.test(name);
+    const chips=/^chips(?: de pommes? de terre)?(?: nature| classiques?| salees?| au sel(?: de mer)?| industrielles?| reconstituees?| en tranches)*$/.test(name);
+    const candy=/^bonbons?(?: gelifies?| acidules?| aux fruits| industriels?)*$/.test(name);
+    const bar=/^barres? chocolatees?(?: industrielles?)?$/.test(name);
+    const white=/^(?:tablette de )?chocolat blanc(?: industriel)?$/.test(name);
+    const yogurt=/^yaourts? (?:aux fruits|aux fraises|a la fraise|a la peche|a l abricot)(?: sucres?| industriels?)*$/.test(name);
+    const fish=/^(?:poissons? panes?|filets? de poisson panes?)(?: industriels?)?$/.test(name);
+    const surimi=/^(?:batonnets? de )?surimi(?: industriel)?$/.test(name);
+    const isWafer=wafer.test(recipe);
+    const variant=spreadVariant.test(recipe);
+    if(/\bbiscuits?\b/.test(name)&&/\bpate a tartiner\b/.test(recipe))
+      return {...ask('Le fourrage est une partie du biscuit. Le barème du biscuit complet reste à préciser.'),etat:'methode-a-preciser'};
+    const originalSpread=spread.test(recipe);
+    if(!bread&&!chips&&!candy&&!bar&&!white&&!yogurt&&!fish&&!surimi&&!isWafer&&!variant&&!originalSpread)return;
+    const unresolved=question=>({...ask(question),etat:'methode-a-preciser'});
+    if(/\b(?:sans sucres?|sans ajout de sucres?|no added sugar|sugar free)\b/.test(claims)&&/\b(?:sucre|sirop de glucose)\b/.test(recipe)
+      || /\b(?:sans gluten|gluten free|no gluten)\b/.test(claims)&&/\b(?:ble|froment)\b/.test(recipe)
+      || /\b(?:sans huile de palme|sans palme|palm oil free|no palm oil)\b/.test(claims)&&/\bhuile de palme\b/.test(recipe)
+      || /\b(?:sans lait|vegan|vegetalien)\b/.test(claims)&&/\blait\b/.test(recipe))return conflict();
+    if(/\b(?:hydrogene[es]*|hydrogenation)\b/.test(recipe))return unresolved('Une matière grasse hydrogénée est mentionnée. Son effet sur la recette entière reste à préciser.');
+    if(isWafer||variant||originalSpread){
+      if(bread||chips||candy||bar||white||yogurt||fish||surimi)return conflict();
+      if(/\b(?:biscuits?|gateaux?|glaces?|cereales?|crepes?|croissants?|pains?|sans|boissons?|yaourt|tablette|vegan)\b/.test(name))return conflict();
+      if(isWafer){
+        if(/\b(?:pate a tartiner|chocolat blanc|confiture)\b/.test(name))return conflict();
+        return found({produit:'gaufrette-fourree-enrobee',chocolatLaitPourcent:31.5,noisettesPourcent:10.8,
+          sucreAjoute:true,huileDePalme:true,farineDeBle:true,laitEnPoudre:true,emulsifiants:true},
+          'Chocolat au lait 31,5 % et noisettes 10,8 %','Farine de blé, lait en poudre, lécithines et huile de palme');
+      }
+      if(/\b(?:gaufrettes?|barres?|chocolat noir|lait|fromage|huile|the|pomme|orange|jus)\b/.test(name))return conflict();
+      if(originalSpread)return found({produit:'pâte à tartiner',sucreAjoute:true,huileDePalme:true,noisettesPourcent:13,
+        laitEcremeEnPoudrePourcent:8.7,cacaoMaigrePourcent:7.4,emulsifiants:true,vanilline:true},
+        'Noisettes 13 %, lait en poudre 8,7 %, cacao maigre 7,4 %','Sucre, huile de palme, lécithines et vanilline');
+      return found({produit:'pâte à tartiner',sucreAjoute:true,huileDePalme:true,noisettesPourcent:13,
+        laitEcremeEnPoudrePourcent:6.6,lactoserum:true,cacaoMaigrePourcent:7.4,emulsifiants:true,vanilline:true},
+        'Noisettes 13 %, cacao maigre 7,4 %','Lait écrémé en poudre 6,6 % avec lactosérum','Sucre, huile de palme et lécithines');
+    }
+    const artisan=/\b(?:artisanal(?:e|es|s)?|fait maison|non industriel(?:le)?|sans fabrication industrielle|sans transformation industrielle|pas industriel(?:le)?)\b/.test(claims);
+    const factory=/\bindustriel(?:s|le|les)?\b/.test(name);
+    function confirm(entrees,indices,automatic=false){
+      if(artisan)return ask('Ce repère concerne la fabrication industrielle. Quelle fabrication indique l’emballage ?');
+      if(factory||automatic)return found(entrees,...indices);
+      return {...ask('Ce repère concerne les produits industriels. Peux-tu confirmer la fabrication de ce produit ?'),
+        indices,choix:[{valeur:'industrielle',libelle:'Confirmer la fabrication industrielle',entrees}]};
+    }
+    if(bread){
+      if(!/^farine de (?:ble|froment)\b/.test(recipe)||!/\bsucre\b/.test(recipe)||!/\bhuile de (?:colza|tournesol|soja)\b/.test(recipe)
+        ||!/\b(?:levure|levain)\b/.test(recipe)||/\b(?:fourre|sandwich|garni|chocolat|brioche|pepites|conservateur|emulsifiant)\b/.test(name+' '+recipe))
+        return unresolved('Seul le pain de mie industriel à la farine de blé, au sucre et à l’huile de graines a un repère pour cette recette.');
+      const profile=/^farine de ble 62\.5% eau sucre huile de colza sel levure vinaigre gluten de ble farine de feves arome contient alcool extrait d acerola$/.test(recipe);
+      return confirm({produit:'pain-de-mie',fabrication:'industrielle',farine:'blé',sucreAjoute:true,huile:'graines'},
+        ['Farine de blé en tête de liste','Sucre et huile de graines',profile?'Formulation complète du repère':'Levure ou levain'],profile);
+    }
+    if(chips){
+      const rebuilt=/^(?:pommes? de terre deshydratees?|flocons? de pommes? de terre|puree de pommes? de terre deshydratee)\b/.test(recipe);
+      const sliced=/^(?:tranches? de )?pommes? de terre(?: \d+(?:\.\d+)?%)? huile de (?:tournesol|colza|olive)(?: \d+(?:\.\d+)?%)?(?: sel(?: de mer)?(?: \d+(?:\.\d+)?%)?)?$/.test(recipe);
+      if(!sliced&&!(rebuilt&&/\b(?:farine|amidon|fecule)\b/.test(recipe)&&/\bhuiles?\b/.test(recipe)))return ask('La base est-elle faite de pommes de terre en tranches ou de flocons avec de la farine ou de l’amidon ?');
+      if(rebuilt&&/\btranches\b/.test(name)||sliced&&/\breconstituees\b/.test(name))return conflict();
+      const entrees={produit:'pomme-de-terre',forme:'chips-industrielles',reconstitue:rebuilt};
+      const indices=[rebuilt?'Base déshydratée avec farine ou amidon':'Pommes de terre, huile et éventuellement sel'];
+      if(artisan)return conflict();
+      if(factory&&(rebuilt||/\btranches\b/.test(claims)))return found(entrees,...indices);
+      return {...ask('Quelle fabrication confirme ton paquet de chips ?'),indices,choix:[{valeur:rebuilt?'pate':'tranches',
+        libelle:rebuilt?'Industrielles, pâte reconstituée':'Industrielles, tranches entières',entrees}]};
+    }
+    const sweet=/\b(?:sucre|sirop de glucose)\b/.test(recipe);
+    if(candy&&sweet&&/\b(?:gelatine|pectine|gelifiant|amidon|acidifiant|aromes?)\b/.test(recipe))
+      return confirm({produit:'bonbons',fabrication:'industrielle'},['Confiserie sucrée avec gélifiant, amidon, acidifiant ou arôme']);
+    if(bar&&sweet&&/\b(?:chocolat|cacao)\b/.test(recipe))
+      return confirm({produit:'barre chocolatée',fabrication:'industrielle'},['Barre de confiserie avec chocolat ou cacao et sucre']);
+    if(white&&sweet&&/\bbeurre de cacao\b/.test(recipe)&&/\blait\b/.test(recipe)&&!/\b(?:fourr|pate de cacao|noisette)/.test(recipe))
+      return confirm({produit:'chocolat',type:'blanc',fabrication:'industrielle'},['Chocolat blanc au beurre de cacao, lait et sucre']);
+    if(yogurt&&sweet&&/^lait\b/.test(recipe)&&/\bferments\b/.test(recipe)&&/\b(?:fruits?|fraises?|peches?|abricots?)\b/.test(recipe)&&!/\b(?:aromes?|soja|coco|amande|avoine)\b/.test(recipe))
+      return confirm({produit:'yaourt-aux-fruits',fabrication:'industrielle',sucreAjoute:true},['Lait, ferments, fruits et sucre ajouté']);
+    if(fish&&/\b(?:poisson|colin|cabillaud|merlu)\b/.test(recipe)&&/\b(?:panure|chapelure)\b/.test(recipe))
+      return confirm({produit:'poisson',preparation:'panure-industrielle'},['Poisson et panure déclarés']);
+    if(surimi&&/\bpoisson\b/.test(recipe)&&/\b(?:amidon|fecule|sorbitol)\b/.test(recipe))
+      return confirm({produit:'surimi',preparation:'industrielle'},['Préparation à base de poisson']);
+    return ask('La composition ne confirme pas le type de produit. Peux-tu vérifier la liste complète ?');
+  }
   function chocolate(name,ingredients) {
     const dark=name.match(/^(?:tablette (?:de )?)?chocolat noir (70|85|100)%(?: (?:de )?cacao)?$/);
     const milk=/^(?:tablette (?:de )?)?chocolat au lait(?: classique)?$/.test(name);
@@ -150,16 +255,8 @@
           entrees:{produit:'eau',potable:true,conditionnement:'bouteille',materiau}
         }))};
     }
-    if (/\b(?:pains? de mie|100 ?%? mie (?:nature|complet|sans croute))\b/.test(name)) {
-      return {...ask('Le barème du pain de mie reste à préciser. Tu peux déjà examiner les ingrédients et les procédés indiqués.'),etat:'methode-a-preciser'};
-    }
-    if (spread.test(ingredients)) {
-      if (/\b(?:sans|biscuits?|barres?|gateaux?|glaces?|gaufrettes?|vegan|veganes?|crepes?|croissants?|tablette|lait|fromage|yaourt|huile|the|pomme|orange|jus|chocolat noir)\b/.test(name)
-        || /\b(?:sans huile de palme|sans sucre|sans lait|vegan|vegetalien|palm oil free)\b/.test(labels)) return conflict();
-      return found({produit:'pâte à tartiner',sucreAjoute:true,huileDePalme:true,noisettesPourcent:13,
-        laitEcremeEnPoudrePourcent:8.7,cacaoMaigrePourcent:7.4,emulsifiants:true,vanilline:true},
-        'Noisettes 13 %, lait en poudre 8,7 %, cacao maigre 7,4 %','Sucre, huile de palme, lécithines et vanilline');
-    }
+    const complex=industrial(name,ingredients,labels);
+    if(complex)return complex;
     const fat=/^(?:graisse|huile)(?: vegetale)?(?: de (?:soja|palme|tournesol))? (partiellement |totalement |entierement )?hydrogenee$/;
     if (fat.test(name) && simple(ingredients)===name) {
       const qualifier=name.match(fat)[1];
@@ -170,7 +267,7 @@
       /^sucre huile de palme noisettes?\b/.test(ingredients) && /\bcacao\b/.test(ingredients)) {
       const milk=ingredients.match(/\blait ecreme en poudre (\d+(?:\.\d+)?)%/);
       if (milk && milk[1]!=='8.7' && /\blactoserum\b/.test(ingredients)) {
-        return {...ask('La recette indique '+milk[1].replace('.',',')+' % de lait écrémé en poudre et du lactosérum. Le repère prévoit 8,7 % et aucun lactosérum. Vérifie la recette de ton pot.'),
+        return {...ask('La recette indique '+milk[1].replace('.',',')+' % de lait écrémé en poudre et du lactosérum. Les repères couvrent 6,6 % avec lactosérum ou 8,7 % sans lactosérum. Vérifie aussi les autres proportions.'),
           indices:['Pâte à tartiner · recette différente du repère']};
       }
       return ask('Les proportions de noisettes, de lait en poudre et de cacao correspondent-elles à la recette de ton pot ?');
@@ -215,6 +312,14 @@
   }
   function extract(fiche) {
     const result=read(fiche);
+    const flags=modifiers(fiche);
+    if(Object.keys(flags).length){
+      result.mentions=flags;
+      for(const choice of result.choix||[])Object.assign(choice.entrees,flags);
+      // Les tablettes simples ont une liste fermée, lécithines incluses.
+      if(result.entrees&&(result.entrees.produit!=='chocolat'||result.entrees.type==='blanc'))
+        Object.assign(result.entrees,flags);
+    }
     // L'utilisateur peut uniquement compléter un fait absent parmi les choix
     // prévus pour la recette courante. Une réponse ne fournit jamais un rang.
     const e=result.entrees;

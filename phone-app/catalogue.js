@@ -62,7 +62,7 @@ function assessment(f){
   const result=inputs?gradingEngine.grade(inputs):{
     rang:null,etat:facts.etat||'donnee-manquante',raisons:[],question:facts.question
   };
-  return {...result,indices:facts.indices||[],avertissement:facts.avertissement,
+  return {...result,ceiling:!result.rang?gradingEngine.ceiling(facts.mentions):null,indices:facts.indices||[],avertissement:facts.avertissement,
     choices,answer:answer?.libelle,question:result.question||(!answer?facts.question:undefined)};
 }
 function foodRank(f){return assessment(f).rang||'?'}

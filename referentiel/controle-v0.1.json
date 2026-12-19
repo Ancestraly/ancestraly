@@ -597,6 +597,44 @@
       }
     },
     {
+      "id": "pain-mie-industriel-ble",
+      "libelle": "Pain de mie industriel au blé, sucre et huile de graines",
+      "source": "https://world.openfoodfacts.org/product/3228857000852",
+      "entrees": {
+        "produit": "pain-de-mie",
+        "fabrication": "industrielle",
+        "farine": "blé",
+        "sucreAjoute": true,
+        "huile": "graines"
+      },
+      "consultation": "2026-12-19",
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
+      "id": "tartiner-lactoserum",
+      "libelle": "Pâte à tartiner avec lait écrémé en poudre à 6,6 % et lactosérum",
+      "source": "https://world.openfoodfacts.org/product/3017620422003",
+      "entrees": {
+        "produit": "pâte à tartiner",
+        "sucreAjoute": true,
+        "huileDePalme": true,
+        "noisettesPourcent": 13,
+        "laitEcremeEnPoudrePourcent": 6.6,
+        "lactoserum": true,
+        "cacaoMaigrePourcent": 7.4,
+        "emulsifiants": true,
+        "vanilline": true
+      },
+      "consultation": "2026-12-19",
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
       "id": "bonbons-industriels",
       "libelle": "Bonbons industriels",
       "entrees": {

@@ -2,9 +2,13 @@
 
 Ce dossier accueille l’application mobile Ancestraly. Son objectif est de scanner un aliment, d’afficher son rang de S à Z et d’expliquer les critères qui ont conduit à ce classement.
 
-## Android V0.02
+## Android V0.03
 
-La V0.02 enrichit les fiches après le scan. Le numéro interne Android passe de 11 à 12. Le référentiel alimentaire garde sa propre version.
+La V0.03 reconnaît des recettes industrielles sur les fiches scannées et saisies. Le numéro interne Android passe de 12 à 13. Le référentiel alimentaire garde sa propre version.
+
+**Recette complète.** Le scanner compare les ingrédients et les proportions aux deux recettes de pâte à tartiner, à la gaufrette enrobée et au pain de mie de référence. Une marque, un code ou une garniture ne suffisent pas. Une variation peut laisser le classement en attente.
+
+**Fabrication à confirmer.** Pour les chips, les confiseries, le chocolat blanc, les yaourts aux fruits, le surimi, le poisson pané et certaines variantes de pain de mie, vérifier ce que dit le paquet avant de confirmer. Une confirmation reste locale et réversible. L’analyse peut aussi afficher un plafond sans donner de rang définitif. Les mentions d’additifs non arbitrés peuvent suspendre le calcul.
 
 Le [moteur local](grading.js) applique le [référentiel V0.1](../referentiel/README.md) aux caractéristiques du produit. Le calcul ignore marques et codes-barres. La V0.01 remplace les anciennes notes fictives sur 10 par sept rangs de préférence, S, A, B, C, D, F et Z. Le symbole « ? » indique une donnée manquante ou une règle encore ouverte. Les avertissements sanitaires restent indépendants du classement.
 
@@ -39,7 +43,7 @@ Le cache SQLite Android conserve au plus 200 réponses. Après 24 heures, une no
 3. [catalogue.js](catalogue.js) envoie les faits seuls au moteur et recalcule le rang à la lecture, y compris dans l’historique, les favoris et les comparaisons. Une précision facultative peut renseigner la bouteille d’une eau, l’écrémage d’un yaourt au lait cru ou le degré d’hydrogénation d’une matière grasse. La réponse est locale, réversible et retirée au changement de version ou de contenu de la fiche.
 4. La fiche donne le rang, ses raisons ou la question en suspens, les indices disponibles et la source. Vérifier la recette sur l’emballage. La lecture automatique du texte d’une photo d’étiquette reste à venir.
 
-Les 258 cas du référentiel servent de tests et restent hors de l’APK. Les quinze exemples utilisent le même moteur. Les lots fictifs de miel et d’œufs précisent désormais la production artisanale et la diversité de la ration. Les biscuits sans repère et les viandes ou poissons insuffisamment documentés restent en attente.
+Les 260 cas du référentiel servent de tests et restent hors de l’APK. Les quinze exemples utilisent le même moteur. Les lots fictifs de miel et d’œufs précisent désormais la production artisanale et la diversité de la ration. Les biscuits sans repère et les viandes ou poissons insuffisamment documentés restent en attente.
 
 ### Photo IA
 
@@ -59,7 +63,7 @@ Le fichier `zxing.js` est le fichier `package/umd/index.min.js` non modifié du 
 
 ### Construire l’APK de test
 
-Depuis ce dossier, sous Windows, lancer `python android/build.py`. Le script utilise le SDK Android et le JDK locaux, compile les ressources et l’activité, puis signe et vérifie `android/build/Ancestraly-0.02-debug.apk`. Il vérifie aussi que les fichiers embarqués sont identiques aux sources.
+Depuis ce dossier, sous Windows, lancer `python android/build.py`. Le script utilise le SDK Android et le JDK locaux, compile les ressources et l’activité, puis signe et vérifie `android/build/Ancestraly-0.03-debug.apk`. Il vérifie aussi que les fichiers embarqués sont identiques aux sources.
 
 Compilation vérifiée avec le JDK 21, la plateforme android-37.2 et les Build Tools 37.0.0. Les variables JAVA_HOME, ANDROID_HOME, ANDROID_PLATFORM et BUILD_TOOLS_VERSION permettent de préciser les chemins et versions. La clé locale de débogage dans android/build sert uniquement aux essais. Conserver cette clé pour les mises à jour locales. Ne jamais la publier.
 
@@ -69,7 +73,7 @@ Le thème par défaut de l’APK et de l’aperçu est le [rouge terre cuite](ht
 
 Lancer `node serve.cjs` depuis ce dossier avec Node 20 ou supérieur, puis ouvrir [Ancestraly](http://127.0.0.1:49177/#scanner). Le serveur écoute uniquement sur la boucle locale et garde les réponses en mémoire. La consultation externe nécessite ce serveur ou l’APK. Le navigateur doit autoriser la caméra pour la vidéo.
 
-1. Dans **Scanner → Saisir un code**, essayer le pain de mie `3228857000852` (photo, 11 ingrédients lors de la vérification, rang en attente), les spaghetti `8076800195057` puis la pâte à tartiner `3017620422003`. La recette observée des pâtes à la semoule de blé dur donne D. La fiche indiquant 6,6 % de lait en poudre et du lactosérum diffère du repère à 8,7 % et reste en attente. Les réponses externes peuvent évoluer.
+1. Dans **Scanner → Saisir un code**, essayer le pain de mie `3228857000852` (11 ingrédients, F), les spaghetti `8076800195057` (D), la gaufrette `80052760` (F) et la pâte à tartiner `3017620422003` (F avec la recette à 6,6 % de lait en poudre et lactosérum). Le biscuit fourré `8000500310427` reste en attente. Les réponses externes peuvent évoluer.
 2. Dans **Classement → Mes produits scannés**, comparer les fiches. Pour tester **Recos**, consulter le yaourt aux fruits de démonstration (D) et le comparer au yaourt nature (C).
 3. Dans **Recherche**, chercher **boeuf**, ouvrir la fiche et vérifier pourquoi son rang reste en attente.
 4. Tester le refus de caméra, la saisie erronée, le mode hors connexion et la reprise de la caméra après une pause.

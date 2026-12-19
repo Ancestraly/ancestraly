@@ -174,6 +174,12 @@
     sucreAjoute:true, huileDePalme:true, noisettesPourcent:13, laitEcremeEnPoudrePourcent:8.7,
     cacaoMaigrePourcent:7.4, emulsifiants:true, vanilline:true
   }, 'F', 'Pâte à tartiner sucrée avec huile de palme, lait en poudre, émulsifiants et vanilline.');
+  rule('pain-de-mie', {fabrication:'industrielle',farine:'blé',sucreAjoute:true,huile:'graines'}, 'F',
+    'Pain de mie industriel à la farine de blé, avec sucre ajouté et huile de graines.');
+  rule('pâte à tartiner', {
+    sucreAjoute:true, huileDePalme:true, noisettesPourcent:13, laitEcremeEnPoudrePourcent:6.6,
+    lactoserum:true, cacaoMaigrePourcent:7.4, emulsifiants:true, vanilline:true
+  }, 'F', 'Pâte à tartiner sucrée avec huile de palme, lait en poudre à 6,6 % et lactosérum.');
   rule('gaufrette-fourree-enrobee', {
     chocolatLaitPourcent:31.5, noisettesPourcent:10.8, sucreAjoute:true, huileDePalme:true,
     farineDeBle:true, laitEnPoudre:true, emulsifiants:true
@@ -228,6 +234,10 @@
     ['reconstitutionIndustrielle','F','Reconstitution industrielle'], ['edulcorantArtificiel','F','Édulcorant artificiel'],
     ['colorantArtificiel','F','Colorant artificiel'], ['siropGlucoseFructose','F','Sirop de glucose-fructose']
   ];
+  function ceiling(f) {
+    return ceilings.filter(([field])=>f?.[field]===true)
+      .reduce((current,[,limit,label])=>!current||scale.indexOf(limit)>scale.indexOf(current.limit)?{limit,label}:current,null);
+  }
   function adjust(f, base) {
     const raisons = [base.reason];
     let rang = base.rank;
@@ -295,6 +305,7 @@
 
     // Les faits absents peuvent donner lieu à une question, jamais à une
     // hypothèse de rang. Une information contradictoire élimine la règle.
+    if (f.produit==='pâte à tartiner' && f.laitEcremeEnPoudrePourcent===8.7 && f.lactoserum) return pending();
     const candidates = rules.get(f.produit) || [];
     let bestMissing = null;
     for (const base of candidates) {
@@ -312,7 +323,7 @@
     }
     return bestMissing ? missing(bestMissing[0][0]) : pending();
   }
-  const api = Object.freeze({grade});
+  const api = Object.freeze({grade,ceiling});
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else globalThis.AncestralyGrading = api;
 })();

@@ -221,7 +221,7 @@ test('Le changement de mode annule une analyse et ignore la photo en attente', a
   assert.equal(run('data.history.length'),0);
 });
 
-test('Pain de mie avec photo, traces séparées, aucun rang présumé et visuel filtré',async()=>{
+test('Pain de mie avec photo, traces séparées, formulation incomplète et visuel filtré',async()=>{
   const {run,element}=launch();
   run(`fetch=async()=>({ok:true,json:async()=>({source:'network',payload:{status:1,product:{
     code:'3228857000852',product_name_fr:'Pain de mie 100% mie nature',brands:'Harrys',quantity:'500g',
@@ -287,4 +287,22 @@ test('Une modification locale recalcule le rang et ne masque pas les autres mise
   run('actions.undoProduct()');
   assert.equal(run('foodRank(selected)'),'?' );
   assert.equal(run('selected.size'),'500 g');
+});
+
+test('Les chips changent de recette sans hériter de la confirmation du paquet précédent',async()=>{
+  const {run,element}=launch();
+  run(`let recette='Pommes de terre, huile de colza, sel';
+    fetch=async()=>({ok:true,json:async()=>({payload:{status:1,product:{
+      code:'96385074',product_name_fr:'Chips',ingredients_text_fr:recette}}})})`);
+  await run('lookup("96385074")');
+  assert.match(element('dialog').innerHTML,/tranches entières/);
+  run('actions.clarify({dataset:{value:"tranches"}})');
+  assert.equal(run('foodRank(selected)'),'D');
+  await run('recette="Flocons de pommes de terre, huile de colza, farine de riz";lookup("96385074",true)');
+  assert.equal(run('foodRank(selected)'),'?' );
+  assert.match(element('dialog').innerHTML,/pâte reconstituée/);
+  run('actions.clarify({dataset:{value:"pate"}})');
+  assert.equal(run('foodRank(selected)'),'F');
+  run('actions.clarify({dataset:{}})');
+  assert.equal(run('foodRank(selected)'),'?' );
 });

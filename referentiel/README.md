@@ -1,12 +1,12 @@
 # Référentiel alimentaire Ancestraly · V0.1
 
-**18 décembre 2026 · Édition de travail utilisée par la V0.02**
+**19 décembre 2026 · Édition de travail utilisée par la V0.03**
 
 Le rang indique à quel point l’aliment vendu correspond aux préférences d’Ancestraly. La question au rayon est simple. Qu’est-ce que j’achète, qu’est-ce qui explique son rang et quelle information pourrait le changer ?
 
-[Manifeste](../MANIFESTE.md) · [Cas de contrôle pour le futur moteur](controle-v0.1.json) · [Précautions et sources](#precautions)
+[Manifeste](../MANIFESTE.md) · [Cas de contrôle du moteur](controle-v0.1.json) · [Précautions et sources](#precautions)
 
-## Les 222 décisions de référence
+## Les 224 décisions de référence
 
 **Échelle de préférence Ancestraly, du rang le plus élevé au plus bas**
 
@@ -294,7 +294,7 @@ Le profil distingue la céréale, la forme vendue et le procédé. Le riz blanc 
 | Pain traditionnel au levain | C | Accord de principe | Vérifier le mode de fermentation et la recette. |
 | Baguette traditionnelle à la levure | D | Accord de principe | Distinguer le procédé de celui du pain au levain. |
 | Pain complet | D | Accord de principe | La combinaison farine complète et levain reste à examiner. |
-| Pain de mie industriel | F | Accord de principe | Vérifier la formulation. |
+| Pain de mie industriel au blé avec sucre et huile de graines | F | **Décidé** | [Recette témoin](https://world.openfoodfacts.org/product/3228857000852) avec farine de blé, sucre et huile de colza. Les autres pains restent à examiner séparément. |
 | Pâtes de blé simples, semoule de blé dur et eau | D | **Décidé** | Le blé comme base suffit pour ce cas, même sans autre ingrédient. |
 | Pâtes complètes | D | Accord de principe | Semoule complète de blé. |
 | Pâtes de riz, riz et eau | D | Accord de principe | Farine de riz et eau. |
@@ -474,6 +474,7 @@ Le traitement thermique considéré est celui effectué avant la vente. La menti
 | Chocolat au lait classique | D | **Décidé** | Tablette simple, sans fourrage. |
 | Chocolat blanc industriel | F | **Décidé** | Repère spécifique au blanc industriel. |
 | Nutella classique, cas de référence | F | **Décidé** | La [recette française du fabricant](https://www.nutella.com/fr/fr/produits/nutella) associe notamment sucre, huile de palme, noisettes, lait en poudre et cacao. |
+| Pâte à tartiner avec lait en poudre à 6,6 % et lactosérum | F | **Décidé** | [Variante observée](https://world.openfoodfacts.org/product/3017620422003) avec sucre, huile de palme, noisettes à 13 %, cacao maigre à 7,4 %, lécithines et vanilline. |
 | Kinder Bueno classique, cas de référence | F | **Décidé** | La [recette française du fabricant](https://www.kinder.com/fr/fr/kinder-bueno) associe notamment chocolat au lait, sucre, huile de palme, farine de blé et lait en poudre. Vérifier la recette du marché et du lot concernés. |
 | Bonbons industriels | F | **Décidé** | Le passage en Z est une piste à réexaminer. Le rang validé reste F. |
 | Barres chocolatées industrielles | F | **Décidé** | Barres de confiserie, à distinguer des tablettes simples. |
@@ -587,7 +588,7 @@ Un plafond seul ne suffit pas à attribuer un rang. Aucun cumul automatique vers
 
 ## Passage des anciennes notes aux rangs de la V0.01
 
-L’[application mobile](../phone-app/README.md) calcule les rangs sans note sur 10. Les [tests du moteur](../phone-app/grading.test.js) lui transmettent uniquement les caractéristiques de chaque produit, puis comparent séparément rangs, états et données manquantes aux 258 cas du référentiel. Les 222 décisions comprennent des repères communs à plusieurs cas. Les identifiants, marques et codes-barres restent hors du calcul.
+L’[application mobile](../phone-app/README.md) calcule les rangs sans note sur 10. Les [tests du moteur](../phone-app/grading.test.js) lui transmettent uniquement les caractéristiques de chaque produit, puis comparent séparément rangs, états et données manquantes aux 260 cas du référentiel. Les 224 décisions comprennent des repères communs à plusieurs cas. Les identifiants, marques et codes-barres restent hors du calcul.
 
 | Exemples fictifs | Ancienne démo | V0.01 |
 |---|---|---|
@@ -638,5 +639,7 @@ L’[extraction](../phone-app/food-facts.js) reconnaît une partie des formulati
 **V0.1 · Procédés et ingrédients.** Les 222 rangs individuels sont conservés. Trois cas distinguent découpe et épluchage avant la vente. Les effets du sel, des épices, des traitements thermiques, de la conserve et des ajouts sont documentés séparément des procédés encore à arbitrer.
 
 **V0.1 · Conditionnement, séchage et matières grasses.** La mise sous vide seule est neutre. Le séchage naturel coûte au plus un rang et le raffinage est fortement défavorisé selon la matière première. La graisse partiellement hydrogénée passe de F à Z. Les 221 autres décisions restent inchangées.
+
+**V0.1 · 19 décembre 2026.** Le pain de mie industriel au blé avec sucre et huile de graines passe de l’accord de principe à F confirmé pour la formulation examinée. La seconde recette de pâte à tartiner avec lactosérum rejoint la première en F. Une garniture ne suffit pas pour classer un biscuit. Le référentiel compte désormais 224 décisions et 260 cas de contrôle.
 
 Pour réviser la méthode, documenter le cas avant et après, les faits qui changent, l’arbitrage du fondateur et les impacts sur le classement et les alternatives. Conserver cette édition comme point de comparaison.
