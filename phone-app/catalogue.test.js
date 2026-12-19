@@ -2,7 +2,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {foods, grades, foodRank, assessment, findFoods, rawIds, rankedFoods, alternatives} = require('./catalogue.js');
 
-test('Rangs du catalogue V0.7 selon les faits, sans barème numérique', () => {
+test('Rangs du catalogue selon les faits, sans barème numérique', () => {
   assert.deepEqual(grades,['S','A','B','C','D','F','Z']);
   assert.equal(foods.length,15);
   assert.equal(new Set(foods.map(f=>f.id)).size,15);

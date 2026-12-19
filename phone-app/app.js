@@ -382,7 +382,7 @@ const actions={
  menu:()=>modal('Ancestraly',`<button class="sample" data-action="favorites">${icon('star')} Favoris ${icon('right')}</button>
  <button class="sample" data-action="method">${icon('info')} Barème ${icon('right')}</button>
  <button class="sample" data-action="guide">${icon('help')} Mode d’emploi ${icon('right')}</button>
- <p>Démo 0.7.0 · ${foods.length} fiches fictives<br>Les codes produits sont transmis à Open Food Facts.</p>`),
+ <p>Prototype V${Scan.version} · ${foods.length} fiches fictives<br>Les codes produits sont transmis à Open Food Facts.</p>`),
  back:mobileBack,
  like:()=>{
   const id=selected.id,was=data.likes.includes(id);
@@ -521,7 +521,7 @@ function profileScreen(){
  <div class="group">${item('forum','Mes discussions',mine,'data-action="mine"')}
  ${item('bookmark','Discussions enregistrées',local.pins.length,'data-action="pinned"')}</div>
  <div class="group">${item('info','Barème','','data-action="method"')}${item('help','Mode d’emploi','','data-action="guide"')}</div>
- <p class="caption">Ancestraly 0.7.0 · Catalogue mixte<br>Codes produits consultés via Open Food Facts.</p>`;
+  <p class="caption">Ancestraly V${Scan.version} · Catalogue mixte<br>Codes produits consultés via Open Food Facts.</p>`;
 }
 function postActions(p){
  const pinned=local.pins.includes(p.id);

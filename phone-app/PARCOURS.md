@@ -25,7 +25,7 @@ Les deux catalogues peuvent se recouper. Aucun écran de galerie n’est embarqu
 
 **Vrac et coupe.** L’orange se trouve par son nom. Pour l’entrecôte, la fiche indique la question à poser au boucher. Le rang reste en attente si le mode d’élevage est inconnu.
 
-**Calcul et fiabilité.** Les rangs de la V0.7 suivent le référentiel V0.1. Tester deux produits portant des noms différents et dont les caractéristiques retenues sont identiques. Ils doivent avoir le même rang.
+**Calcul et fiabilité.** Les rangs de la V0.01 suivent le référentiel V0.1. Tester deux produits portant des noms différents et dont les caractéristiques retenues sont identiques. Ils doivent avoir le même rang.
 
 **Comparaison.** Ouvrir le yaourt aux fruits puis comparer avec le yaourt nature. Vérifier les rangs D et C et la recommandation dans Recos. Comparer ensuite avec l’entrecôte pour contrôler la présentation d’un rang en attente.
 

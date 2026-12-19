@@ -4,6 +4,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
@@ -18,7 +19,8 @@ if not JDK or not PLATFORM.is_file() or not (TOOLS/'aapt2.exe').is_file():
 BIN = Path(JDK) / 'bin'
 ASSETS = ('index.html','app.js','style.css','miel.svg','contours.svg','grain.svg','logo.png','grading.js','food-facts.js','catalogue.js','aliments.js','zxing.js','scanner.js','vision.js','capture.js','LICENSE-ZXING','tf.js','vision.json','vision.bin','recognize.js','LICENSE-TF')
 KEY = BUILD / 'debug.jks'
-APK = BUILD / 'Ancestraly-0.7.0-debug.apk'
+VERSION = ET.parse(ROOT / 'AndroidManifest.xml').getroot().attrib['{http://schemas.android.com/apk/res/android}versionName']
+APK = BUILD / f'Ancestraly-{VERSION}-debug.apk'
 
 def run(*args):
     subprocess.run(list(map(str, args)), check=True, cwd=ROOT)

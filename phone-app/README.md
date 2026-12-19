@@ -2,9 +2,11 @@
 
 Ce dossier accueille l’application mobile Ancestraly. Son objectif est de scanner un aliment, d’afficher son rang de S à Z et d’expliquer les critères qui ont conduit à ce classement.
 
-## Android 0.7.0
+## Android V0.01
 
-Le [moteur local](grading.js) applique le [référentiel V0.1](../referentiel/README.md) aux caractéristiques du produit. Le calcul ignore marques et codes-barres. La V0.7 remplace les anciennes notes fictives sur 10 par sept rangs de préférence, S, A, B, C, D, F et Z. Le symbole « ? » indique une donnée manquante ou une règle encore ouverte. Les avertissements sanitaires restent indépendants du classement.
+Le prototype repart à **V0.01**. Les prochaines itérations suivent V0.02, V0.03, etc. Le numéro interne Android continue de croître pour les mises à jour. Le référentiel alimentaire garde sa propre version.
+
+Le [moteur local](grading.js) applique le [référentiel V0.1](../referentiel/README.md) aux caractéristiques du produit. Le calcul ignore marques et codes-barres. La V0.01 remplace les anciennes notes fictives sur 10 par sept rangs de préférence, S, A, B, C, D, F et Z. Le symbole « ? » indique une donnée manquante ou une règle encore ouverte. Les avertissements sanitaires restent indépendants du classement.
 
 L’application hybride embarque son interface mobile et ses quinze exemples dans une WebView Android. La barre du bas donne accès à cinq onglets.
 
@@ -51,13 +53,13 @@ Le fichier `zxing.js` est le fichier `package/umd/index.min.js` non modifié du 
 
 ### Construire l’APK de test
 
-Depuis ce dossier, sous Windows, lancer `python android/build.py`. Le script utilise le SDK Android et le JDK locaux, compile les ressources et l’activité, puis signe et vérifie `android/build/Ancestraly-0.7.0-debug.apk`. Il vérifie aussi que les fichiers embarqués sont identiques aux sources.
+Depuis ce dossier, sous Windows, lancer `python android/build.py`. Le script utilise le SDK Android et le JDK locaux, compile les ressources et l’activité, puis signe et vérifie `android/build/Ancestraly-0.01-debug.apk`. Il vérifie aussi que les fichiers embarqués sont identiques aux sources.
 
 Compilation vérifiée avec le JDK 21, la plateforme android-37.2 et les Build Tools 37.0.0. Les variables JAVA_HOME, ANDROID_HOME, ANDROID_PLATFORM et BUILD_TOOLS_VERSION permettent de préciser les chemins et versions. La clé locale de débogage dans android/build sert uniquement aux essais. Conserver cette clé pour les mises à jour locales. Ne jamais la publier.
 
 ## Aperçu mobile sans émulateur
 
-Pour comparer les couleurs sur le serveur local, ouvrir [terre cuite](http://127.0.0.1:49177/#accueil/braise), [orange brûlé](http://127.0.0.1:49177/#accueil/ocre) ou [vert](http://127.0.0.1:49177/#accueil/vert). Les aperçus ne modifient ni les notes ni le thème par défaut de l’APK.
+Le thème par défaut de l’APK et de l’aperçu est le [rouge terre cuite](http://127.0.0.1:49177/#accueil/braise). Les variantes [orange brûlé](http://127.0.0.1:49177/#accueil/ocre) et [vert](http://127.0.0.1:49177/#accueil/vert) restent disponibles pour comparaison. Les couleurs des rangs restent identiques.
 
 Lancer `node serve.cjs` depuis ce dossier avec Node 20 ou supérieur, puis ouvrir [Ancestraly](http://127.0.0.1:49177/#scanner). Le serveur écoute uniquement sur la boucle locale et garde les réponses en mémoire. La consultation externe nécessite ce serveur ou l’APK. Le navigateur doit autoriser la caméra pour la vidéo.
 

@@ -3,6 +3,15 @@ const test=require('node:test');
 const scan=require('./scanner.js');
 const z=require('./zxing.js');
 
+test('La version affichée et les deux clients Open Food Facts suivent le manifeste Android',()=>{
+ const read=name=>require('node:fs').readFileSync(require('node:path').join(__dirname,name),'utf8');
+ assert.match(scan.version,/^0\.\d{2}$/);
+ assert.ok(read('android/AndroidManifest.xml').includes('android:versionName="'+scan.version+'"'));
+ assert.ok(read('android/ProductLookup.java').includes('Ancestraly/'+scan.version+' '));
+ assert.ok(read('serve.cjs').includes('Scan.version'));
+ assert.ok(read('index.html').includes('<body data-palette="braise">'));
+});
+
 // Synthetic EAN-13, EAN-8 or UPC-A image with quiet zones and guard bars.
 function fixture(code,scale=4){
  const left=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];

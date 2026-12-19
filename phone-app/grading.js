@@ -1,4 +1,4 @@
-// Ancestraly V0.7 · Règles du référentiel alimentaire V0.1.
+// Ancestraly · Règles du référentiel alimentaire V0.1.
 // Entrée : faits vérifiés à l'achat. Les identifiants, marques et codes ne participent jamais au calcul.
 (function () {
   'use strict';

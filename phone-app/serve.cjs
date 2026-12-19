@@ -12,7 +12,7 @@ async function product(res,code,refresh){
   if(saved&&!refresh&&Date.now()-saved.at<86400000)return send('cache',saved.body);
   try{
     const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields='+Scan.fields,{
-      headers:{'User-Agent':'Ancestraly/0.7 (local preview; app.ancestraly.mobile)'},redirect:'error',signal:AbortSignal.timeout(9000)
+      headers:{'User-Agent':'Ancestraly/'+Scan.version+' (local preview; app.ancestraly.mobile)'},redirect:'error',signal:AbortSignal.timeout(9000)
     });
     if(![200,404].includes(r.status))throw Error('lookup');
     const body=await r.json();

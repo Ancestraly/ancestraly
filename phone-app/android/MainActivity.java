@@ -37,8 +37,9 @@ public final class MainActivity extends Activity {
         screen = new WebView(this);
         FrameLayout root = new FrameLayout(this);
         root.addView(screen);
-        screen.setBackgroundColor(Color.rgb(13,64,51));
-        getWindow().getDecorView().setBackgroundColor(Color.rgb(13,64,51));
+        int launchColor = Color.rgb(158,56,36);
+        screen.setBackgroundColor(launchColor);
+        getWindow().getDecorView().setBackgroundColor(launchColor);
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
             root.setOnApplyWindowInsetsListener((view, insets) -> {

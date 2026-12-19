@@ -1,6 +1,6 @@
 # Référentiel alimentaire Ancestraly · V0.1
 
-**18 décembre 2026 · Édition de travail utilisée par la V0.7**
+**18 décembre 2026 · Édition de travail utilisée par la V0.01**
 
 Le rang indique à quel point l’aliment vendu correspond aux préférences d’Ancestraly. La question au rayon est simple. Qu’est-ce que j’achète, qu’est-ce qui explique son rang et quelle information pourrait le changer ?
 
@@ -585,11 +585,11 @@ Un plafond seul ne suffit pas à attribuer un rang. Aucun cumul automatique vers
 - **Bien-être animal.** L’[Anses sur les critères d’évaluation](https://www.anses.fr/fr/actualite/bien-etre-animaux-quels-criteres-scientifiques-construire-etiquetage-produits) insiste sur les observations réalisées sur les animaux. Documenter les conditions de vie et les indicateurs disponibles en plus de la ration.
 - **Inspiration éditoriale.** [Dav Natur](https://www.youtube.com/@dav_natur) et [la vidéo discutée](https://www.youtube.com/watch?v=5TEVK9eNkOM) ont alimenté la réflexion du fondateur. Les rangs et arbitrages appartiennent à Ancestraly. Les sources sanitaires ci-dessus étayent les précautions, sans valider le classement.
 
-## Passage de la démo à la V0.7
+## Passage des anciennes notes aux rangs de la V0.01
 
 L’[application mobile](../phone-app/README.md) calcule les rangs sans note sur 10. Les [tests du moteur](../phone-app/grading.test.js) lui transmettent uniquement les caractéristiques de chaque produit, puis comparent séparément rangs, états et données manquantes aux 258 cas du référentiel. Les 222 décisions comprennent des repères communs à plusieurs cas. Les identifiants, marques et codes-barres restent hors du calcul.
 
-| Exemples fictifs | V0.6 | V0.7 |
+| Exemples fictifs | Ancienne démo | V0.01 |
 |---|---|---|
 | Yaourt nature au lait pasteurisé | B | C |
 | Yaourt aux fruits industriel sucré | C | D |
