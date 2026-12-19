@@ -1,10 +1,10 @@
 # Ancestraly mobile
 
-Ce dossier accueille l’application mobile Ancestraly. Son objectif est de scanner un aliment, d’afficher son rang et sa note sur 10, et d’expliquer les critères qui ont conduit à ce classement.
+Ce dossier accueille l’application mobile Ancestraly. Son objectif est de scanner un aliment, d’afficher son rang de S à Z et d’expliquer les critères qui ont conduit à ce classement.
 
-## Android 0.6.0
+## Android 0.7.0
 
-Les notes fictives de cette version utilisent la grille de démonstration. Le [référentiel alimentaire V0.1](../referentiel/README.md) prépare la V0.7 et recense les écarts connus, dont le yaourt nature au lait pasteurisé.
+Le [moteur local](grading.js) applique le [référentiel V0.1](../referentiel/README.md) aux caractéristiques du produit. Le calcul ignore marques et codes-barres. La V0.7 remplace les anciennes notes fictives sur 10 par sept rangs de préférence, S, A, B, C, D, F et Z. Le symbole « ? » indique une donnée manquante ou une règle encore ouverte. Les avertissements sanitaires restent indépendants du classement.
 
 L’application hybride embarque son interface mobile et ses quinze exemples dans une WebView Android. La barre du bas donne accès à cinq onglets.
 
@@ -16,7 +16,7 @@ L’application hybride embarque son interface mobile et ses quinze exemples dan
 
 La cloche en haut à droite ouvre les notifications locales et signale les entrées non lues. Elle inclut les alternatives disponibles après consultation d’un produit. Le forum et les notifications fonctionnent sur cet appareil uniquement, sans publication en ligne ni notification push.
 
-Les recos se limitent aux produits consultés qui ont une alternative mieux notée de la même famille dans la démo. Le classement propose des listes numérotées pour les produits emballés et une tier list pour huit aliments bruts. Chaque lot incomplet est affiché séparément.
+Les recos se limitent aux produits consultés qui ont une alternative mieux classée de la même famille dans la démo. « Mes produits scannés » regroupe les fiches Open Food Facts enregistrées, classées par rang. Les exemples emballés et la tier list de huit aliments bruts restent distincts. Chaque lot incomplet est affiché séparément.
 
 ### Lecture d’un produit
 
@@ -24,7 +24,14 @@ Le paquet `app.ancestraly.mobile` demande la caméra à l’activation. Les imag
 
 Seul le code validé est utilisé pour interroger [Open Food Facts](https://world.openfoodfacts.org/data) via HTTPS, avec un identifiant de l’application. Les images restent sur l’appareil. Les données produit proviennent de la communauté Open Food Facts (ODbL). Le cache SQLite Android conserve au plus 200 réponses. Après 24 heures, une nouvelle lecture tente une actualisation. « Actualiser la fiche » la force. En cas d’échec, une fiche enregistrée reste consultable. L’historique, les favoris et les corrections utilisent des copies locales des champs utiles, séparées des exemples. Un code absent de la base permet de proposer un brouillon local.
 
-Les fiches réelles restent sans note tant que les critères du barème ne sont pas documentés. Les quinze exemples et leurs sept codes fictifs restent séparés du catalogue externe. La lecture de texte sur les étiquettes reste à venir.
+### Du scan au rang
+
+1. [scanner.js](scanner.js) vérifie le code et normalise la fiche Open Food Facts. Les sept codes de démonstration restent réservés aux lots fictifs.
+2. [food-facts.js](food-facts.js) reconnaît certaines formulations françaises explicites, notamment pour les pâtes simples, les laitages, les huiles, les chocolats et certaines boissons. La couverture des étiquettes est plus étroite que celle des cas structurés. Une recette ambiguë, modifiée ou inconnue reste en attente.
+3. [catalogue.js](catalogue.js) envoie les faits seuls au moteur et recalcule le rang à la lecture, y compris dans l’historique, les favoris et les comparaisons. Une précision facultative peut renseigner la bouteille d’une eau, l’écrémage d’un yaourt au lait cru ou le degré d’hydrogénation d’une matière grasse. La réponse est locale, réversible et retirée au changement de version ou de contenu de la fiche.
+4. La fiche donne le rang, ses raisons ou la question en suspens, les indices disponibles et la source. Vérifier la recette sur l’emballage. La lecture automatique du texte d’une photo d’étiquette reste à venir.
+
+Les 258 cas du référentiel servent de tests et restent hors de l’APK. Les quinze exemples utilisent le même moteur. Les lots fictifs de miel et d’œufs précisent désormais la production artisanale et la diversité de la ration. Les biscuits sans repère et les viandes ou poissons insuffisamment documentés restent en attente.
 
 ### Photo IA
 
@@ -32,7 +39,7 @@ Dans **Scanner → Photo IA**, centrer un seul fruit ou légume, puis choisir **
 
 Le moteur propose au plus un aliment parmi les 22 entrées de [vision.js](vision.js). Il compare les 1 000 classes du modèle, y compris les objets non alimentaires. La première doit être prise en charge, atteindre 0,45 après softmax et dépasser la deuxième d’au moins 0,20. Ces seuils expérimentaux ne mesurent pas la fiabilité en conditions réelles. En cas de doute, réessayer ou choisir **Par nom**.
 
-Seule la fiche consultée rejoint l’historique. Confirmer une pomme ou la chercher par nom ouvre la même fiche générique. Une variété, la provenance, la composition et la note ne se déduisent pas de cette image. Les exemples notés restent distincts. **Documenter l’origine** crée un brouillon local.
+Seule la fiche consultée rejoint l’historique. Confirmer une pomme ou la chercher par nom ouvre la même fiche générique. Le rang éventuel s’applique à l’aliment entier et nature confirmé. La provenance, la variété et la maturité ne sont pas déduites de l’image. **Documenter l’origine** crée un brouillon local.
 
 #### Origine et reproduction du modèle
 
@@ -44,7 +51,7 @@ Le fichier `zxing.js` est le fichier `package/umd/index.min.js` non modifié du 
 
 ### Construire l’APK de test
 
-Depuis ce dossier, sous Windows, lancer `python android/build.py`. Le script utilise le SDK Android et le JDK locaux, compile les ressources et l’activité, puis signe et vérifie `android/build/Ancestraly-0.6.0-debug.apk`. Il vérifie aussi que les fichiers embarqués sont identiques aux sources.
+Depuis ce dossier, sous Windows, lancer `python android/build.py`. Le script utilise le SDK Android et le JDK locaux, compile les ressources et l’activité, puis signe et vérifie `android/build/Ancestraly-0.7.0-debug.apk`. Il vérifie aussi que les fichiers embarqués sont identiques aux sources.
 
 Compilation vérifiée avec le JDK 21, la plateforme android-37.2 et les Build Tools 37.0.0. Les variables JAVA_HOME, ANDROID_HOME, ANDROID_PLATFORM et BUILD_TOOLS_VERSION permettent de préciser les chemins et versions. La clé locale de débogage dans android/build sert uniquement aux essais. Conserver cette clé pour les mises à jour locales. Ne jamais la publier.
 
@@ -54,8 +61,8 @@ Pour comparer les couleurs sur le serveur local, ouvrir [terre cuite](http://127
 
 Lancer `node serve.cjs` depuis ce dossier avec Node 20 ou supérieur, puis ouvrir [Ancestraly](http://127.0.0.1:49177/#scanner). Le serveur écoute uniquement sur la boucle locale et garde les réponses en mémoire. La consultation externe nécessite ce serveur ou l’APK. Le navigateur doit autoriser la caméra pour la vidéo.
 
-1. Dans **Scanner**, saisir `3017620422003` ou importer une image de ce code. Vérifier la fiche et ses ingrédients, puis rescanner pour tester le cache.
-2. Dans **Classement**, choisir **Biscuits** et ouvrir les cookies. Dans **Recos**, comparer avec les sablés.
+1. Dans **Scanner → Saisir un code**, essayer les spaghetti `8076800195057` puis la pâte à tartiner `3017620422003`. La recette observée des pâtes à la semoule de blé dur donne D. La fiche indiquant 6,6 % de lait en poudre et du lactosérum diffère du repère à 8,7 % et reste en attente. Les réponses externes peuvent évoluer.
+2. Dans **Classement → Mes produits scannés**, comparer les deux fiches. Pour tester **Recos**, consulter le yaourt aux fruits de démonstration (D) et le comparer au yaourt nature (C).
 3. Dans **Recherche**, chercher **boeuf**, ouvrir la fiche et vérifier pourquoi son rang reste en attente.
 4. Tester le refus de caméra, la saisie erronée, le mode hors connexion et la reprise de la caméra après une pause.
 
@@ -65,5 +72,5 @@ L’historique, les favoris et les corrections en brouillon restent dans le stoc
 
 - [Parcours étudiés et vérifications à faire sur téléphone](PARCOURS.md)
 - [Manifeste](../MANIFESTE.md)
-- [Catalogue de démonstration et calcul](catalogue.js)
-- Tests du catalogue, du forum local et des notifications avec `node --test catalogue.test.js community.test.js scanner.test.js vision.test.js` dans ce dossier.
+- [Catalogue et analyse des fiches](catalogue.js)
+- Depuis ce dossier, lancer `node --test` pour vérifier le référentiel complet, l’extraction, le classement, le scanner, la vision et les parcours locaux.

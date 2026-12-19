@@ -4,7 +4,7 @@ const path = require('node:path');
 const host = '127.0.0.1';
 const port = 49177;
 const Scan = require('./scanner.js');
-const files = ['index.html','app.js','style.css','miel.svg','contours.svg','grain.svg','logo.png','catalogue.js','aliments.js','scanner.js','vision.js','capture.js','zxing.js','tf.js','vision.json','vision.bin','recognize.js'];
+const files = ['index.html','app.js','style.css','miel.svg','contours.svg','grain.svg','logo.png','grading.js','food-facts.js','catalogue.js','aliments.js','scanner.js','vision.js','capture.js','zxing.js','tf.js','vision.json','vision.bin','recognize.js'];
 const cache=new Map();
 async function product(res,code,refresh){
   const saved=cache.get(code);
@@ -12,7 +12,7 @@ async function product(res,code,refresh){
   if(saved&&!refresh&&Date.now()-saved.at<86400000)return send('cache',saved.body);
   try{
     const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields='+Scan.fields,{
-      headers:{'User-Agent':'Ancestraly/0.6 (local preview; app.ancestraly.mobile)'},redirect:'error',signal:AbortSignal.timeout(9000)
+      headers:{'User-Agent':'Ancestraly/0.7 (local preview; app.ancestraly.mobile)'},redirect:'error',signal:AbortSignal.timeout(9000)
     });
     if(![200,404].includes(r.status))throw Error('lookup');
     const body=await r.json();

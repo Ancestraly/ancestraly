@@ -1,33 +1,19 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {foods, score, findFoods, rawIds, rankedFoods, alternatives} = require('./catalogue.js');
+const {foods, grades, foodRank, assessment, findFoods, rawIds, rankedFoods, alternatives} = require('./catalogue.js');
 
-test('Les six rangs changent au seuil prévu', () => {
-  for (const [value, rank] of [[0,'F'],[2.9,'F'],[3,'D'],[4.9,'D'],[5,'C'],[6.4,'C'],[6.5,'B'],[7.9,'B'],[8,'A'],[8.9,'A'],[9,'S'],[10,'S']]) {
-    const points = [Math.min(value,4), Math.max(0, Math.min(3,value-4)), Math.max(0,value-7)];
-    assert.deepEqual(score(points),{total:value,rank});
-  }
-});
-
-test('Les valeurs hors barème sont refusées', () => {
-  for (const points of [[1,2],[-1,0,1],[5,1,1],[1,4,0],[1,2,4],[null,NaN,2],[4,'3',3]]) {
-    assert.throws(() => score(points),/hors barème/);
-  }
-});
-
-test('Une information manquante suspend le classement', () => {
-  for (const points of [[null,1,2],[4,null,3],[4,3,null]]) {
-    assert.deepEqual(score(points),{total:null,rank:'?'});
-  }
-});
-
-test('Le catalogue contient quinze fiches distinctes et expliquées', () => {
+test('Rangs du catalogue V0.7 selon les faits, sans barème numérique', () => {
+  assert.deepEqual(grades,['S','A','B','C','D','F','Z']);
   assert.equal(foods.length,15);
   assert.equal(new Set(foods.map(f=>f.id)).size,15);
+  const expected={miel:'S',orange:'S',boeuf:'?',yaourt:'C',choco:'D',fruit:'D',lait:'D',sable:'?',pomme:'A',avocat:'A',oeuf:'S',carotte:'A',saumon:'?',amandes:'D',biscuit:'?'};
   for (const f of foods) {
     assert.equal(f.notes.length,3);
     assert.ok(f.notes.every(Boolean) && f.source && f.why && f.trust);
-    assert.equal(score(f.points).rank,({miel:'A',orange:'S',boeuf:'?',yaourt:'B',choco:'C',fruit:'C',lait:'F',sable:'C',pomme:'A',avocat:'B',oeuf:'S',carotte:'S',saumon:'A',amandes:'B',biscuit:'D'})[f.id]);
+    assert.equal(foodRank(f),expected[f.id],f.id);
+    assert.ok(assessment(f).raisons.length>0);
+    assert.equal(foodRank({...f,id:'autre',name:'Autre',code:null}),expected[f.id]);
+    assert.ok(!('points' in f));
   }
 });
 
@@ -41,6 +27,15 @@ test('Chaque code fictif possède une clé EAN-13 correcte et retrouve un seul p
     assert.deepEqual(findFoods(foods, f.code),[f]);
   }
   assert.deepEqual(findFoods(foods,'0000000000000'),[]);
+});
+
+test('Les précisions de l’étiquette complètent uniquement les champs manquants',()=>{
+  const yogurt={external:true,name:'Yaourt nature',ingredients:'Lait cru et ferments lactiques'};
+  const fat={external:true,name:'Graisse hydrogénée',ingredients:'Graisse hydrogénée'};
+  assert.deepEqual([undefined,'entiere','demi-ecremee','ecremee','S'].map(precision=>foodRank({...yogurt,precision})),['?','A','B','C','?']);
+  assert.deepEqual([undefined,'partielle','totale'].map(precision=>foodRank({...fat,precision})),['?','Z','?']);
+  assert.equal(foodRank({...yogurt,ingredients:'Lait pasteurisé et ferments lactiques',precision:'entiere'}),'C');
+  assert.equal(foodRank({...fat,ingredients:'Graisse végétale',precision:'partielle',rang:'Z',entrees:{produit:'graisse',hydrogenation:'partielle'}}),'?');
 });
 
 test('La recherche accepte accents, ligatures et filtres sans code', () => {
@@ -57,13 +52,13 @@ test('La tier list ne mélange pas les aliments bruts et les produits emballés'
   const raw=rankedFoods(foods.filter(f=>rawIds.has(f.id)));
   assert.equal(raw.length,8);
   assert.ok(raw.every(f=>!f.code));
-  assert.equal(raw.at(-1).id,'boeuf');
-  assert.equal(raw[0].id,'oeuf');
+  assert.deepEqual(raw.slice(-2).map(f=>f.id),['boeuf','saumon']);
+  assert.deepEqual(raw.slice(0,2).map(f=>f.id),['orange','oeuf']);
   assert.equal(foods[0].id,'miel');
 });
 test('Les recos suivent les consultations et restent dans la même catégorie',()=>{
   const pairs=alternatives(['fruit','biscuit','lait','boeuf','orange','unknown','miel']);
-  assert.deepEqual(pairs.map(p=>p.to.id),['yaourt','sable','choco']);
-  assert.ok(pairs.every(({from,to})=>from.kind===to.kind&&score(from.points).total<score(to.points).total));
+  assert.deepEqual(pairs.map(p=>p.to.id),['yaourt']);
+  assert.ok(pairs.every(({from,to})=>from.kind===to.kind&&grades.indexOf(foodRank(from))>grades.indexOf(foodRank(to))));
   assert.deepEqual(alternatives([]),[]);
 });

@@ -96,7 +96,7 @@ public final class MainActivity extends Activity {
                     "GET".equals(req.getMethod()) && uri.getPath().matches("/product/[0-9]{8,13}"))
                     return products.get(uri.getLastPathSegment(),"refresh=1".equals(uri.getQuery()));
                 String file = uri.getLastPathSegment();
-                if (local(uri) && file != null && file.matches("[a-z]+\\.(html|js|css|png|svg|json|bin)")) {
+                if (local(uri) && file != null && file.matches("[a-z]+(?:-[a-z]+)*\\.(html|js|css|png|svg|json|bin)")) {
                     String mime = file.endsWith(".css") ? "text/css" : file.endsWith(".js") ? "text/javascript"
                         : file.endsWith(".json") ? "application/json" : file.endsWith(".bin") ? "application/octet-stream"
                         : file.endsWith(".svg") ? "image/svg+xml" : file.endsWith(".png") ? "image/png" : "text/html";

@@ -22,7 +22,7 @@ function launch(storage = new Map()) {
     localStorage: {getItem: k => storage.get(k), setItem: (k,v) => storage.set(k,v)}
   });
   const run = script => vm.runInContext(script,context);
-  for (const file of ['catalogue.js','aliments.js','scanner.js','vision.js','capture.js','app.js']) run(readFileSync(join(__dirname,file),'utf8'));
+  for (const file of ['grading.js','food-facts.js','catalogue.js','aliments.js','scanner.js','vision.js','capture.js','app.js']) run(readFileSync(join(__dirname,file),'utf8'));
   function submit(selector,values) {
     const elements = Object.fromEntries(Object.entries(values).map(([k,value]) => [k,{value}]));
     element(selector).onsubmit({preventDefault() {}, target: {elements}});
@@ -32,7 +32,7 @@ function launch(storage = new Map()) {
 
 test('L’accueil conserve ses quatre raccourcis et les découvertes après une consultation', () => {
   const {run} = launch();
-  for (const id of [null,'biscuit','orange','yaourt','miel']) {
+  for (const id of [null,'fruit','orange','yaourt','miel']) {
     if (id) run(`visit(get('${id}'))`);
     const home = run('homeScreen()');
     const links = [...home.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]);
@@ -74,6 +74,43 @@ test('Une absence confirmée ouvre la contribution sans inventer de fiche',async
   await run('lookup("96385074")');
   assert.match(element('dialog').innerHTML,/Proposer cet aliment/);
   assert.equal(run('data.history.length'),0);
+});
+
+test('Le même code produit est réévalué après actualisation et dans les listes',async()=>{
+  const {run,element}=launch();
+  run(`let composition='Semoule de BLÉ dur. Peut contenir des traces de SOJA et de MOUTARDE.';
+    fetch=async()=>({ok:true,json:async()=>({source:'network',payload:{status:1,product:{
+       code:'8076800195057',product_name_fr:'Spaghetti n°5',ingredients_text_fr:composition}}})})`);
+  await run('lookup("8076800195057")');
+  assert.match(element('dialog').innerHTML,/Rang D"/);
+  assert.match(element('dialog').innerHTML,/Semoule de blé dur/);
+  run('actions.like();location.hash="#classement/scans";navigate()');
+  assert.match(element('.list').innerHTML,/Rang D"/);
+  await run('composition="Semoule de blé dur, œufs";lookup("8076800195057",true)');
+  assert.match(element('dialog').innerHTML,/En attente/);
+  assert.doesNotMatch(element('.list').innerHTML,/Rang D"/);
+  assert.equal(run("data.likes.length"),1);
+});
+
+test('Une précision locale est réversible et expire si la fiche change',async()=>{
+  const storage=new Map(),{run,element}=launch(storage);
+  run(`let composition='Eau de source';
+    fetch=async()=>({ok:true,json:async()=>({source:'network',payload:{status:1,product:{
+      code:'3274080005003',product_name_fr:'Eau de source',ingredients_text:composition}}})})`);
+  await run('lookup("3274080005003")');
+  assert.match(element('dialog').innerHTML,/Bouteille en verre/);
+  assert.equal(run('foodRank(selected)'),'?' );
+  run('actions.clarify({dataset:{value:"verre"}})');
+  assert.match(element('.analysisPanel').outerHTML,/Rang A"/);
+  assert.equal(launch(storage).run('foodRank(get("off-3274080005003"))'),'A');
+  run('actions.clarify({dataset:{}})');
+  assert.equal(run('foodRank(selected)'),'?' );
+  run('actions.clarify({dataset:{value:"plastique"}})');
+  await run('lookup("3274080005003",true)');
+  assert.equal(run('foodRank(selected)'),'B');
+  await run('composition="Eau de source, arôme";lookup("3274080005003",true)');
+  assert.equal(run('selected.precision'),undefined);
+  assert.equal(run('foodRank(selected)'),'?' );
 });
 
 test('Le scanner est au centre et les thèmes suivis ouvrent les mêmes fils dans le forum', () => {
@@ -158,7 +195,8 @@ test('La confirmation ouvre la fiche générique sans inventer une variété ni 
   assert.doesNotMatch(element('dialog').innerHTML,/Gala|Score ancestral/);
   run('choose(get("raw-948"))');
   const confirmed=element('dialog').innerHTML;
-  assert.match(confirmed,/En attente/);
+  assert.match(confirmed,/Rang A"/);
+  assert.doesNotMatch(confirmed,/Gala|\/10/);
   run('actions.like()');
   const fresh=launch(storage);
   assert.equal(fresh.run('data.likes[0]'), 'raw-948');

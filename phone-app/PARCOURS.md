@@ -15,19 +15,19 @@ Les deux catalogues peuvent se recouper. Aucun écran de galerie n’est embarqu
 | Repère | Observation ou limite | Choix pour Ancestraly | Vérification |
 |---|---|---|---|
 | Premiers écrans, Lazyweb | Plusieurs écrans d’introduction précèdent l’utilisation | Ouvrir directement une fiche exemple. Garder l’aide dans « Mode d’emploi » | Comprendre le premier résultat sans créer de compte |
-| Scan, 0 min 43, capture 4 | Le résultat compact laisse voir le produit dans le viseur | Garder l’illustration, le rang, la note, une raison et la fiabilité ensemble | Utiliser les flèches puis le bouton code-barres. Essayer un code non répertorié |
-| Fiche, 0 min 53, capture 5 | Les points du bilan se déplient et un favori est proposé | Montrer le poids des critères, les explications, la source et la version du calcul. Garder le cœur accessible sur le résultat | Déplier « Transformation » sur le miel et vérifier le calcul de 8,5 sur 10 |
+| Scan, 0 min 43, capture 4 | Le résultat compact laisse voir le produit dans le viseur | Afficher le rang, une raison et la provenance des informations | Saisir un code puis essayer un code non répertorié |
+| Fiche, 0 min 53, capture 5 | Les points du bilan se déplient et un favori est proposé | Montrer les raisons du rang et la source. Garder le cœur accessible sur le résultat | Déplier « Informations retenues » sur les spaghetti et vérifier le rang D |
 | Offre, capture 6 | Une offre Premium est présentée | Reporter les choix commerciaux | L’analyse et la comparaison restent accessibles dans la démo |
-| Signalement, 2 min 01, capture 7 | L’utilisateur précise le type d’erreur | Associer un motif et une source au produit. Conserver un brouillon local | Recharger, relire et supprimer le brouillon. Le score reste inchangé |
+| Signalement, 2 min 01, capture 7 | L’utilisateur précise le type d’erreur | Associer un motif et une source au produit. Conserver un brouillon local | Recharger, relire et supprimer le brouillon. Le rang reste inchangé |
 | Historique, 2 min 59 | Le chapitre est identifié. Le détail des gestes reste à confirmer | Trier les fiches par consultation récente et séparer les favoris | Ouvrir deux fois le même aliment. Il ne doit apparaître qu’une fois |
 
 ## Trois choix propres à Ancestraly
 
-**Vrac et coupe.** L’orange se trouve par son nom. Pour l’entrecôte, la fiche indique la question à poser au boucher. Le mode d’élevage inconnu empêche d’afficher une note totale. Les points connus restent lisibles.
+**Vrac et coupe.** L’orange se trouve par son nom. Pour l’entrecôte, la fiche indique la question à poser au boucher. Le rang reste en attente si le mode d’élevage est inconnu.
 
-**Calcul et fiabilité.** Les trois critères totalisent dix points dans la démo 0.1. La confiance dans les sources figure à part. Les pondérations et les cas fictifs servent à tester la lisibilité. Une validation du référentiel reste nécessaire avant tout usage réel.
+**Calcul et fiabilité.** Les rangs de la V0.7 suivent le référentiel V0.1. Tester deux produits portant des noms différents et dont les caractéristiques retenues sont identiques. Ils doivent avoir le même rang.
 
-**Comparaison.** Choisir les cookies puis le chocolat noir pour voir d’où vient l’écart. Changer ensuite le second aliment pour l’entrecôte et vérifier que l’absence de donnée reste visible. Aucun produit n’est automatiquement recommandé.
+**Comparaison.** Ouvrir le yaourt aux fruits puis comparer avec le yaourt nature. Vérifier les rangs D et C et la recommandation dans Recos. Comparer ensuite avec l’entrecôte pour contrôler la présentation d’un rang en attente.
 
 ## À vérifier dès qu’un téléphone sera disponible
 

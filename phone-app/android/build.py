@@ -16,9 +16,9 @@ JDK = os.environ.get('JAVA_HOME') or next((p.parent.parent for p in
 if not JDK or not PLATFORM.is_file() or not (TOOLS/'aapt2.exe').is_file():
     raise SystemExit('Vérifier JAVA_HOME, ANDROID_HOME, ANDROID_PLATFORM et BUILD_TOOLS_VERSION.')
 BIN = Path(JDK) / 'bin'
-ASSETS = ('index.html','app.js','style.css','miel.svg','contours.svg','grain.svg','logo.png','catalogue.js','aliments.js','zxing.js','scanner.js','vision.js','capture.js','LICENSE-ZXING','tf.js','vision.json','vision.bin','recognize.js','LICENSE-TF')
+ASSETS = ('index.html','app.js','style.css','miel.svg','contours.svg','grain.svg','logo.png','grading.js','food-facts.js','catalogue.js','aliments.js','zxing.js','scanner.js','vision.js','capture.js','LICENSE-ZXING','tf.js','vision.json','vision.bin','recognize.js','LICENSE-TF')
 KEY = BUILD / 'debug.jks'
-APK = BUILD / 'Ancestraly-0.6.0-debug.apk'
+APK = BUILD / 'Ancestraly-0.7.0-debug.apk'
 
 def run(*args):
     subprocess.run(list(map(str, args)), check=True, cwd=ROOT)

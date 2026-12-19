@@ -1,6 +1,6 @@
 # Référentiel alimentaire Ancestraly · V0.1
 
-**18 décembre 2026 · Édition de travail pour préparer la V0.7**
+**18 décembre 2026 · Édition de travail utilisée par la V0.7**
 
 Le rang indique à quel point l’aliment vendu correspond aux préférences d’Ancestraly. La question au rayon est simple. Qu’est-ce que j’achète, qu’est-ce qui explique son rang et quelle information pourrait le changer ?
 
@@ -587,19 +587,21 @@ Un plafond seul ne suffit pas à attribuer un rang. Aucun cumul automatique vers
 
 ## Passage de la démo à la V0.7
 
-| Cas du [catalogue fictif de la V0.6](../phone-app/catalogue.js) | Comportement actuel | Cible ou question |
-|---|---|---|
-| Yaourt nature au lait pasteurisé | B, 7,5/10 | C. Définir les points du futur barème avant de publier une note chiffrée. |
-| Yaourt aux fruits | C, 5/10 | D pour la version industrielle sucrée. Vérifier le mode de fabrication et la recette avant de recalculer la recommandation. |
-| Entrecôte sans mode d’élevage | Rang en attente | Conserver l’attente. Distinguer une information absente d’un élevage de mauvaise qualité documenté. |
-| Orange Navel de démonstration | S, 9,5/10 | S confirmé pour l’orange entière. La note numérique reste à calibrer. |
-| Avocat Hass de démonstration | B, 7,5/10 | A pour l’avocat entier de référence. Examiner séparément les conditions de production du lot fictif. |
-| Carotte de démonstration | S, 9/10 | A pour la carotte entière dans le référentiel. Revoir la position de la carotte dans le classement des aliments bruts. |
-| Amandes de démonstration | B, 7,5/10 | D pour les amandes nature. Revoir la tier list des aliments bruts à la migration. |
-| Œuf fermier de démonstration | S, 10/10 | Le registre mentionne le pâturage. Vérifier la diversité de la ration ou la qualité de l’élevage fermier avant de reprendre le S. |
-| Saumon frais de démonstration | A, 8/10 | Vérifier les conditions d’élevage avant de retenir A ou B. La fraîcheur seule ne tranche pas. |
+L’[application mobile](../phone-app/README.md) calcule les rangs sans note sur 10. Les [tests du moteur](../phone-app/grading.test.js) lui transmettent uniquement les caractéristiques de chaque produit, puis comparent séparément rangs, états et données manquantes aux 258 cas du référentiel. Les 222 décisions comprennent des repères communs à plusieurs cas. Les identifiants, marques et codes-barres restent hors du calcul.
 
-La V0.1 est un cahier de référence. Les tests de la démo continuent de décrire la V0.6. Pour la V0.7, rejouer les cas de contrôle à partir de leurs caractéristiques, en masquant le rang attendu. Le calcul doit reproduire les 222 décisions, suspendre les cas incomplets et conserver les résultats lors d’une variation d’usage culinaire ou d’une surgélation sans ajout. Les identifiants des cas, noms de marque et codes-barres ne doivent servir ni de pondération ni de raccourci de notation.
+| Exemples fictifs | V0.6 | V0.7 |
+|---|---|---|
+| Yaourt nature au lait pasteurisé | B | C |
+| Yaourt aux fruits industriel sucré | C | D |
+| Entrecôte sans mode d’élevage | En attente | En attente |
+| Orange Navel entière | S | S |
+| Avocat Hass entier | B | A |
+| Carotte nature | S | A |
+| Amandes nature | B | D |
+| Œuf fermier au pâturage | S | S avec ration diversifiée explicitée dans le lot fictif |
+| Saumon frais d’élevage | A | En attente des conditions d’élevage |
+
+L’[extraction](../phone-app/food-facts.js) reconnaît une partie des formulations des fiches externes. La validation sur les cas structurés laisse à vérifier la capacité à reconnaître chaque recette sur les emballages réels.
 
 ### Historique des arbitrages
 
