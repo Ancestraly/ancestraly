@@ -1,0 +1,117 @@
+// Lecture de l’étiquette uniquement. Les rangs restent du ressort de grading.js.
+(() => {
+  'use strict';
+  const texte = valeur => typeof valeur === 'string' ? valeur : '';
+  const normalise = s => s.toLowerCase().replaceAll('œ', 'oe').normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+
+  // Seul le composant principal détermine la famille, jamais un sous-ingrédient.
+  const familles = [
+    [/^(?:noisettes?|hazelnuts?)\b/, 'Fruit à coque', 'La noisette apporte notamment des matières grasses.'],
+    [/^(?:cacao|cocoa powder)\b/, 'Cacao', 'Le cacao contribue au goût et à la couleur de la préparation.'],
+    [/^(?:farines? de (?:ble|froment|seigle|riz|mais)|wheat flour|rye flour)\b/, 'Farine', 'Farine de céréale obtenue par mouture du grain.'],
+    [/^farines? de (?:feves?|pois|lentilles?)\b/, 'Légumineuse', 'Farine obtenue à partir de graines de légumineuses.'],
+    [/^(?:vinaigre|vinegar)\b/, 'Condiment', 'Le vinaigre apporte de l’acidité à la préparation.'],
+    [/^extrait d acerola\b/, 'Extrait de fruit', 'L’acérola est un fruit. La recette en utilise un extrait.'],
+    [/^(?:huile de (?:palme|coco|olive|avocat)|palm oil)\b/, 'Lipides', 'Huile extraite d’un fruit. Le procédé d’extraction doit être vérifié séparément.'],
+    [/^(?:huiles? de (?:colza|soja|tournesol|sesame|lin|pepins de raisin)|(?:rapeseed|canola|sunflower) oil)\b/, 'Lipides', 'Huile issue de graines.'],
+    [/^(?:farines?|flours?|(?:whole )?wheat flour|rye flour)\b/, 'Farine', 'La farine provient de la mouture de grains ou de graines.'],
+    [/^(?:gluten|wheat gluten)\b/, 'Gluten', 'Le gluten donne de l’élasticité à la pâte.'],
+    [/^(?:levain|sourdough)\b/, 'Levain', 'Il sert à faire lever la pâte. La durée de fermentation reste inconnue.'],
+    [/^(?:levure chimique|poudres? a lever|raising agents?|baking powder)\b/, 'Levée', 'Cet agent aide la pâte à gonfler.'],
+    [/^(?:levure|yeast|baker s yeast)\b/, 'Levure', 'Elle aide la pâte à lever. La durée de fermentation reste inconnue.'],
+    [/^(?:eau|water)\b/, 'Eau', 'Sa présence dans la recette ne précise ni son origine ni son traitement.'],
+    [/^(?:sel|sea salt|salt)\b/, 'Sel', 'Le sel relève le goût et peut participer à la conservation.'],
+    [/^(?:sucres?|sugar|cane sugar|dextrose|saccharose|fructose|glucose|sirop de (?:glucose|fructose|sucre|canne)|(?:glucose|corn) syrup)\b/, 'Sucrant', 'Sucrant ajouté à la recette.'],
+    [/^(?:huiles?|matieres? grasses?|graisses?|(?:[a-z]+ ){0,4}oils?)\b/, 'Lipides', 'C’est une source de matière grasse. La mention d’une huile ne suffit pas à déduire son raffinage.'],
+    [/^(?:lait de (?:coco|soja|riz)|lait d (?:amandes?|avoine)|(?:soy|oat|almond|coconut) milk|beurre de (?:cacao|cacahuetes?|karite)|cocoa butter)\b/, 'Végétal', 'Ce composant est d’origine végétale.'],
+    [/^(?:lait|milk|(?:whole|skimmed) milk|beurre|butter|lactoserum|whey|fromage|yaourt|creme de lait)\b/, 'Laitier', 'Ce composant est issu du lait.'],
+    [/^(?:oeufs?|eggs?|jaune d oeuf|blanc d oeuf)\b/, 'Œuf', 'L’œuf peut servir de liant dans la recette.'],
+    [/^(?:amidon|starch|(?:corn|wheat|potato) starch)\b/, 'Amidon', 'L’amidon peut épaissir la préparation.'],
+    [/^(?:ble|avoine|seigle|orge|mais|riz|semoule de ble|wheat|oats?|rye)\b/, 'Céréale', 'Le grain de cette céréale fournit la base de cet ingrédient.'],
+    [/^(?:emulsifiants?|emulsifiers?|lecithines?|lecithin|e ?322|e ?471)\b/, 'Émulsifiant', 'Il aide les matières grasses et l’eau à rester mélangées.'],
+    [/^(?:conservateurs?|preservatives?|propionate de calcium|e ?282)\b/, 'Conservateur', 'Il sert à prolonger la conservation du produit.'],
+    [/^(?:aromes?|flavou?rings?|vanilline)\b/, 'Arôme', 'Ce composant apporte une saveur à la recette.'],
+    [/^(?:e ?\d{3,4}[a-z]?)\b/, 'Additif', 'Le numéro E identifie un additif. Sa fonction doit être vérifiée.']
+  ];
+
+  const traitements = [
+    [/\b(?:uht|ultra haute temperature)\b/, 'Traitement UHT'],
+    [/\b(?:pasteurise[es]*|pasteuri[sz]ed|pasteurisation)\b/, 'Pasteurisation'],
+    [/\b(?:partiellement hydrogene[es]*|partially hydrogenated|hydrogenation partielle)\b/, 'Hydrogénation partielle'],
+    [/\b(?:totalement hydrogene[es]*|fully hydrogenated|hydrogenation totale)\b/, 'Hydrogénation totale'],
+    [/\b(?:raffine[es]*|refined|raffinage)\b/, 'Raffinage'],
+    [/\b(?:surgele[es]*|surgelation|deep frozen)\b/, 'Surgélation'],
+    [/\b(?:sous vide|vacuum packed)\b/, 'Mise sous vide'],
+    [/\b(?:en poudre|powdered|milk powder)\b/, 'Forme en poudre'],
+    [/\b(?:fermente[es]*|fermented|fermentation)\b/, 'Fermentation'],
+    [/\b(?:seche[es]*|dried)\b/, 'Séchage']
+  ];
+
+  // Un seul parcours, même pour une liste très imbriquée ou mal refermée.
+  function decoupe(source) {
+    const morceaux = [];
+    let debut = 0, profondeur = 0;
+    for (let i = 0; i < source.length; i++) {
+      const c = source[i];
+      if ('([{'.includes(c)) profondeur++;
+      if (')]}'.includes(c) && profondeur) profondeur--;
+      if (profondeur || !',;•\n.'.includes(c)) continue;
+      if ((c === ',' || c === '.') && /\d/.test(source[i-1]) && /\d/.test(source[i+1])) continue;
+      morceaux.push(source.slice(debut, i));
+      debut = i + 1;
+    }
+    morceaux.push(source.slice(debut));
+    return morceaux.map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  }
+
+  function decrire(nom) {
+    const base = normalise(nom.split(/[(\[{]/, 1)[0].replace(/^\d+(?:[,.]\d+)?\s*%\s*/, ''));
+    const regle = familles.find(([motif]) => motif.test(base));
+    if (regle) return {nom, famille:regle[1], detail:regle[2]};
+    const ouverture = nom.search(/[(\[{]/);
+    if (ouverture >= 0 && /[,;]/.test(nom.slice(ouverture))) {
+      return {nom, famille:'Composé', detail:'Les composants indiqués entre parenthèses ou crochets font partie de cet ingrédient.'};
+    }
+    return {nom, famille:'À préciser', detail:'La fonction exacte de cet ingrédient reste à préciser.'};
+  }
+
+  function analyse(fiche) {
+    const ingredients = [], procedes = [];
+    const reperes = new Set();
+    const nettoyer = s => s.replaceAll('_', '').replace(/\bu\.h\.t\.?/gi, 'UHT');
+    function relever(indice) {
+      const mots = normalise(indice);
+      if (/\b(?:sans|non|pas|aucune?|ni|no|not|without|free)\b/.test(mots)) return;
+      for (const [motif, nom] of traitements) {
+        if (!reperes.has(nom) && motif.test(mots)) {
+          procedes.push({nom, indice});
+          reperes.add(nom);
+        }
+      }
+      const indetermine = 'Hydrogénation de type non précisé';
+      if (/\b(?:hydrogene[es]*|hydrogenated|hydrogenation)\b/.test(mots)
+          && !/\b(?:partiellement|totalement|partially|fully|partielle|totale)\b/.test(mots)
+          && !reperes.has(indetermine)) {
+        procedes.push({nom:indetermine, indice});
+        reperes.add(indetermine);
+      }
+    }
+    relever(nettoyer(texte(fiche?.name).slice(0, 240)));
+    const source = nettoyer(texte(fiche?.ingredients).slice(0, 5000))
+      .replace(/^\s*(?:ingr[ée]dients?|composition)\b\s*:?\s*/i, '').trim();
+    const avertissement = source.search(/\b(?:peut (?:aussi |[ée]galement )?contenir\b|(?:sans |aucune? |pas de )?traces? (?:[ée]ventuelles? )?(?:de\b|d['’]|of\b)|traces?\s*:|may (?:also )?contain\b)/i);
+    const traces = avertissement < 0 ? '' : source.slice(avertissement).trim();
+    const recette = avertissement < 0 ? source : source.slice(0, avertissement);
+    for (const morceau of decoupe(recette)) {
+      const mots = normalise(morceau);
+      if (!mots || /^(?:sans|aucune?|ni|dont sucres|contient des sucres naturellement|without|no|contains no|sugar free|preservative free)\b/.test(mots)) continue;
+      relever(morceau);
+      if (/^(?:(?:conditionne|emballe|mis) sous vide|vacuum packed|produit (?:pasteurise|surgele|fermente))\b/.test(mots)) continue;
+      ingredients.push(decrire(morceau));
+    }
+    return {ingredients, procedes, traces};
+  }
+  globalThis.AncestralyIngredients = {analyse};
+  if (typeof module !== 'undefined') module.exports = globalThis.AncestralyIngredients;
+})();

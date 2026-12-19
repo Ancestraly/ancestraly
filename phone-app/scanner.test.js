@@ -8,6 +8,7 @@ test('La version affichée et les deux clients Open Food Facts suivent le manife
  assert.match(scan.version,/^0\.\d{2}$/);
  assert.ok(read('android/AndroidManifest.xml').includes('android:versionName="'+scan.version+'"'));
  assert.ok(read('android/ProductLookup.java').includes('Ancestraly/'+scan.version+' '));
+ assert.ok(read('android/ProductLookup.java').includes('"'+scan.fields+'"'));
  assert.ok(read('serve.cjs').includes('Scan.version'));
  assert.ok(read('index.html').includes('<body data-palette="braise">'));
 });
@@ -51,8 +52,40 @@ test('Fiche attribuée au bon code, français prioritaire, aucune note inventée
  const raw={status:1,product:{code,product_name:'Original',product_name_fr:'Français',points:[4,3,3]}};
  assert.equal(scan.product(raw,code).name,'Français');
  assert.equal(scan.product(raw,code).points,undefined);
+ assert.equal(scan.product(raw,code).image,'');
+ assert.equal(scan.product(raw,code).imageThumb,'');
  assert.throws(()=>scan.product(raw,'96385074'));
  assert.equal(scan.product({status:0},code),null);
+});
+test('Les photos de face privilégient le français et gardent la même révision pour la vignette',()=>{
+ const code='3017620422003';
+ const path='https://images.openfoodfacts.org/images/products/301/762/042/2003/';
+ const image=path+'front_fr.25.400.jpg', thumb=path+'front_fr.25.200.jpg';
+ const product=fields=>scan.product({status:1,product:{code,...fields}},code);
+ const p=product({image_front_url:path+'front_en.12.400.jpg',image_front_small_url:path+'front_en.12.200.jpg',
+   selected_images:{front:{display:{fr:image},small:{fr:thumb}}}});
+ assert.equal(p.image,image);
+ assert.equal(p.imageThumb,thumb);
+ assert.equal(product({image_url:image,image_small_url:thumb}).imageThumb,thumb);
+ assert.equal(product({image_front_url:image,image_front_small_url:path+'front_fr.26.200.jpg'}).imageThumb,image);
+ assert.equal(product({image_front_url:'https://example.org/a.jpg',image_front_small_url:thumb}).image,thumb);
+ assert.equal(product({image_thumb_url:path+'front.20.100.jpg'}).image,path+'front.20.100.jpg');
+ assert.equal(product({image_front_url:image+'?track=1',selected_images:{front:{display:{fr:[]}}}}).image,'');
+});
+test('Seuls les JPEG de face OFF du bon code sont acceptés, y compris les GTIN courts',()=>{
+ const base='https://images.openfoodfacts.org/images/products/';
+ const photo=path=>base+path+'/front_fr.42.400.jpg';
+ for(const [code,path] of [['96385074','96385074'],['96385074','000/009/638/5074'],['036000291452','003/600/029/1452']]){
+   assert.equal(scan.safeImage(photo(path),code),photo(path));
+ }
+ const code='3017620422003', image=photo('301/762/042/2003');
+ for(const bad of [null,{},[],image+'#',image+'?x=1',image+'\n',photo('003/600/029/1452'),
+   image.replace('https','http'),image.replace('.org/','.org.example/'),image.replace('.org/','.org@example.org/'),
+   image.replace('/301/','/%2e%2e/301/'),image.replace('front','ingredients'),image.replace('400.jpg','full.jpg'),
+   image.replace('.jpg','.svg'),image.replace('301/762','30/1762')]){
+   assert.equal(scan.safeImage(bad,code),'');
+ }
+ assert.equal(scan.safeImage(photo('301/762/042/2004'),'3017620422004'),'');
 });
 test('Sans fournisseur, aucune photo ne part. Les suggestions IA exigent confirmation.',async()=>{
  await assert.rejects(scan.identify('mock'),/no-provider/);

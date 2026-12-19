@@ -93,6 +93,11 @@ public final class MainActivity extends Activity {
 
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
                 Uri uri = req.getUrl();
+                if (!req.isForMainFrame() && "GET".equals(req.getMethod()) &&
+                    "images.openfoodfacts.org".equals(uri.getAuthority())) {
+                    try { return products.photo(uri.toString()); }
+                    catch (IOException missing) { /* Fall through to the local 404. */ }
+                }
                 if ("https".equals(uri.getScheme()) && HOST.equals(uri.getAuthority()) &&
                     "GET".equals(req.getMethod()) && uri.getPath().matches("/product/[0-9]{8,13}"))
                     return products.get(uri.getLastPathSegment(),"refresh=1".equals(uri.getQuery()));
@@ -104,7 +109,7 @@ public final class MainActivity extends Activity {
                     try {
                         return new WebResourceResponse(mime, file.endsWith(".png") || file.endsWith(".bin") ? null : "UTF-8", 200, "OK",
                             Collections.singletonMap("Content-Security-Policy",
-                              "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"),
+                              "default-src 'self'; img-src 'self' https://images.openfoodfacts.org/images/products/; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"),
                             getAssets().open(file));
                     } catch (IOException missing) { /* Handle missing assets below. */ }
                 }

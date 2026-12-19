@@ -22,7 +22,7 @@ function launch(storage = new Map()) {
     localStorage: {getItem: k => storage.get(k), setItem: (k,v) => storage.set(k,v)}
   });
   const run = script => vm.runInContext(script,context);
-  for (const file of ['grading.js','food-facts.js','catalogue.js','aliments.js','scanner.js','vision.js','capture.js','app.js']) run(readFileSync(join(__dirname,file),'utf8'));
+  for (const file of ['grading.js','food-facts.js','catalogue.js','aliments.js','ingredients.js','scanner.js','vision.js','capture.js','app.js']) run(readFileSync(join(__dirname,file),'utf8'));
   function submit(selector,values) {
     const elements = Object.fromEntries(Object.entries(values).map(([k,value]) => [k,{value}]));
     element(selector).onsubmit({preventDefault() {}, target: {elements}});
@@ -219,4 +219,72 @@ test('Le changement de mode annule une analyse et ignore la photo en attente', a
   assert.equal(element('#scanTitle').textContent,'Scanner un produit');
   assert.equal(element('[data-action="searchFood"]').hidden,true);
   assert.equal(run('data.history.length'),0);
+});
+
+test('Pain de mie avec photo, traces séparées, aucun rang présumé et visuel filtré',async()=>{
+  const {run,element}=launch();
+  run(`fetch=async()=>({ok:true,json:async()=>({source:'network',payload:{status:1,product:{
+    code:'3228857000852',product_name_fr:'Pain de mie 100% mie nature',brands:'Harrys',quantity:'500g',
+    ingredients_text_fr:'Farine de BLÉ 62,5%, eau, sucre, huile de colza. Peut contenir du lait en poudre.',
+    image_front_url:'https://images.openfoodfacts.org/images/products/322/885/700/0852/front_fr.270.400.jpg'
+  }}})})`);
+  await run('lookup("3228857000852")');
+  const html=element('dialog').innerHTML;
+  assert.match(html,/front_fr\.270\.400\.jpg/);
+  assert.match(html,/Règle en attente/);
+  assert.match(html,/Harrys/);
+  assert.match(html,/500g/);
+  assert.match(html,/Ingrédients <span>4/);
+  assert.match(html,/class="traces">Peut contenir/);
+  assert.doesNotMatch(html,/Forme en poudre/);
+  assert.equal(run('foodRank(selected)'),'?' );
+  assert.doesNotMatch(run('selected.image=selected.imageThumb="https://invalid.invalid/track"; thumb(selected)'),/<img/);
+});
+
+test('Code absent, saisie privée, échappement, réouverture et récupération de la fiche publique',async()=>{
+  const storage=new Map();
+  const {run,submit,element}=launch(storage);
+  run('fetch=async()=>({ok:true,json:async()=>({payload:{status:0}})})');
+  await run('lookup("96385074")');
+  assert.match(element('dialog').innerHTML,/Créer ma fiche/);
+  run('actions.newProduct({dataset:{gtin:"96385074"}})');
+  submit('#productForm',{name:'Pain de mie <br>',kind:'" & <img>',size:'',ingredients:'Lait pasteurisé, <script>.'});
+  const html=element('dialog').innerHTML;
+  assert.doesNotMatch(html,/<script>|<img>|Open Food Facts/);
+  assert.match(html,/Pasteurisation/);
+  assert.match(html,/Fiche personnelle/);
+  const next=launch(storage);
+  next.run('fetch=async()=>{throw Error("offline")}');
+  await next.run('lookup("96385074")');
+  assert.match(next.element('dialog').innerHTML,/Pain de mie &lt;br&gt;/);
+  next.run(`fetch=async()=>({ok:true,json:async()=>({payload:{status:1,product:{
+    code:'96385074',product_name_fr:'Spaghetti',quantity:'250 g',ingredients_text_fr:'Semoule de BLÉ dur.'
+  }}})})`);
+  await next.run('lookup("96385074",true)');
+  assert.equal(next.run('selected.size'),'250 g');
+  assert.equal(next.run('selected.name'),'Pain de mie <br>');
+  assert.equal(next.run('data.history.length'),1);
+  next.run('actions.editProduct()');
+  assert.match(next.element('dialog').innerHTML,/Rétablir la fiche/);
+  next.run('actions.undoProduct()');
+  assert.equal(next.run('selected.name'),'Spaghetti');
+  assert.equal(next.run('foodRank(selected)'),'D');
+});
+
+test('Une modification locale recalcule le rang et ne masque pas les autres mises à jour',async()=>{
+  const {run,submit}=launch();
+  run(`let quantite='250 g';
+    fetch=async()=>({ok:true,json:async()=>({payload:{status:1,product:{code:'8076800195057',
+      product_name_fr:'Spaghetti',brands:'Test',quantity:quantite,ingredients_text_fr:''}}})})`);
+  await run('lookup("8076800195057")');
+  assert.equal(run('foodRank(selected)'),'?' );
+  run('actions.editProduct()');
+  submit('#productForm',{name:'Spaghetti',kind:'Test',size:'250 g',ingredients:'Semoule de blé dur.'});
+  assert.equal(run('foodRank(selected)'),'D');
+  await run('quantite="500 g";lookup("8076800195057",true)');
+  assert.equal(run('selected.size'),'500 g');
+  assert.equal(run('foodRank(selected)'),'D');
+  run('actions.undoProduct()');
+  assert.equal(run('foodRank(selected)'),'?' );
+  assert.equal(run('selected.size'),'500 g');
 });

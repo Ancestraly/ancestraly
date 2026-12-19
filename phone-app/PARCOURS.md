@@ -25,9 +25,15 @@ Les deux catalogues peuvent se recouper. Aucun écran de galerie n’est embarqu
 
 **Vrac et coupe.** L’orange se trouve par son nom. Pour l’entrecôte, la fiche indique la question à poser au boucher. Le rang reste en attente si le mode d’élevage est inconnu.
 
-**Calcul et fiabilité.** Les rangs de la V0.01 suivent le référentiel V0.1. Tester deux produits portant des noms différents et dont les caractéristiques retenues sont identiques. Ils doivent avoir le même rang.
+**Calcul et fiabilité.** Les rangs de la V0.02 suivent le référentiel V0.1. Tester deux produits portant des noms différents et dont les caractéristiques retenues sont identiques. Ils doivent avoir le même rang.
 
 **Comparaison.** Ouvrir le yaourt aux fruits puis comparer avec le yaourt nature. Vérifier les rangs D et C et la recommandation dans Recos. Comparer ensuite avec l’entrecôte pour contrôler la présentation d’un rang en attente.
+
+## Fiches V0.02
+
+- Dans **Scanner → Saisir un code**, choisir le pain de mie puis lancer la recherche. Vérifier la marque, le format, la photo disponible, le nombre d’ingrédients et la séparation des traces. La règle reste en attente.
+- Modifier la quantité, enregistrer puis actualiser. La quantité personnelle doit rester visible. Rétablir les données Open Food Facts depuis le formulaire et vérifier le retour à la quantité publique.
+- Hors connexion, consulter une fiche déjà ouverte et créer une fiche personnelle pour un autre code valide. Vérifier l’historique après redémarrage.
 
 ## À vérifier dès qu’un téléphone sera disponible
 

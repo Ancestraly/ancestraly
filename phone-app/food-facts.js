@@ -150,6 +150,9 @@
           entrees:{produit:'eau',potable:true,conditionnement:'bouteille',materiau}
         }))};
     }
+    if (/\b(?:pains? de mie|100 ?%? mie (?:nature|complet|sans croute))\b/.test(name)) {
+      return {...ask('Le barème du pain de mie reste à préciser. Tu peux déjà examiner les ingrédients et les procédés indiqués.'),etat:'methode-a-preciser'};
+    }
     if (spread.test(ingredients)) {
       if (/\b(?:sans|biscuits?|barres?|gateaux?|glaces?|gaufrettes?|vegan|veganes?|crepes?|croissants?|tablette|lait|fromage|yaourt|huile|the|pomme|orange|jus|chocolat noir)\b/.test(name)
         || /\b(?:sans huile de palme|sans sucre|sans lait|vegan|vegetalien|palm oil free)\b/.test(labels)) return conflict();

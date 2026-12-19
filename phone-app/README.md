@@ -2,9 +2,9 @@
 
 Ce dossier accueille l’application mobile Ancestraly. Son objectif est de scanner un aliment, d’afficher son rang de S à Z et d’expliquer les critères qui ont conduit à ce classement.
 
-## Android V0.01
+## Android V0.02
 
-Le prototype repart à **V0.01**. Les prochaines itérations suivent V0.02, V0.03, etc. Le numéro interne Android continue de croître pour les mises à jour. Le référentiel alimentaire garde sa propre version.
+La V0.02 enrichit les fiches après le scan. Le numéro interne Android passe de 11 à 12. Le référentiel alimentaire garde sa propre version.
 
 Le [moteur local](grading.js) applique le [référentiel V0.1](../referentiel/README.md) aux caractéristiques du produit. Le calcul ignore marques et codes-barres. La V0.01 remplace les anciennes notes fictives sur 10 par sept rangs de préférence, S, A, B, C, D, F et Z. Le symbole « ? » indique une donnée manquante ou une règle encore ouverte. Les avertissements sanitaires restent indépendants du classement.
 
@@ -24,7 +24,13 @@ Les recos se limitent aux produits consultés qui ont une alternative mieux clas
 
 Le paquet `app.ancestraly.mobile` demande la caméra à l’activation. Les images sont décodées par [ZXing](https://github.com/zxing-js/library) 0.23.0 dans la WebView. Le lecteur vidéo attend deux détections consécutives du même numéro. Le sélecteur système permet de choisir une photo sans donner accès à toute la galerie. La caméra s’arrête à la fermeture de l’écran, lors d’une pause ou dès qu’une fiche s’ouvre.
 
-Seul le code validé est utilisé pour interroger [Open Food Facts](https://world.openfoodfacts.org/data) via HTTPS, avec un identifiant de l’application. Les images restent sur l’appareil. Les données produit proviennent de la communauté Open Food Facts (ODbL). Le cache SQLite Android conserve au plus 200 réponses. Après 24 heures, une nouvelle lecture tente une actualisation. « Actualiser la fiche » la force. En cas d’échec, une fiche enregistrée reste consultable. L’historique, les favoris et les corrections utilisent des copies locales des champs utiles, séparées des exemples. Un code absent de la base permet de proposer un brouillon local.
+L’application interroge [Open Food Facts](https://world.openfoodfacts.org/data) avec le code validé et un identifiant d’application via HTTPS. Elle télécharge la photo de face si elle est disponible. La caméra et les photos importées restent locales. Les données proviennent des contributeurs Open Food Facts (ODbL), les visuels sont sous [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Le scanner vérifie le domaine, le chemin et le code du produit. Android garde les photos en mémoire dans la limite de 3 Mio. Hors connexion, la fiche reste lisible même si la photo manque.
+
+Le cache SQLite Android conserve au plus 200 réponses. Après 24 heures, une nouvelle lecture tente une actualisation. « Actualiser la fiche » la force. En cas d’échec, une fiche enregistrée reste consultable. L’historique, les favoris et les corrections utilisent des copies locales des champs utiles, séparées des exemples. Un code absent ou un échec réseau permet de créer une fiche personnelle. Le brouillon de contribution reste une action distincte.
+
+**Compléter ou modifier** permet de saisir le nom, la marque, le format et les ingrédients. Chaque modification relance l’analyse. Une actualisation conserve les champs modifiés et récupère les autres. Pour annuler, ouvrir **Modifier → Rétablir la fiche Open Food Facts** après réception d’une fiche publique. Les saisies sont privées et suivent la fiche locale. La retirer de l’historique, des favoris et des brouillons liés supprime aussi les saisies.
+
+[ingredients.js](ingredients.js) lit le texte disponible, garde les sous-ingrédients groupés et distingue les traces. Il indique les procédés reconnus et cite les mentions associées. Ce lexique partiel français et anglais ne garantit ni l’exhaustivité des allergènes ni celle des procédés. La liste originale reste consultable.
 
 ### Du scan au rang
 
@@ -53,7 +59,7 @@ Le fichier `zxing.js` est le fichier `package/umd/index.min.js` non modifié du 
 
 ### Construire l’APK de test
 
-Depuis ce dossier, sous Windows, lancer `python android/build.py`. Le script utilise le SDK Android et le JDK locaux, compile les ressources et l’activité, puis signe et vérifie `android/build/Ancestraly-0.01-debug.apk`. Il vérifie aussi que les fichiers embarqués sont identiques aux sources.
+Depuis ce dossier, sous Windows, lancer `python android/build.py`. Le script utilise le SDK Android et le JDK locaux, compile les ressources et l’activité, puis signe et vérifie `android/build/Ancestraly-0.02-debug.apk`. Il vérifie aussi que les fichiers embarqués sont identiques aux sources.
 
 Compilation vérifiée avec le JDK 21, la plateforme android-37.2 et les Build Tools 37.0.0. Les variables JAVA_HOME, ANDROID_HOME, ANDROID_PLATFORM et BUILD_TOOLS_VERSION permettent de préciser les chemins et versions. La clé locale de débogage dans android/build sert uniquement aux essais. Conserver cette clé pour les mises à jour locales. Ne jamais la publier.
 
@@ -63,8 +69,8 @@ Le thème par défaut de l’APK et de l’aperçu est le [rouge terre cuite](ht
 
 Lancer `node serve.cjs` depuis ce dossier avec Node 20 ou supérieur, puis ouvrir [Ancestraly](http://127.0.0.1:49177/#scanner). Le serveur écoute uniquement sur la boucle locale et garde les réponses en mémoire. La consultation externe nécessite ce serveur ou l’APK. Le navigateur doit autoriser la caméra pour la vidéo.
 
-1. Dans **Scanner → Saisir un code**, essayer les spaghetti `8076800195057` puis la pâte à tartiner `3017620422003`. La recette observée des pâtes à la semoule de blé dur donne D. La fiche indiquant 6,6 % de lait en poudre et du lactosérum diffère du repère à 8,7 % et reste en attente. Les réponses externes peuvent évoluer.
-2. Dans **Classement → Mes produits scannés**, comparer les deux fiches. Pour tester **Recos**, consulter le yaourt aux fruits de démonstration (D) et le comparer au yaourt nature (C).
+1. Dans **Scanner → Saisir un code**, essayer le pain de mie `3228857000852` (photo, 11 ingrédients lors de la vérification, rang en attente), les spaghetti `8076800195057` puis la pâte à tartiner `3017620422003`. La recette observée des pâtes à la semoule de blé dur donne D. La fiche indiquant 6,6 % de lait en poudre et du lactosérum diffère du repère à 8,7 % et reste en attente. Les réponses externes peuvent évoluer.
+2. Dans **Classement → Mes produits scannés**, comparer les fiches. Pour tester **Recos**, consulter le yaourt aux fruits de démonstration (D) et le comparer au yaourt nature (C).
 3. Dans **Recherche**, chercher **boeuf**, ouvrir la fiche et vérifier pourquoi son rang reste en attente.
 4. Tester le refus de caméra, la saisie erronée, le mode hors connexion et la reprise de la caméra après une pause.
 

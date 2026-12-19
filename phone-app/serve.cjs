@@ -4,7 +4,7 @@ const path = require('node:path');
 const host = '127.0.0.1';
 const port = 49177;
 const Scan = require('./scanner.js');
-const files = ['index.html','app.js','style.css','miel.svg','contours.svg','grain.svg','logo.png','grading.js','food-facts.js','catalogue.js','aliments.js','scanner.js','vision.js','capture.js','zxing.js','tf.js','vision.json','vision.bin','recognize.js'];
+const files = ['index.html','app.js','style.css','miel.svg','contours.svg','grain.svg','logo.png','grading.js','food-facts.js','catalogue.js','aliments.js','scanner.js','ingredients.js','vision.js','capture.js','zxing.js','tf.js','vision.json','vision.bin','recognize.js'];
 const cache=new Map();
 async function product(res,code,refresh){
   const saved=cache.get(code);
@@ -38,7 +38,8 @@ http.createServer((req,res) => {
     res.writeHead(200, {
       'Content-Type': types[path.extname(name)] + (name.endsWith('.png') || name.endsWith('.bin') ? '' : '; charset=utf-8'),
       'Cache-Control': 'no-store',
-      'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+      'Referrer-Policy': 'no-referrer',
+      'Content-Security-Policy': "default-src 'self'; img-src 'self' https://images.openfoodfacts.org/images/products/; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
     });
     res.end(body);
   });

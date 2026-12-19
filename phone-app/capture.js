@@ -34,7 +34,7 @@ const capture=(()=>{
    $('[data-action="coverage"]').hidden=!food;
    $('#aim').innerHTML=icon(food?'leaf':'barcode');
    $('.privacy').textContent=food?'Analyse locale. L’appli ne conserve aucune photo.':
-     'Images traitées sur cet appareil. Seul le code est transmis à Open Food Facts.';
+     'Tes photos restent ici. Le code donne accès à la fiche et à sa photo sur Open Food Facts.';
  }
  function identify(pixels){
    return new Promise((resolve,reject)=>{
