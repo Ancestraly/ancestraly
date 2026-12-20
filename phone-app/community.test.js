@@ -23,7 +23,7 @@ function launch(storage = new Map()) {
     localStorage: {getItem: k => storage.get(k), setItem: (k,v) => storage.set(k,v)}
   });
   const run = script => vm.runInContext(script,context);
-  for (const file of ['grading.js','food-facts.js','library.js','catalogue.js','aliments.js','ingredients.js','scanner.js','vision.js','label-text.js','label-reader.js','capture.js','app.js']) run(readFileSync(join(__dirname,file),'utf8'));
+  for (const file of ['grading.js','food-facts.js','recipe-ai.js','library.js','catalogue.js','aliments.js','ingredients.js','scanner.js','vision.js','label-text.js','label-reader.js','capture.js','app.js']) run(readFileSync(join(__dirname,file),'utf8'));
   function submit(selector,values) {
     const elements = Object.fromEntries(Object.entries(values).map(([k,value]) => [k,{value}]));
     element(selector).onsubmit({preventDefault() {}, target: {elements}});
@@ -546,4 +546,31 @@ test('La confirmation du lait est locale, réversible et invalidée par une nouv
   await run('tags=[];lookup("96385074",true)');
   assert.equal(run('foodRank(selected)'),'?' );
   assert.equal(run('selected.precision'),undefined);
+});
+
+test('Le modèle local propose une lecture vérifiable sans écrire de rang ni de suggestion dans la fiche',()=>{
+  const storage=new Map(),{run,element,submit}=launch(storage);
+  run('editProduct("")');
+  submit('#productForm',{name:'Raviolis ricotta',kind:'Test',size:'',ingredients:'Pâte (semoule de blé dur, eau, œufs), farce (fromage, épinards, sel). Peut contenir du soja.'});
+  const html=element('dialog').innerHTML;
+  assert.match(html,/Lecture IA · sur cet appareil/);
+  assert.match(html,/Pâtes farcies/);
+  assert.match(html,/<mark>farce<\/mark>/i);
+  assert.doesNotMatch(html,/<mark>soja<\/mark>/);
+  assert.equal(run('foodRank(selected)'),'?' );
+  assert.doesNotMatch(storage.get('ancestraly-demo-v1'),/Pâtes farcies|recipeHint|evidence/);
+  run('actions.editProduct()');
+  submit('#productForm',{name:'Spaghetti',kind:'Test',size:'',ingredients:'Semoule de blé dur'});
+  assert.equal(run('foodRank(selected)'),'D');
+  assert.doesNotMatch(element('dialog').innerHTML,/Lecture IA/);
+});
+
+test('Les indices locaux échappent le texte et ne suppriment jamais la précaution',()=>{
+  const {run}=launch();
+  const panel=run(`hintPanel({ingredients:"<script>texte</script> œufs"},{label:"<img>",explanation:"a & b",evidence:["œufs"]})`);
+  assert.doesNotMatch(panel,/<img>|<script>/);
+  assert.match(panel,/&lt;img&gt;|&lt;script&gt;/);
+  assert.match(panel,/<mark>œufs<\/mark>/);
+  const html=run(`analysisPanel({external:true,name:"Raviolis",ingredients:"Semoule de blé dur, œufs, farce au fromage au lait cru"})`);
+  assert.match(html,/Précaution sanitaire/);
 });

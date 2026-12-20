@@ -2,12 +2,20 @@
 
 Ce dossier accueille l’application mobile Ancestraly. Son objectif est de scanner un aliment, d’afficher son rang de S à Z et d’expliquer les critères qui ont conduit à ce classement.
 
-## Android V0.08
+## Android V0.09
+
+**Lecture IA** aide à interpréter une recette complexe sur l’appareil. Sur une fiche sans rang ni choix de confirmation, le modèle propose une hypothèse uniquement si elle concorde avec la famille du produit. **Voir les indices** surligne les mots qui la motivent. La suggestion est recalculée après modification des ingrédients. Elle ne modifie ni la composition, ni le rang, ni les recommandations. Les photos et le texte des ingrédients ne sont pas envoyés à un service d’IA.
+
+Pour essayer hors ligne, ouvrir **Recherche → Mes fiches → Créer une fiche**. Saisir « Raviolis aux épinards » et « Pâte (semoule de blé dur, eau, œufs), farce (fromage, épinards, sel) ». La fiche propose « Pâtes farcies ? » et conserve le rang en attente.
+
+Le [modèle de lecture](recipe-ai.js) est généré par `node tools/train_recipe.cjs`. Les [résultats sur 500 produits](COUVERTURE-V0.09.md) distinguent les nouveaux classements, les précisions possibles et les simples suggestions.
+
+### Analyse du produit
 
 **Scanner → Code-barres** ou **Recherche → Mes fiches → Créer une fiche** ouvre une analyse du produit vendu. La fiche indique la famille proposée, la confiance dans la correspondance avec le référentiel et les éléments retenus. Les recettes simples couvrent notamment davantage de formats de pâtes, de conserves de poisson, de pains de mie, d’huiles et de laitages. Les variantes sans règle restent en attente.
 
 - **Confiance forte** indique que les mentions de la fiche permettent au moteur de choisir une règle. La qualité des données saisies reste à vérifier sur l’emballage.
-- **Confiance modérée** indique que le procédé de conservation du poisson s’appuie aussi sur la catégorie collaborative. Le nom, le poisson et le liquide de couverture doivent concorder.
+- **Confiance modérée** indique que la lecture de la recette s’appuie aussi sur la catégorie collaborative, par exemple pour la mise en conserve. Le nom, le poisson et le liquide de couverture doivent concorder.
 - **À confirmer** invite à préciser un fait, par exemple le traitement du lait ou le type de jus. **Avec ta précision** indique que le rang utilise cette réponse locale et réversible.
 - **Confiance indéterminée** laisse le rang ouvert. Aucun pourcentage de certitude n’est calculé.
 
@@ -33,7 +41,7 @@ La V0.05 explique la recette et propose des alternatives à partir de l’histor
 
 Les listes courtes reconnues incluent désormais le skyr nature, le fromage blanc nature, le beurre de crème pasteurisée, plusieurs compotes de fruit seul, des tubercules, des pâtes de lentilles, des légumineuses, des graines, des fruits à coque, des purées, des sucres et des sirops. La liste doit correspondre à un cas connu. La lecture française des étiquettes reste partielle.
 
-L’application lit les ingrédients d’une photo en français. La caméra Photo s’ouvre en plein écran et la capture correspond au cadrage visible. Le mode Code-barres conserve son viseur compact. Le numéro interne Android passe à 20.
+L’application lit les ingrédients d’une photo en français. La caméra Photo s’ouvre en plein écran et la capture correspond au cadrage visible. Le mode Code-barres conserve son viseur compact. Le numéro interne Android passe à 21.
 
 **Recette complète.** Le scanner compare les ingrédients et les proportions aux deux recettes de pâte à tartiner, à la gaufrette enrobée et au pain de mie de référence. Une marque, un code ou une garniture ne suffisent pas. Une variation peut laisser le classement en attente.
 
@@ -131,7 +139,7 @@ Le fichier `zxing.js` est le fichier `package/umd/index.min.js` non modifié du 
 
 ### Construire l’APK de test
 
-Depuis ce dossier, sous Windows, lancer `python android/build.py`. Le script utilise le SDK Android et le JDK locaux, compile les ressources et l’activité, puis signe et vérifie `android/build/Ancestraly-0.08-debug.apk`. Il vérifie aussi que les fichiers embarqués sont identiques aux sources.
+Depuis ce dossier, sous Windows, lancer `python android/build.py`. Le script utilise le SDK Android et le JDK locaux, compile les ressources et l’activité, puis signe et vérifie `android/build/Ancestraly-0.09-debug.apk`. Il vérifie aussi que les fichiers embarqués sont identiques aux sources.
 
 Compilation vérifiée avec le JDK 21, la plateforme android-37.2 et les Build Tools 37.0.0. Les variables JAVA_HOME, ANDROID_HOME, ANDROID_PLATFORM et BUILD_TOOLS_VERSION permettent de préciser les chemins et versions. La clé locale de débogage dans android/build sert uniquement aux essais. Conserver cette clé pour les mises à jour locales. Ne jamais la publier.
 

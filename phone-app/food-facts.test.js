@@ -321,3 +321,64 @@ test('Jus et huiles distinguent la préparation confirmée et les variantes hors
   assert.equal(analyze('Huile de colza','Huile de colza','raffinage-industriel').rang,'F');
   assert.equal(analyze('Huile d’olive vierge extra bouteille 1L','Huile d’olive extra vierge, origine Espagne').rang,'B');
 });
+
+test('Lecture de formats et variantes simples sans généraliser à la recette enrichie',()=>{
+  for(const [name,recipe,rank] of [
+    ['Capellini 500g EU','Semoule de BLÉ dur. Peut contenir des traces de soja.','D'],
+    ['Filets de sardine en conserve au naturel','Filets de sardines (Poisson - Sardina pilchardus), eau, sel.','B'],
+    ['Sardines en conserve à l’huile de tournesol','Sardines, huile de tournesol, sel. Zone de pêche FAO : océan Atlantique Nord et Centre-Est.','C'],
+    ['Skyr','Lait écrémé, ferments lactiques, enzyme coagulante d’origine microbienne','C'],
+    ['Coconut oil','Huile de noix de coco raffinée','C'],
+    ['Aceite de oliva virgen extra','Huile d’olive','B'],
+    ['Huile vierge extra biologique','Huile d’olive vierge extra bio','B']
+  ]){
+    assert.equal(analyze(name,recipe).rang,rank,name);
+    assert.equal(analyze(name,recipe+', sucre').rang,null,name);
+  }
+  expectUnknown('Huile vierge extra biologique','Huile de tournesol');
+  expectUnknown('Coconut oil','Huile de noix raffinée');
+  expectUnknown('Filets de sardine en conserve','Filets de sardines, huile de tournesol, citron, sel');
+  expectUnknown('Sardines à la tomate','Sardines, concentré de tomate, huile de tournesol, sel');
+  expectUnknown('Avoines','Semoule de blé dur');
+  assert.equal(assessment({external:true,name:'Avoines',ingredients:'Semoule de blé dur',categories:['en:dry-pastas']}).confidence,'indirect');
+});
+test('Pressé ne veut pas dire fraîchement pressé',()=>{
+  for(const [name,recipe] of [
+    ['100% oranges pressées sans pulpe format familial 1,5 L','Jus d’orange'],
+    ['Jus de citron de Sicile','Jus de citron issu de l’agriculture biologique'],
+    ['Pamplemousses roses','Jus de pamplemousses roses'],
+    ['Jus frais clémentines pressées','Jus de clémentines']
+  ]){
+    assert.equal(analyze(name,recipe).rang,null);
+    assert.equal(analyze(name,recipe,'presse').rang,'B');
+    assert.equal(analyze(name,recipe,'jus-pasteurise').rang,'C');
+    assert.equal(analyze(name,recipe+', vitamine C','presse').rang,null);
+  }
+});
+test('La lecture IA exige une famille compatible et laisse la décision au moteur',()=>{
+  const {recipeHint}=require('./catalogue.js');
+  const f={external:true,name:'Raviolis',ingredients:'Pâte (semoule de blé dur, eau, œufs), farce (fromage, épinards, sel)'};
+  const a=assessment(f);
+  assert.equal(a.rang,null);
+  assert.equal(recipeHint(f,a).label,'Pâtes farcies');
+  assert.deepEqual(assessment(f),a);
+  for(const override of [{family:'Fromages'},{family:undefined},{choices:[{}]},{rang:'A'},{inputs:{}}])
+    assert.equal(recipeHint(f,{...a,...override}),null);
+  assert.equal(recipeHint({...f,ingredients:f.ingredients+' سكر'},a),null);
+});
+
+test('Sardines à l’huile d’olive, la variante simple reste distincte des sauces et du tournesol',()=>{
+  const name='Sardines à l’huile d’olive';
+  const base='Sardines (Sardina pilchardus), huile d’olive vierge extra 29%, sel';
+  const plain=analyze(name,base);
+  assert.equal(plain.variant,'sardines-olive');
+  assert.equal(plain.rang,null);
+  assert.equal(plain.etat,'methode-a-preciser');
+  assert.match(plain.question,/barème/);
+  for(const other of [base+', citron',base+', huile de tournesol',base+', tomates',base.replace('Sardines','Sardines frites')]){
+    assert.equal(analyze(name,other).variant,undefined);
+    assert.equal(analyze(name,other).rang,null);
+  }
+  assert.equal(analyze('Sardines au naturel',base).variant,undefined);
+  assert.equal(analyze('Sardines en conserve','Sardines, huile de tournesol, sel').rang,'C');
+});

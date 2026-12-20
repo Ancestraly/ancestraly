@@ -101,10 +101,15 @@
   }
   function oilFacts(name,ingredients,labels) {
     const tidy=s=>simple(s
+      .replace(/\bnoix de coco\b/g,'coco')
       .replace(/^huiles? (?:d )?olives?\b/,'huile d olive').replace(/\bvierges extra\b/,'vierge extra')
       .replace(/ (?:ingredient )?issue? de l agriculture biologique\b/,'')
       .replace(/ (?:origine |d )?(?:espagne|italie|france|ue|grece|tunisie|portugal)$/,'')
       .replace(/ (?:extraite a froid|premiere pression a froid|de categorie superieure(?: obtenue directement des olives et uniquement par des procedes mecaniques)?)$/,''));
+    // La qualité et la matière première restent obligatoires pour une huile vierge extra.
+    if(/^huile (?:vierge extra|extra vierge)(?: biologique| bio)?$/.test(name)&&
+       /^huile d olive (?:vierge extra|extra vierge)(?: bio| biologique)?$/.test(tidy(ingredients)))
+      name='huile d olive vierge extra';
     const n=oil(tidy(name).replace(/ (?:bouteille|classico|intense|douce|fruitee?|delicato|vivace|non filtree|(?:sans|zero) residus? de pesticides?)$/,'')), i=oil(tidy(ingredients));
     if (!n || !i || n.source!==i.source || (n.quality && i.quality && n.quality!==i.quality)) return conflict();
     const matierePremiere=n.source, quality=n.quality || i.quality;
@@ -367,7 +372,7 @@
     const n=plain(name),i=plain(ingredients).replace(/ferments lactiques lait$/,'ferments lactiques');
     if (/^(?:skyr(?: nature| nature 0%| 0%)?|fromage blanc nature)$/.test(n)){
       if (/\b(?:vegan|vegetalien|sans lait|aromatise|sucre ajoute)\b/.test(labels)
-        || !/^lait(?: de vache)?(?: entier| demi ecreme| ecreme)?(?: pasteurise)? (?:et )?ferments(?: lactiques)?(?: presure)?$/.test(i)) return conflict();
+        || !/^lait(?: de vache)?(?: entier| demi ecreme| ecreme)?(?: pasteurise)? (?:et )?ferments(?: lactiques)?(?: presure| enzyme coagulante d origine microbienne(?: selon approvisionnement)?)?$/.test(i)) return conflict();
       return found({produit:n.startsWith('skyr')?'skyr-nature':'fromage-blanc-nature'},'Recette nature au lait et aux ferments');
     }
     if (/^beurre(?: doux| demi sel| sale| de baratte| de creme pasteurisee| pasteurise| 82% mg| 82% de matiere grasse| extra fin| gastronomique)*$/.test(n)){
@@ -454,7 +459,8 @@
   function retailName(name,brands){
     // Retirer uniquement le format et une marque déclarée en bordure, jamais
     // un qualificatif de recette comme « complet », « fourré » ou « sans ».
-    const short=name.replace(/ (?:\d+ x ?)?\d+(?:\.\d+)? ?(?:kg|g|ml|cl|l)$/,'');
+    const short=name.replace(/^(?:pet )?\d+(?:\.\d+)? ?(?:kg|g|ml|cl|l) /,'')
+      .replace(/ (?:format familial |bouteille de )?(?:\d+ x ?)?\d+(?:\.\d+)? ?(?:kg|g|ml|cl|l)(?: eu)?$/,'');
     for(const brand of text(brands).split(',').map(normalize)){
       if(brand.length<3||/\b(?:sans|non|bio|artisanal|complet|sucre|frais|cru|industriel|vegan|aux|avec|ble|lait|fromage|chocolat|huile|fourre|arome|oeufs?|soja|amandes?|beurre|pasteurise|sel|ecreme|entier|raffinee)\b/.test(brand))continue;
       if(short.startsWith(brand+' '))return short.slice(brand.length+1);
@@ -464,6 +470,7 @@
   }
   function retailRecipe(ingredients){
     // Une liste de traces fermée permet de conserver tout suffixe incertain.
+    ingredients=ingredients.replace(/ zone de peche fao (?:ocean )?(?:atlantique|pacifique|indien)(?: (?:nord|sud|et|centre|est|ouest))*$/,'');
     return ingredients.replace(/ (?:peut (?:aussi |egalement )?contenir (?:(?:des )?traces )?|traces (?:eventuelles )?)(?:(?:(?:et |ou )?(?:de la |de l |de |d |du |des )?(?:soja|moutarde|oeufs?|lupin|(?:graines? de )?sesame|lait|fruits (?:a )?coque|gluten|celeri|arachides?|poissons?|mollusques?|crustaces?))(?: |$))+$/,'');
   }
   function pasta(name,recipe,labels){
@@ -478,10 +485,18 @@
   }
 
   function cannedFish(name,recipe,labels,categories){
+    // Repérer la variante simple sans lui donner le rang du naturel ou du tournesol.
+    const olive=/^(?:conserve de |boite de )?(?:filets? de )?sardines?(?: (?:entieres|de bretagne|sans aretes|sans peau|label rouge|genereuses|bio|en conserve|en boite|(?:a l )?huile (?:d )?olive(?: vierge(?: extra)?)?))*$/;
+    if(olive.test(name)&&!/\b(?:sans huile|au naturel|frites?|marinees?|fumees?|fraiches?|surgelees?)\b/.test(labels)){
+      const listed=recipe.replace(/ zone de peche indiquee sur la tranche$/,'').replace(/ sel poissons?$/,' sel');
+      const plain=/^(?:\d+(?:\.\d+)?% )?(?:filets? de )?sardines?(?: (?:sardina pilchardus|poissons?|fraiches?(?: extra)?|\d+(?:\.\d+)?%))* huile d olive(?: vierge(?: extra)?| extra vierge)?(?: bio)?(?: \d+(?:\.\d+)?%)?(?: (?:\d+(?:\.\d+)?% )?sel(?: de mer| marin)?)?$/;
+      if(plain.test(listed))return {...ask('Le barème ne couvre pas encore les sardines à l’huile d’olive. Le rang des sardines au naturel ou au tournesol ne s’applique pas.'),
+        etat:'methode-a-preciser',variant:'sardines-olive',indices:['Sardines et huile d’olive, avec ou sans sel']};
+    }
     const match=name.match(/^(?:conserve de |boite de )?(?:filets? de |miettes de |emiettes? de )?(thon|sardines?)(?: (?:blanc|germon|albacore|listao|entier|entieres|sans aretes|sans peau|au naturel|nature|(?:a l )?huile de tournesol|en conserve|en boite))*$/);
     if(!match)return;
     const produit=match[1]==='thon'?'thon':'sardine';
-    recipe=recipe.replace(/^sardines? poisson sardina pilchardus/,'sardines sardina pilchardus').replace(/ sel poissons?$/,' sel');
+    recipe=recipe.replace(/^(filets de )?sardines? poisson sardina pilchardus/,'$1sardines sardina pilchardus').replace(/ sel poissons?$/,' sel');
     const meat=/^(?:filets? de |miettes de )?(thon|sardines?)(?: (?:blanc|germon|albacore|listao|entier|thunnus albacares|katsuwonus pelamis|sardina pilchardus|thunnus alalunga|\d+(?:\.\d+)?%))* (eau(?: de source)?|huile de tournesol)(?: \d+(?:\.\d+)?%)?(?: sel(?: de mer| marin| de cuisine)?(?: \d+(?:\.\d+)?%)?)?$/.exec(recipe);
     if(!meat||!meat[1].startsWith(produit))return conflict();
     const nature=meat[2].startsWith('eau');
@@ -496,8 +511,15 @@
   }
   function fruitDrink(name,recipe,labels){
     const tidy=s=>simple(s.replace(/ (?:issu de l agriculture biologique|bio)\b/,'').replace(/ (?:avec|sans) pulpe\b/,'').replace(/ (?:trouble|nature)$/,'').replace(/^((?:orange|pomme)s?) pressees?$/,'jus de $1'));
-    name=tidy(name).replace(/^pur jus jus /,'pur jus ');
-    recipe=tidy(simple(recipe));
+    // « Pressées » seul ne documente ni la fraîcheur ni la pasteurisation.
+    name=name.replace(/ de sicile(?: bio)?$/,'').replace(/^pj (orange|pomme)(?: sans pulpe)? pet$/,'jus de $1')
+      .replace(/^jus frais (oranges|clementines|pommes) pressees$/,'jus de $1 frais');
+    name=tidy(simple(name)).replace(/^pur jus jus /,'pur jus ');
+    recipe=tidy(simple(recipe.replace(/ ingredient issu de l agriculture biologique$/,'')))
+      .replace(/^(?:\d+(?: 1 2)? )?(oranges|pommes) pressees$/,'jus de $1')
+      .replace(/pamplemousses roses$/,'pamplemousses');
+    if(/^(oranges|pommes|clementines|pamplemousses roses)$/.test(name)&&
+       /^(?:pur )?jus (?:de |d )?/.test(recipe))name='jus de '+name.replace(/ roses$/,'');
     const m=/^(?:(?:pur|100% pur|100%) )?jus (?:de |d )?(orange|pomme|raisin|ananas|citron|clementine|pamplemousse)s?(?: (?:pur jus|pasteurise|frais|fraichement presse|industriel|bio|100%))*$/.exec(name);
     if(!m)return;
     const i=/^(?:pur )?jus (?:de |d )?(orange|pomme|raisin|ananas|citron|clementine|pamplemousse)s?(?: pasteurise)?$/.exec(simple(recipe));
@@ -535,6 +557,14 @@
         }))};
     }
     const tags=Array.isArray(fiche.categories)&&!fiche.original?fiche.categories:[];
+    if(tags.includes('en:dry-pastas')&&name==='avoines'){
+      const durum=pasta('pates',ingredients,labels);
+      if(durum?.entrees)return {...durum,categoryEvidence:true,indices:[...durum.indices,'Pâtes sèches selon la catégorie Open Food Facts']};
+    }
+    const translated={'coconut oil':'huile de coco','aceite de oliva virgen extra':'huile d olive vierge extra'};
+    if(Object.hasOwn(translated,name))return oilFacts(translated[name],ingredients,labels);
+    const seed=name.match(/^(?:fleur|coeur) de (colza|tournesol)$/);
+    if(seed&&simple(ingredients)==='huile de '+seed[1])return oilFacts(simple(ingredients),ingredients,labels);
     const packaged=cannedFish(name,ingredients,labels,tags)||fruitDrink(name,ingredients,labels);
     if(packaged)return packaged;
     const complex=industrial(name,ingredients,labels);

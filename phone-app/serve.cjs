@@ -4,7 +4,7 @@ const path = require('node:path');
 const host = '127.0.0.1';
 const port = 49177;
 const Scan = require('./scanner.js');
-const files = ['index.html','app.js','style.css','miel.svg','contours.svg','grain.svg','logo.png','grading.js','food-facts.js','library.js','catalogue.js','aliments.js','scanner.js','ingredients.js','vision.js','capture.js','label-text.js','label-reader.js','ocr-worker.js','tesseract.js','ocr.bin','fra.bin','zxing.js','tf.js','vision.json','vision.bin','recognize.js'];
+const files = ['index.html','app.js','style.css','miel.svg','contours.svg','grain.svg','logo.png','grading.js','food-facts.js','recipe-ai.js','library.js','catalogue.js','aliments.js','scanner.js','ingredients.js','vision.js','capture.js','label-text.js','label-reader.js','ocr-worker.js','tesseract.js','ocr.bin','fra.bin','zxing.js','tf.js','vision.json','vision.bin','recognize.js'];
 const cache=new Map();
 async function product(res,code,refresh){
   const saved=cache.get(code);

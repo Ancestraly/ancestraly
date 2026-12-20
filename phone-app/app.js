@@ -267,7 +267,7 @@ function precautions(f,avertissement){
 function confidenceLine(result){
  const evidence={
    direct:['Confiance forte','La composition et les mentions correspondent à une règle Ancestraly.'],
-   indirect:['Confiance modérée','La catégorie Open Food Facts indique le procédé. Vérifie-le sur l’emballage.'],
+   indirect:['Confiance modérée','Une catégorie Open Food Facts complète les indices de la recette. Vérifie-la sur l’emballage.'],
    confirmed:['Avec ta précision','Le rang dépend de ta réponse et de la composition déclarée.'],
    partial:['À confirmer','Il manque une précision avant de classer ce produit.'],
    unknown:['Confiance indéterminée','Les données ou les règles disponibles ne permettent pas de conclure.']
@@ -277,6 +277,24 @@ function confidenceLine(result){
  return `<details class="confidence"><summary><span>${escapeHTML(result.family||'Produit')} · <b>${label}</b></span>${icon('down')}</summary>
    <p>${explanation}</p></details>`;
 }
+function hintPanel(f,hint){
+ if(!hint)return '';
+ // Les indices correspondent à des mots du texte original. Les traces restent
+ // accessibles sous la liste des ingrédients, hors du passage surligné.
+ const words=new Set(hint.evidence.map(normalize));
+ const recipe=f.ingredients.split(/\b(?:traces?|peut contenir|may contain)\b/i)[0];
+ const highlighted=recipe.split(/([\p{L}\p{M}]+)/gu).map(part=>
+   words.has(normalize(part))?'<mark>'+escapeHTML(part)+'</mark>':escapeHTML(part)
+ ).join('');
+ return `<aside class="recipeHint">
+   <small>${icon('search')} Lecture IA · sur cet appareil</small>
+   <h4>${escapeHTML(hint.label)} ?</h4>
+   <p>${escapeHTML(hint.explanation)}</p>
+   <details><summary>Voir les indices ${icon('down')}</summary>
+     <p>${highlighted}</p><small>Cette suggestion ne fixe pas le rang.</small>
+   </details>
+ </aside>`;
+}
 function analysisPanel(f){
  const result=assessment(f);
  const {rang,etat,raisons,question,indices,avertissement}=result;
@@ -284,12 +302,14 @@ function analysisPanel(f){
  const details=raisons?.filter(Boolean)||[];
  const ref=!f.library&&(f.external||f.generic)&&matchingReference(result);
  const source=f.library?'Repère Ancestraly · V'+foodLibrary.version:f.external?(f.original||f.localOnly?productSource(f)+' · Sur cet appareil':'Données collaboratives · Vérifie ton emballage'):f.animal?(f.precision?'D’après ta précision':'Famille à préciser'):f.generic?'Aliment entier, nature · Repère générique':'Lot fictif · Exemple';
+ const hint=recipeHint(f,result);
  const message=question||(!rang&&details.length===0?'La fiche ne permet pas encore de déterminer un rang.':'');
  return `<div class="analysisPanel"><section class="assessment r${rang||'X'}">
    <div class="assessmentHead">${rank(rang||'?')}<div><h3>${title}</h3><small>${source}</small></div></div>
    ${confidenceLine(result)}
    ${details.map(t=>`<p>${escapeHTML(t)}</p>`).join('')}
    ${message&&!details.includes(message)?`<p class="missing">${escapeHTML(message)}</p>`:''}
+   ${hintPanel(f,hint)}
    ${result.ceiling?`<p class="limit"><strong>${escapeHTML(result.ceiling.label)}</strong> · Au mieux ${result.ceiling.limit} selon le barème. Le rang final reste ouvert.</p>`:''}
    ${result.answer?`${f.animal?'':`<p>Ta précision · ${escapeHTML(result.answer)}</p>`}<button class="text" data-action="clarify">Retirer ma précision</button>`:
      result.choices.length?`<div class="clarifications${f.animal?' familyOptions':''}">${result.choices.map(x=>`<button data-action="clarify" data-value="${x.valeur}">${escapeHTML(x.libelle)}</button>`).join('')}</div><small>${f.animal?'En cas de doute, laisse le rang en attente.':'Facultatif · D’après ton emballage'}</small>`:''}
