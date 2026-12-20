@@ -99,6 +99,75 @@
     if (!qualities.has(terms)) return null;
     return {source: oils.get(source[0]),quality:qualities.get(terms)};
   }
+  // Mélanges vendus seuls. Les proportions sont traitées en millièmes de
+  // pourcentage pour que 50 % ne puisse jamais franchir le seuil par arrondi.
+  function bottledBlend(name,recipe,labels,tags){
+    const named=/^(?:melange (?:de |d )?(?:\d+ )?)?huiles?\b/.test(name);
+    if(!named&&!tags.includes('en:vegetable-oils'))return;
+    if(/\b(?:vinaigrette|sauce|margarine|mayonnaise|poisson|tartiner|boisson)\b/.test(name))return;
+    if(!/^(?:melange d )?(?:\d+(?:\.\d+)?% )?huiles?\b/.test(recipe))return;
+    const list=recipe.replace(/^melange d /,'').replace(/ produits issus de l agriculture biologique$/,'')
+      .replace(/ oleisol(?: quot)? huile de tournesol a haute teneur en acide oleique /g,' huile de tournesol oleique ')
+      .replace(/ (?:et|puis) huile /g,' huile ');
+    const components=[];
+    const token=/^(huile )?(?:de |d )?(pepins de raisin|tournesol|colza|soja|mais|olive|lin|sesame|arachide|noix|coton|coco|avocat|palme|macadamia)(?: (non raffinee|raffinee industriellement|raffinee|vierge extra|vierge|desodorisee|oleique))?(?= |$)/;
+    const grouped=/^huiles (?:vegetales )?/;
+    let rest=list.replace(grouped,'');
+    // Un taux avant la première huile établit le format de la liste.
+    const prefix=/^\d+(?:\.\d+)?% /.test(rest);
+    while(rest){
+      const amount=/^(\d+(?:\.\d{1,3})?)%(?: |$)/;
+      const before=prefix&&amount.exec(rest);
+      const item=before?rest.slice(before[0].length):rest;
+      const m=token.exec(item);
+      if(!m||(!m[1]&&!grouped.test(list)))break;
+      rest=item.slice(m[0].length).trimStart();
+      const after=!prefix&&amount.exec(rest);
+      if(after)rest=rest.slice(after[0].length);
+      if(grouped.test(list))rest=rest.replace(/^et (?=[a-z])/,'');
+      const percent=before?.[1]||after?.[1];
+      components.push({source:oils.get(m[2]),quality:m[3]||'',units:percent?Math.round(Number(percent)*1000):null});
+    }
+    if(new Set(components.map(c=>c.source)).size<2)return;
+    const allKnown=components.every(c=>c.units!==null);
+    const total=components.reduce((s,c)=>s+(c.units||0),0);
+    if(components.some(c=>c.units===0)||total>100000||(allKnown&&total!==100000)||(!allKnown&&total===100000))
+      return ask('Les proportions des huiles ne concordent pas. Vérifie les pourcentages sur la bouteille.');
+    const seeds=components.filter(c=>!fruitOils.has(c.source));
+    const onlySeeds=seeds.length===components.length;
+    const seedUnits=seeds.reduce((sum,c)=>sum+(c.units||0),0);
+    const blend={components,seedPercent:allKnown?seedUnits/1000:null};
+    const pending=question=>({...ask(question),blend,etat:'methode-a-preciser'});
+    const declared=name.match(/\b(?:pepins de raisin|olive|avocat|coco|palme|macadamia|tournesol|colza|noix|lin|sesame|arachide|soja|mais|coton)\b/g)||[];
+    const count=/\b(\d+) huiles\b/.exec(name);
+    if((count&&Number(count[1])!==components.length)||declared.some(key=>!components.some(c=>c.source===oils.get(key)))||
+      (declared.length===1&&!/\b(?:melange|huiles|et)\b/.test(name))||/\b(?:dolive|pure|100%|sans|aromatisee|hydrogenee)\b/.test(name))
+      return {...ask('Le nom et la liste des huiles ne concordent pas. Vérifie la bouteille.'),blend};
+    if(rest&&!/^(?:pro)?vitamines? [ade](?:3)?(?: (?:et )?(?:(?:pro)?vitamines? )?[ade]3?)*$/.test(rest))
+      return pending('La liste contient un ajout ou une mention à vérifier. Le barème couvre les huiles seules ou avec des vitamines.');
+    if(/\b(?:hydrogenee|aromatisee|raffinees?|vierges?)\b/.test(name+' '+labels))
+      return pending('Vérifie le procédé de chaque huile séparément.');
+    if(seeds.some(c=>c.quality==='vierge extra'))return pending('Vérifie la qualité de chaque huile de graines.');
+    if(!seeds.length)return pending('Ce mélange ne contient pas d’huile de graines identifiée.');
+    if(!onlySeeds&&seedUnits<=50000){
+      if(!allKnown)return {...ask('Quelles proportions d’huiles de graines indique la bouteille ?'),blend};
+      return pending('Les huiles de graines ne dépassent pas 50 % du mélange. Cette recette reste à classer.');
+    }
+    const industrial={produit:'melange-huiles',base:'majorite-graines',raffinageGraines:'au-moins-une-industrielle'};
+    const natural={produit:'melange-huiles',base:'graines-seules',raffinageGraines:'aucun'};
+    const virgin=c=>['vierge','non raffinee'].includes(c.quality);
+    const indices=[onlySeeds?'Uniquement des huiles de graines':'Plus de 50 % d’huiles de graines'];
+    if(rest)indices.push('Vitamines déclarées, sans autre ajout');
+    if(!named)indices.push('Huiles végétales selon la catégorie Open Food Facts');
+    const result={blend,indices,categoryEvidence:!named};
+    if(seeds.some(c=>c.quality==='raffinee industriellement'))return {...result,entrees:industrial};
+    if(seeds.every(virgin))return onlySeeds?{...result,entrees:natural}:pending('Mélange de graines non raffinées et d’huile de fruit à classer séparément.');
+    const choix=[{valeur:'melange-industriel',libelle:'Au moins une huile de graines raffinée industriellement',entrees:industrial}];
+    if(onlySeeds&&!seeds.some(c=>['raffinee','desodorisee'].includes(c.quality)))
+      choix.push({valeur:'melange-non-raffine',libelle:'Toutes les huiles de graines sont non raffinées',entrees:natural});
+    return {...ask('Quel procédé est confirmé pour les huiles de graines ?'),...result,choix};
+  }
+
   function oilFacts(name,ingredients,labels) {
     const tidy=s=>simple(s
       .replace(/\bnoix de coco\b/g,'coco')
@@ -235,6 +304,40 @@
     }
     return flags;
   }
+  function breakfast(name,recipe,labels,tags){
+    const oats=/^(?:(?:petits|gros|fins) )?flocons d avoine(?: nature| complets?| complete| bio| biologiques?| sans gluten| fins| 100%)*$/.test(simple(name));
+    const corn=/^(?:corn ?flakes|petales de mais)(?: sucres?| nature| original| bio| dores au four| enrichis en vitamines et fer)*$/.test(name);
+    const cocoa=/^(?:cereales|boules|petales|billes)(?: du petit dejeuner| pour le petit dejeuner)?(?: chocolatees?| au (?:chocolat|cacao)| sucrees?| industrielles?)*$/.test(name);
+    const indirect=!cocoa&&tags.some(t=>t==='en:chocolate-cereals'||t==='en:chocolate-breakfast-cereals')&&!/\b(?:barres?|biscuits?|muesli|granola|fourre[es]*|sans|nature|avoine|maison)\b/.test(name);
+    if(!oats&&!corn&&!cocoa&&!indirect)return;
+    const list=recipe.replace(/ (?:ingredients? )?issu(?:e|es|s)? de l agriculture biologique$/,'')
+      .replace(/\b\d+(?:\.\d+)?%/g,' ').replace(/\s+/g,' ').trim();
+    if(oats){
+      if(/\b(?!100%)\d+(?:\.\d+)?%/.test(recipe)||!/^(?:flocons d |flocons de )?avoine(?: complete)?(?: bio| biologique)?$/.test(list)||/\b(?:sucre ajoute|aromatise|chocolat)\b/.test(labels))return conflict();
+      return found({produit:'cereales-petit-dejeuner',forme:'flocons-avoine',ajouts:false},'Avoine seule, sans ajout déclaré');
+    }
+    const claims=name+' '+labels;
+    if(!/\bsucre\b/.test(list)||/\b(?:sans sucres?|sans ajout de sucres?|no added sugar|sugar free)\b/.test(claims)
+      ||/\b(?:sans gluten|gluten free)\b/.test(claims)&&/\b(?:ble|orge)\b/.test(list))return conflict();
+    const base=list.replace(/\b(?:sucre(?: de canne)?|sel|extrait de malt d orge|fer|niacine|riboflavine|thiamine|acide folique|vitamines? (?:b\d+|d)|b\d+|d(?! orge\b| avoine\b))\b/g,' ').replace(/\s+/g,' ').trim();
+    if(corn){
+      if(!/^(?:petales de |semoule de |farine de )?mais$/.test(base))return conflict();
+      return found({produit:'cereales-petit-dejeuner',forme:'petales-de-mais',sucreAjoute:true},'Pétales de maïs','Sucre dans les ingrédients');
+    }
+    if(!/^(?:(?:farine|semoule|flocons) de )?(?:ble|riz|mais|avoine)\b/.test(list)
+      ||!/\b(?:chocolat|cacao)\b/.test(list)||/\b(?:artisanal[es]*|non industriel[les]*|maison)\b/.test(claims))return conflict();
+    const rest=base.replace(/\b(?:(?:farine|semoule|flocons) (?:de |d )|(?:ble|orge|riz|mais|avoine)(?: complet| malte[es]*)?|(?:chocolat|cacao)(?: maigre)?(?: en poudre)?|sirop de glucose|huile de (?:tournesol|colza)|carbonate de calcium|aromes? naturels?)\b/g,' ').replace(/\s+/g,' ').trim();
+    const lecithin=/^(?:emulsifiants? )?(?:lecithines?(?: de (?:soja|tournesol))?|e ?322)$/.test(rest);
+    if(rest&&!lecithin)return {...ask('Un autre ingrédient ou émulsifiant demande une vérification.'),etat:'methode-a-preciser'};
+    const entrees={produit:'cereales-petit-dejeuner',forme:'chocolatees',fabrication:'industrielle',sucreAjoute:true,emulsifiant:lecithin?'lecithines':false};
+    const indices=['Base céréalière avec cacao ou chocolat','Sucre ajouté'];
+    if(lecithin)indices.push('Lécithines comme seul émulsifiant');
+    if(indirect)indices.push('Céréales chocolatées selon la catégorie Open Food Facts');
+    if(/\bindustrielles?\b/.test(name))return {...found(entrees,...indices),categoryEvidence:indirect};
+    return {...ask('Ces céréales chocolatées sont-elles de fabrication industrielle ?'),indices,
+      choix:[{valeur:'industrielle',libelle:'Confirmer la fabrication industrielle',entrees}]};
+  }
+
   function industrial(name,ingredients,labels){
     const recipe=ingredients;
     const claims=name+' '+labels+' '+recipe;
@@ -284,6 +387,21 @@
         indices,choix:[{valeur:'industrielle',libelle:'Confirmer la fabrication industrielle',entrees}]};
     }
     if(bread){
+      // Seules des céréales ou graines déclarées dans la recette comptent.
+      const grains=recipe.replace(/ ingredients? issus? de l agriculture biologique(?: ingredients? issus? du commerce equitable francais)?$/,'');
+      const list=retailRecipe(grains).replace(/\b\d+(?:\.\d+)?%/g,' ').replace(/\s+/g,' ').trim();
+      if(/\b(?:graines? de (?:lin|tournesol|millet|sesame|courge|pavot|chia)|(?:farine|flocons|semoule) (?:de |d )(?:seigle|avoine|mais|orge|epeautre|riz|millet))\b/.test(list)){
+        const plainName=/^(?:pains? (?:de )?mie|100% mie)(?: industriel[s]?| au ble(?: complet)?| bio| complet| grandes? tranches| petites? tranches| au| aux| a la farine complete| multi ?cereales| graines| et| \d+| cereales| sandwich| seigle| avoine| mais)*$/;
+        const rest=list.replace(/\b(?:farines? (?:complete )?(?:de |d )(?:ble|seigle|orge|avoine|mais|epeautre|riz|millet)(?: complet| maltee(?: torrefiee)?)?|(?:son|gluten|flocons|germe) de ble|flocons (?:de seigle|d avoine)|graines? de (?:lin(?: brun| jaune)?|tournesol|millet|sesame|courge|pavot|chia)(?: decortiquees)?|huile de (?:tournesol|colza|soja)|eau|sucre(?: de canne(?: roux)?)?|levures?(?: desactivee)?|levain(?: de ble)?|et de seigle|sel|vinaigre(?: de cidre)?|arome(?: naturel)?(?: contient alcool)?|extrait d acerola|agent de traitement de la farine acide ascorbique)\b/g,'').trim();
+        if(rest||!plainName.test(name)||!/^farine (?:complete )?de ble\b/.test(list)
+          ||!/\b(?:levure|levain)\b/.test(list)||!/\bsucre\b/.test(list)||!/\bhuile\b/.test(list)
+          ||/\b(?:sans huile|sans graines|fourre|garni)\b/.test(claims))
+          return unresolved('Vérifie les céréales, les graines, le sucre, les huiles et les autres ajouts de ce pain de mie.');
+        return confirm({produit:'pain-de-mie',fabrication:'industrielle',farine:'blé avec autres céréales ou graines',sucreAjoute:true,huile:'graines'},
+          ['Base de blé avec plusieurs céréales ou des graines','Sucre et huile de graines','Levure ou levain']);
+      }
+      if(/\b(?:multi ?cereales|cereales|graines?|seigle|avoine|orge|millet|epeautre)\b/.test(name))
+        return ask('Quelles autres céréales ou graines sont déclarées dans la liste des ingrédients ?');
       if(/\bfarine (?:complete de ble|de ble complet)\b/.test(recipe)){
         const plainName=/^pains? (?:de )?mie(?: (?:industriels?|complets?|au ble complet|a la farine complete(?: de ble)?|bio|biologique|grandes? tranches))*$/;
         const list=recipe.replace(/ (?:ingredient issu de l agriculture )?biologique$/,'')
@@ -446,7 +564,8 @@
     ['Jus et nectars',/^(?:pur |100% )?(?:jus|nectar)\b/,['en:fruit-juices','en:fruit-nectars']],
     ['Poissons',/^(?:filets? de |miettes de )?(?:thon|sardines?|saumon|maquereaux?|surimi|poissons?)\b/,['en:fishes','en:canned-fishes']],
     ['Chips',/^chips\b/,['en:potato-crisps']],
-    ['Huiles',/^huile\b/,['en:vegetable-oils']],
+    ['Céréales du petit-déjeuner',/^(?:flocons d avoine|corn ?flakes|petales de mais|cereales)\b/,['en:breakfast-cereals','en:chocolate-cereals']],
+    ['Huiles',/^(?:melange (?:de |d )?(?:\d+ )?)?huiles?\b/,['en:vegetable-oils']],
     ['Pâtes à tartiner',/^pate a tartiner\b/,['en:chocolate-spreads','en:hazelnut-spreads']],
     ['Chocolat et confiseries',/^(?:tablette|chocolat|bonbons?|barres? chocolatees?)\b/,['en:chocolates','en:candies']],
     ['Laits',/^lait\b/,['en:milks']],
@@ -463,7 +582,7 @@
     if(!hint)return;
     const support={'Jus et nectars':/\b(?:jus|oranges? pressees?)\b/,'Pâtes':/\b(?:semoule|farine|pates|farce)\b/,
       'Poissons':/\b(?:sardines?|thon|saumon|poisson)\b/,'Yaourts':/\b(?:lait|yaourt|ferments)\b/,
-      'Pain de mie':/\bfarine\b/,'Huiles':/^huile\b/,'Fromages':/\blait\b/,'Beurre':/\bcreme\b/,
+      'Pain de mie':/\bfarine\b/,'Céréales du petit-déjeuner':/\b(?:ble|riz|mais|avoine)\b/,'Huiles':/^huiles?\b/,'Fromages':/\blait\b/,'Beurre':/\bcreme\b/,
       'Eaux':/^eau\b/,'Laits':/^lait\b/,'Compotes':/\b(?:pommes?|poires?|fruits?)\b/};
     if(support[hint[0]]?.test(normalize(fiche.ingredients)))return hint[0];
   }
@@ -720,6 +839,10 @@
       const filled=filledPasta(fiche);
       if(filled)return filled;
     }
+    const blend=bottledBlend(name,ingredients,labels,tags);
+    if(blend)return blend;
+    const cereal=breakfast(name,ingredients,labels,tags);
+    if(cereal)return cereal;
     const enriched=enrichedYogurt(name,ingredients,labels,tags);
     if(enriched)return enriched;
     if(tags.includes('en:dry-pastas')&&name==='avoines'){
@@ -782,6 +905,9 @@
   function extract(fiche) {
     const result=read(fiche);
     const flags=modifiers(fiche);
+    const candidate=result.entrees||result.choix?.[0]?.entrees;
+    // Le lecteur des céréales vérifie la liste entière avant d’accepter E322.
+    if(candidate?.produit==='cereales-petit-dejeuner'&&candidate.emulsifiant==='lecithines')delete flags.emulsifiants;
     if(Object.keys(flags).length){
       result.mentions=flags;
       for(const choice of result.choix||[])Object.assign(choice.entrees,flags);

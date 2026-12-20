@@ -489,7 +489,7 @@ test('Catalogue hors ligne, pagination, filtres, favoris et comparateur après r
   const storage=new Map();
   const {run,element}=launch(storage);
   run('location.hash="#recherche/base";navigate()');
-  assert.equal(run('matches.length'),233);
+  assert.equal(run('matches.length'),239);
   const rows=()=>element('.list').innerHTML.match(/data-inspect=/g)?.length;
   assert.equal(rows(),24);
   run('actions.more()');
@@ -651,4 +651,39 @@ test('Après confirmation du multifruit, un changement de recette annule la pré
   edit('Jus de pomme, jus de raisin, purée de mangue');
   assert.equal(run('foodRank(selected)'),'?' );
   assert.equal(run('selected.precision'),undefined);
+});
+
+test('Le détail des huiles survit à la réouverture et la confirmation expire après modification',()=>{
+  const storage=new Map(),{run,element,submit}=launch(storage);
+  run('editProduct("")');
+  submit('#productForm',{name:'Mélange de 3 huiles',kind:'Test',size:'',
+    ingredients:'Huile de colza 45%, huile de tournesol 35%, huile d’olive vierge extra 20%, vitamine D.'});
+  const html=element('dialog').innerHTML;
+  assert.match(html,/Huiles de graines<\/span><strong>80 %/);
+  assert.match(html,/Huiles ·/);
+  assert.doesNotMatch(html,/Lecture IA|data-value="melange-non-raffine"/);
+  assert.equal(run('foodRank(selected)'),'?' );
+  run('actions.clarify({dataset:{value:"melange-industriel"}})');
+  assert.equal(run('foodRank(selected)'),'F');
+  assert.match(element('.analysisPanel').outerHTML,/data-inspect="ref-melange-huiles-graines-raffinees"/);
+  const reopened=launch(storage);
+  reopened.run('choose(get(data.history[0]))');
+  assert.equal(reopened.run('foodRank(selected)'),'F');
+  reopened.run('actions.editProduct()');
+  reopened.submit('#productForm',{name:'Mélange de 3 huiles',kind:'Test',size:'',
+    ingredients:'Huile de colza 25%, huile de tournesol 25%, huile d’olive vierge extra 50%.'});
+  assert.equal(reopened.run('selected.precision'),undefined);
+  assert.equal(reopened.run('foodRank(selected)'),'?' );
+  assert.match(reopened.element('dialog').innerHTML,/Huiles de graines<\/span><strong>50 %/);
+});
+
+test('Les céréales chocolatées avec E322 rejoignent le repère après confirmation',()=>{
+  const {run,element,submit}=launch();
+  run('editProduct("")');
+  submit('#productForm',{name:'Céréales chocolatées',kind:'Test',size:'',
+    ingredients:'Farine de blé, cacao, sucre, E322, sel'});
+  run('actions.clarify({dataset:{value:"industrielle"}})');
+  assert.equal(run('foodRank(selected)'),'F');
+  assert.match(element('.analysisPanel').outerHTML,/data-inspect="ref-cereales-chocolatees"/);
+  assert.match(element('.analysisPanel').outerHTML,/Lécithines comme seul émulsifiant/);
 });

@@ -420,7 +420,7 @@ test('Yaourt nature enrichi, le D exige un ajout laitier explicite et une recett
     assert.equal(analyze('Yaourt nature','Lait, '+addition+', ferments lactiques').rang,null,addition);
 });
 
-test('Le pain de mie de blé complet attend la confirmation industrielle et exclut les autres céréales',()=>{
+test('Le pain de mie complet et les variantes multicéréales correspondent à des repères distincts',()=>{
   const recipe='Farine complète de blé, eau, sucre de canne, huile de colza, sel, levure';
   const name='Pain de mie complet';
   const pending=analyze(name,recipe);
@@ -430,7 +430,9 @@ test('Le pain de mie de blé complet attend la confirmation industrielle et excl
   assert.equal(confirmed.rang,'F');
   assert.deepEqual(confirmed.inputs,facts('pain-mie-industriel-complet'));
   assert.equal(analyze('Pain de mie industriel au blé complet',recipe).rang,'F');
-  for(const extra of ['farine de seigle','avoine','graines de lin','conservateur','émulsifiant','fourrage'])
+  for(const extra of ['farine de seigle','graines de lin'])
+    assert.deepEqual(analyze(name,recipe+', '+extra,'industrielle').inputs,facts('pain-mie-multicereales'));
+  for(const extra of ['avoine','conservateur','émulsifiant','fourrage'])
     assert.equal(analyze(name,recipe+', '+extra,'industrielle').rang,null,extra);
   for(const other of ['sucre de canne','huile de colza','complète'])
     assert.equal(analyze(name,recipe.replace(other,''),'industrielle').rang,null,other);
@@ -501,4 +503,93 @@ test('La conserve de sardines à la tomate tolère seulement la sauce validée',
   assert.equal(analyze(name,recipe,'conserve','Sans huile').rang,null);
   assert.equal(analyze('Sardines au naturel',recipe,'conserve').rang,null);
   assert.equal(analyze('Sardines à l’ancienne','Sardines frites, huile de tournesol, huile d’olive, sel','conserve').rang,null);
+});
+
+test('Le seuil des mélanges porte sur toutes les huiles de graines et seulement leur raffinage',()=>{
+  const name='Mélange de 3 huiles';
+  const base='Huile de colza raffinée industriellement 30%, huile de soja 20,001%, huile d’olive 49,999%, vitamine D';
+  const above=analyze(name,base);
+  assert.equal(above.blend.seedPercent,50.001);
+  assert.equal(above.rang,'F');
+  assert.deepEqual(above.inputs,facts('melange-huiles-graines-raffinees'));
+  for(const [soy,olive] of [['20','50'],['19','51'],['24','51'],['0','70'],['5','40']]){
+    const a=analyze(name,base.replace('20,001',soy).replace('49,999',olive),'melange-industriel');
+    assert.equal(a.rang,null);
+    assert.deepEqual(a.choices,[]);
+  }
+  const fruit=analyze('Mélange d’huiles','Huile de colza vierge 80 %, huile d’olive raffinée industriellement 20 %');
+  assert.equal(fruit.rang,null);
+  assert.equal(fruit.choices.length,0);
+  assert.equal(analyze('Mélange d’huiles','Huile de lin non raffinée, huile de colza vierge').rang,'D');
+});
+
+test('Les choix possibles dépendent du procédé, du type d’huile et de la composition complète',()=>{
+  const name='Huile de table',base='Huile de soja 95 %, huile de maïs 5 %, provitamine A';
+  assert.equal(analyze(name,base).rang,null);
+  assert.deepEqual(analyze(name,base).choices.map(c=>c.valeur),['melange-industriel','melange-non-raffine']);
+  assert.equal(analyze(name,base,'melange-industriel').rang,'F');
+  assert.deepEqual(analyze(name,base,'melange-non-raffine').inputs,facts('melange-huiles-graines-vierges'));
+  for(const quality of ['raffinée','désodorisée','']){
+    const recipe='80% huile de colza '+quality+', 20% huile d’olive vierge extra';
+    const a=analyze(name,recipe);
+    assert.equal(a.rang,null);
+    assert.equal(a.blend.seedPercent,80);
+    assert.deepEqual(a.choices.map(c=>c.valeur),['melange-industriel']);
+    assert.equal(analyze(name,recipe,'melange-non-raffine').rang,null);
+  }
+  for(const extra of ['arôme naturel','huile essentielle de coriandre','vitamine D, sucre','émulsifiant E471','au M'])
+    assert.equal(analyze(name,base+', '+extra,'melange-industriel').rang,null);
+  assert.equal(analyze('Huile d’olive',base,'melange-industriel').rang,null);
+  assert.equal(analyze(name,'Huile de maïs, vitamine D').blend,undefined);
+  assert.equal(analyze(name,'Huile de colza, huile d’olive','melange-industriel').rang,null);
+  const flavoured=analyze(name,'Huile de colza 47%, huile de tournesol 43%, Oléisol® (huile de tournesol à haute teneur en acide oléique) 5%, huile de lin 5%, huile essentielle de coriandre, vitamine D');
+  assert.equal(flavoured.blend.components.length,4);
+  assert.equal(flavoured.choices.length,0);
+  assert.equal(flavoured.rang,null);
+});
+
+test('Les flocons nature, corn flakes sucrés et céréales chocolatées restent distincts',()=>{
+  const oat='Flocons d’avoine bio';
+  assert.deepEqual(analyze(oat,'100 % flocons d’avoine').inputs,facts('flocons-avoine'));
+  assert.equal(analyze(oat,'Avoine complète. Traces de lait.').rang,'D');
+  for(const list of ['Avoine 80 %','Flocons d’avoine, miel','Flocons d’avoine, sucre','Avoine, graines de courge'])
+    assert.equal(analyze(oat,list).rang,null,list);
+  const flakes='Maïs, sucre, extrait de malt d’orge, sel, fer, vitamine B6';
+  assert.deepEqual(analyze('Corn flakes',flakes).inputs,facts('corn-flakes-sucres'));
+  assert.equal(analyze('Corn flakes',flakes,undefined,'Sans sucre ajouté').rang,null);
+  assert.equal(analyze('Corn flakes','Maïs, sel').rang,null);
+  assert.equal(analyze('Barre aux céréales',flakes).rang,null);
+  const base='Farine de blé complet, sucre, cacao maigre en poudre, sel';
+  const name='Céréales chocolatées';
+  assert.deepEqual(analyze(name,base,'industrielle').inputs,facts('cereales-chocolatees'));
+  assert.equal(analyze(name,base).rang,null);
+  for(const emulsifier of ['émulsifiant : lécithines','E322','lécithine de soja']){
+    const a=analyze(name+' industrielles',base+', '+emulsifier);
+    assert.equal(a.rang,'F');
+    assert.deepEqual(a.inputs,facts('cereales-chocolatees-lecithines'));
+  }
+  for(const extra of ['E471','E322, E471','émulsifiant','conservateur','noisettes','fourrage au lait'])
+    assert.equal(analyze(name,base+', '+extra,'industrielle').rang,null,extra);
+  assert.equal(analyze(name,'Blé, cacao','industrielle').rang,null);
+  assert.equal(analyze(name,base,'industrielle','Artisanal').rang,null);
+  assert.equal(analyze(name,base,'industrielle','Sans gluten').rang,null);
+});
+
+test('Pain de mie aux graines, une trace ou une promesse sur le paquet ne suffisent pas',()=>{
+  const name='Pain de mie multicéréales',base='Farine de blé, eau, farine de seigle, graines de lin, huile de colza, sucre, sel, levure';
+  assert.equal(analyze(name,base).rang,null);
+  assert.deepEqual(analyze(name,base,'industrielle').inputs,facts('pain-mie-multicereales'));
+  for(const word of ['sucre','huile de colza','levure','farine de seigle, graines de lin'])
+    assert.equal(analyze(name,base.replace(word,''),'industrielle').rang,null,word);
+  assert.equal(analyze(name,base+', émulsifiant : lécithine','industrielle').rang,null);
+  assert.equal(analyze(name,base.replace('farine de seigle, graines de lin,','')+'. Peut contenir des traces de graines de lin.','industrielle').rang,null);
+  assert.equal(analyze('Pain au levain',base,'industrielle').rang,null);
+});
+
+test('Huiles groupées, le nombre de composants et les noms doivent concorder',()=>{
+  const recipe='Huiles végétales (colza 60 %, tournesol 40 %)';
+  assert.equal(analyze('Mélange de 2 huiles',recipe,'melange-non-raffine').rang,'D');
+  assert.equal(analyze('Mélange de 3 huiles',recipe,'melange-non-raffine').rang,null);
+  assert.equal(analyze('Huile de colza et olive',recipe,'melange-industriel').rang,null);
+  assert.equal(analyze('Huile de table',recipe+', huile essentielle de coriandre','melange-industriel').rang,null);
 });

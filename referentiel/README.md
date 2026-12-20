@@ -1,12 +1,12 @@
 # Référentiel alimentaire Ancestraly · V0.1
 
-**20 décembre 2026 · Édition de travail utilisée par la V0.11**
+**20 décembre 2026 · Édition de travail utilisée par la V0.12**
 
 Le rang indique à quel point l’aliment vendu correspond aux préférences d’Ancestraly. La question au rayon est simple. Qu’est-ce que j’achète, qu’est-ce qui explique son rang et quelle information pourrait le changer ?
 
 [Manifeste](../MANIFESTE.md) · [Cas de contrôle du moteur](controle-v0.1.json) · [Précautions et sources](#precautions)
 
-## Les 233 décisions de référence
+## Les 239 décisions de référence
 
 **Échelle de préférence Ancestraly, du rang le plus élevé au plus bas**
 
@@ -51,7 +51,7 @@ Une mention de pâturage renseigne sur l’accès à l’extérieur. Elle ne suf
 
 ## Revue des 14 thèmes
 
-Les 13 familles et le thème transversal des procédés rassemblent 287 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
+Les 13 familles et le thème transversal des procédés rassemblent 290 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
 
 [1. Viandes et abats](#viandes) · [2. Poissons et fruits de mer](#poissons) · [3. Œufs](#oeufs) · [4. Produits laitiers](#laitages) · [5. Fruits](#fruits) · [6. Tubercules et racines féculentes](#tubercules) · [7. Parties consommées et familles botaniques](#legumes) · [8. Céréales et produits céréaliers](#cereales) · [9. Légumineuses](#legumineuses) · [10. Graines, fruits à coque et pseudo-céréales](#graines) · [11. Matières grasses](#matieres-grasses) · [12. Sucres, miel et confiseries](#sucres) · [13. Boissons](#boissons) · [14. Additifs et transformations](#procedes)
 
@@ -296,10 +296,11 @@ Le profil distingue la céréale, la forme vendue et le procédé. Le riz blanc 
 | Épeautre | D | Accord de principe | Grain entier. |
 | Millet | D | Accord de principe | Grain entier. |
 | Maïs | D | Accord de principe | Grain. |
-| Flocons d’avoine nature | D | Accord de principe | Grain aplati sans ajout. |
+| Flocons d’avoine nature | D | **Décidé** | Avoine seule, sans sucre, miel ni autre ingrédient ajouté. |
 | Pain traditionnel au levain | C | Accord de principe | Vérifier le mode de fermentation et la recette. |
 | Baguette traditionnelle à la levure | D | Accord de principe | Distinguer le procédé de celui du pain au levain. |
 | Pain complet | D | Accord de principe | La combinaison farine complète et levain reste à examiner. |
+| Pain de mie industriel multicéréales ou aux graines à base de blé | F | **Décidé** | Exiger sucre et huile de graines. Confirmer la fabrication industrielle si elle manque. La mention de traces ne suffit pas pour compter des graines. |
 | Pain de mie industriel au blé complet avec sucre et huile de graines | F | **Décidé** | La farine complète de blé peut être associée à de la farine de blé ordinaire. Confirmer la fabrication industrielle en cas de doute. |
 | Pain de mie industriel au blé avec sucre et huile de graines | F | **Décidé** | [Recette témoin](https://world.openfoodfacts.org/product/3228857000852) avec farine de blé, sucre et huile de colza. Les autres pains restent à examiner séparément. |
 | Pâtes de blé simples, semoule de blé dur et eau | D | **Décidé** | Le blé comme base suffit pour ce cas, même sans autre ingrédient. |
@@ -308,8 +309,8 @@ Le profil distingue la céréale, la forme vendue et le procédé. Le riz blanc 
 | Pâtes de riz, riz et eau | D | Accord de principe | Farine de riz et eau. |
 | Semoule et couscous de blé | D | Accord de principe | Produit nature vendu sans accompagnement. |
 | Galettes de riz soufflé | D | Accord de principe | Grain soufflé. |
-| Corn flakes sucrés | F | Accord de principe | Pétales de maïs avec sucre ajouté. |
-| Céréales chocolatées industrielles | F | Accord de principe | Recette formulée du petit-déjeuner. |
+| Corn flakes sucrés | F | **Décidé** | Le sucre ajouté doit figurer dans la liste des ingrédients. |
+| Céréales chocolatées industrielles sucrées | F | **Décidé** | Base céréalière, chocolat ou cacao et sucre. La variante avec lécithines (E322) comme seul émulsifiant est aussi F. Cet arbitrage se limite à cette recette. |
 | Pâtes de blé en plat préparé avec sauce | — | À trancher | Évaluer la recette complète avant de fixer un déclassement supplémentaire. |
 
 Le quinoa, le sarrasin et l’amarante figurent dans la [grille des pseudo-céréales](#graines).
@@ -411,6 +412,15 @@ Les [produits laitiers](#laitages) couvrent déjà le beurre cru grass-fed (S), 
 | Huile d’olive raffinée | C | **Décidé** | Huile issue de la pulpe du fruit. |
 | Huile de coco raffinée | C | **Décidé** | Huile issue de la pulpe du fruit. |
 | Huile de palme raffinée | D | **Décidé** | Huile issue de la pulpe du fruit. |
+
+#### Mélanges d’huiles en bouteille
+
+La décision concerne les mélanges vendus seuls. Les vitamines ajoutées seules laissent le rang inchangé. Les huiles aromatisées, les autres ajouts et les listes incomplètes demandent un examen distinct. Le procédé doit concerner une huile de graines. La mention « désodorisée » ou « raffinée » seule ne prouve pas le raffinage industriel.
+
+| Cas | Rang | État | Critère à vérifier |
+|---|:---:|---|---|
+| Plus de 50 % d’huiles de graines dont au moins une raffinée industriellement | F | **Décidé** | Additionner les parts des huiles de graines déclarées, même si aucune ne dépasse 50 % seule. Exactement 50 % ne suffit pas. |
+| Mélange exclusif d’huiles de graines non raffinées | D | **Décidé** | Vérifier le procédé de toutes les huiles. La présence d’une huile de fruit exclut ce repère. |
 
 #### Huiles de graines et autres oléagineux
 
@@ -596,7 +606,7 @@ Un plafond seul ne suffit pas à attribuer un rang. Aucun cumul automatique vers
 
 ## Passage des anciennes notes aux rangs de la V0.01
 
-L’[application mobile](../phone-app/README.md) calcule les rangs sans note sur 10. Les [tests du moteur](../phone-app/grading.test.js) lui transmettent uniquement les caractéristiques de chaque produit, puis comparent séparément rangs, états et données manquantes aux 269 cas du référentiel. Les 233 décisions comprennent des repères communs à plusieurs cas. Les identifiants, marques et codes-barres restent hors du calcul.
+L’[application mobile](../phone-app/README.md) calcule les rangs sans note sur 10. Les [tests du moteur](../phone-app/grading.test.js) lui transmettent uniquement les caractéristiques de chaque produit, puis comparent séparément rangs, états et données manquantes aux 276 cas du référentiel. Les 239 décisions comprennent des repères communs à plusieurs cas. Les identifiants, marques et codes-barres restent hors du calcul.
 
 | Exemples fictifs | Ancienne démo | V0.01 |
 |---|---|---|
@@ -655,3 +665,5 @@ Pour réviser la méthode, documenter le cas avant et après, les faits qui chan
 **V0.1 · 20 décembre 2026.** Cinq décisions intégrées dans l’application V0.10 portent le total à 229 repères et 265 cas de contrôle. Les sardines en conserve à l’huile d’olive sont B. Le pain de mie industriel au blé complet, sucre et huile de graines est F. Les pâtes simples aux œufs, les pâtes de blé complet et le yaourt nature non sucré enrichi de poudre ou de protéines de lait sont D.
 
 **V0.1 · 20 décembre 2026 · Application V0.11.** Quatre décisions portent le total à 233 repères et 269 cas de contrôle. Le jus reconstitué à partir de concentré sans sucre ajouté reçoit F, le pur jus multifruit industriel pasteurisé sans ajout C, le jus avec vitamine C comme seul ajout D et les sardines en conserve à la sauce tomate simple C. Les pâtes farcies restent ouvertes.
+
+**V0.1 · 20 décembre 2026 · Application V0.12.** Six décisions portent le total à 239 repères et 276 cas de contrôle. Trois accords de principe sont confirmés pour le petit-déjeuner. Le pain de mie multicéréales ou aux graines et deux mélanges d’huiles en bouteille rejoignent les décisions. Un contrôle supplémentaire couvre la variante des céréales chocolatées industrielles sucrées avec lécithines comme seul émulsifiant.

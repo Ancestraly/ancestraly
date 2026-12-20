@@ -22,7 +22,7 @@ const families = {
     puree-industrielle puree-flocons frites-prefrites chips-classiques chips-reconstituees`,
   'Autres végétaux': `concombre courgette courge tomate-mure poivron aubergine carotte betterave radis oignon
     ail asperge poireau laitue epinards blettes kale chou-blanc choux-bruxelles brocoli chou-fleur choucroute`,
-  'Céréales et pains': 'pates-ble pates-oeufs pates-ble-complet pain-mie-industriel-ble pain-mie-industriel-complet',
+  'Céréales et pains': 'pates-ble pates-oeufs pates-ble-complet pain-mie-industriel-ble pain-mie-industriel-complet pain-mie-multicereales corn-flakes-sucres cereales-chocolatees flocons-avoine',
   'Légumineuses': `haricots-verts pois-mange-tout petits-pois lentilles-vertes lentilles-corail pates-lentilles
     pois-chiches haricots-rouges haricots-blancs haricots-noirs feves cacahuetes soja edamame tofu tempeh
     miso houmous beurre-cacahuete soja-texture steak-vegetal`,
@@ -33,7 +33,7 @@ const families = {
     saindoux-plein-air saindoux-raffine huile-olive huile-coco huile-avocat huile-palme huile-macadamia
     huile-olive-raffinee huile-coco-raffinee huile-palme-raffinee huile-noix huile-lin huile-sesame huile-colza
     huile-tournesol huile-arachide huile-soja huile-mais huile-pepins-raisin huile-coton huile-noix-raffinee
-    margarine melange-tartiner graisse-hydrogenee-partielle`,
+    melange-huiles-graines-raffinees melange-huiles-graines-vierges margarine melange-tartiner graisse-hydrogenee-partielle`,
   'Sucres et confiseries': `miel-rayon miel-brut miel-chauffe miel-pasteurise sirop-erable sucre-canne-complet
     sucre-coco sirop-agave sucre-roux sucre-blanc sirop-glucose-fructose chocolat-noir-100 chocolat-noir-85
     chocolat-noir-70 chocolat-lait chocolat-blanc nutella tartiner-lactoserum kinder-bueno bonbons-industriels

@@ -51,7 +51,7 @@ const foodSymbols={
  mangue:'🥭',banane:'🍌',mandarine:'🍊',pasteque:'🍉',melon:'🍈',ananas:'🍍','noix-de-coco':'🥥',
  raisin:'🍇',poire:'🍐',peche:'🍑',fraise:'🍓',kiwi:'🥝',cerise:'🍒','patate-douce':'🍠','pomme-de-terre':'🥔',
  concombre:'🥒',courge:'🎃',tomate:'🍅',poivron:'🫑',aubergine:'🍆',oignon:'🧅',ail:'🧄',brocoli:'🥦',
- 'pates-seches':'🍝','pates-simples':'🍝','pain-de-mie':'🍞',arachide:'🥜',tournesol:'🌻',chataigne:'🌰',bonbons:'🍬',
+ 'pates-seches':'🍝','pates-simples':'🍝','pain-de-mie':'🍞','melange-huiles':'🫗','cereales-petit-dejeuner':'🥣',arachide:'🥜',tournesol:'🌻',chataigne:'🌰',bonbons:'🍬',
  eau:'💧','thé':'🍵','bière':'🍺',vin:'🍷',champagne:'🍾',cocktail:'🍹'
 };
 const familySymbols={'Poissons et fruits de mer':'🐟','Produits laitiers':'🥛','Tubercules et racines':'🥔','Autres végétaux':'🌱','Légumineuses':'🫘','Graines, noix et pseudo-céréales':'🌾','Sucres et confiseries':'🍬','Boissons':'🥤'};
@@ -305,6 +305,21 @@ function pastaPanel(parts){
       <p>${escapeHTML(p.detail)}</p></details>`).join('')}
  </aside>`;
 }
+function blendPanel(blend){
+ if(!blend)return '';
+ const quality={'non raffinee':'non raffinée','raffinee industriellement':'raffinée industriellement',
+   raffinee:'raffinée',desodorisee:'désodorisée',oleique:'haut oléique'};
+ const part=n=>n===null?'Part inconnue':n.toLocaleString('fr-FR')+' %';
+ return `<aside class="blendPanel">
+   <h4>Les huiles du mélange</h4>
+   ${blend.components.map(c=>`<div class="oilShare">
+     <span>${escapeHTML(c.source)}<small>${escapeHTML(quality[c.quality]||c.quality||'Procédé non indiqué')}</small></span>
+     <b>${part(c.units===null?null:c.units/1000)}</b>
+     ${c.units===null?'':`<i aria-hidden="true" style="--share:${c.units/1000}%"></i>`}
+   </div>`).join('')}
+   ${blend.seedPercent===null?'':`<div class="oilTotal"><span>Huiles de graines</span><strong>${part(blend.seedPercent)}</strong></div>`}
+ </aside>`;
+}
 function analysisPanel(f){
  const result=assessment(f);
  const {rang,etat,raisons,question,indices,avertissement}=result;
@@ -319,6 +334,7 @@ function analysisPanel(f){
    ${confidenceLine(result)}
    ${details.map(t=>`<p>${escapeHTML(t)}</p>`).join('')}
    ${message&&!details.includes(message)?`<p class="missing">${escapeHTML(message)}</p>`:''}
+   ${blendPanel(result.blend)}
    ${pastaPanel(result.parts)}
    ${hintPanel(f,hint)}
    ${result.ceiling?`<p class="limit"><strong>${escapeHTML(result.ceiling.label)}</strong> · Au mieux ${result.ceiling.limit} selon le barème. Le rang final reste ouvert.</p>`:''}
@@ -333,7 +349,7 @@ function analysisPanel(f){
 function referenceNotes(f){
  const e=f.entrees;
  const botany=[e.familleBotanique,e.partieConsommee].filter(Boolean).join(' · ');
- const group=p=>({'cote-de-boeuf':'boeuf','pates-simples':'pates-seches','yaourt-enrichi':'yaourt-nature'})[p]||p;
+ const group=p=>({'cote-de-boeuf':'boeuf','pates-simples':'pates-seches','melange-huiles':'huile','yaourt-enrichi':'yaourt-nature'})[p]||p;
  const similar=alphabetical.filter(x=>x!==f&&group(x.entrees.produit)===group(e.produit)&&
    (e.produit!=='huile'||[x.entrees,...x.alternativesEntrees].some(v=>[e,...f.alternativesEntrees].some(u=>u.matierePremiere===v.matierePremiere))));
  return `${botany?`<div class="source"><b>Botanique</b><p>${escapeHTML(botany)}</p></div>`:''}

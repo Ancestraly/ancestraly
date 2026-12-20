@@ -59,6 +59,103 @@
   },
   "cas": [
     {
+      "id": "pain-mie-multicereales",
+      "libelle": "Pain de mie industriel au blé multicéréales ou aux graines avec sucre et huile de graines",
+      "entrees": {
+        "produit": "pain-de-mie",
+        "fabrication": "industrielle",
+        "farine": "blé avec autres céréales ou graines",
+        "sucreAjoute": true,
+        "huile": "graines"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
+      "id": "corn-flakes-sucres",
+      "libelle": "Corn flakes sucrés",
+      "entrees": {
+        "produit": "cereales-petit-dejeuner",
+        "forme": "petales-de-mais",
+        "sucreAjoute": true
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
+      "id": "cereales-chocolatees",
+      "libelle": "Céréales chocolatées industrielles sucrées",
+      "entrees": {
+        "produit": "cereales-petit-dejeuner",
+        "forme": "chocolatees",
+        "fabrication": "industrielle",
+        "sucreAjoute": true,
+        "emulsifiant": false
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
+      "id": "flocons-avoine",
+      "libelle": "Flocons d’avoine nature",
+      "entrees": {
+        "produit": "cereales-petit-dejeuner",
+        "forme": "flocons-avoine",
+        "ajouts": false
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "melange-huiles-graines-raffinees",
+      "libelle": "Mélange d’huiles à majorité de graines dont au moins une raffinée industriellement",
+      "entrees": {
+        "produit": "melange-huiles",
+        "base": "majorite-graines",
+        "raffinageGraines": "au-moins-une-industrielle"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
+      "id": "melange-huiles-graines-vierges",
+      "libelle": "Mélange exclusif d’huiles de graines non raffinées",
+      "entrees": {
+        "produit": "melange-huiles",
+        "base": "graines-seules",
+        "raffinageGraines": "aucun"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "cereales-chocolatees-lecithines",
+      "libelle": "Céréales chocolatées industrielles sucrées",
+      "entrees": {
+        "produit": "cereales-petit-dejeuner",
+        "forme": "chocolatees",
+        "fabrication": "industrielle",
+        "sucreAjoute": true,
+        "emulsifiant": "lecithines"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
       "id": "jus-concentre",
       "libelle": "Jus reconstitué à partir de concentré sans sucre ajouté",
       "entrees": {

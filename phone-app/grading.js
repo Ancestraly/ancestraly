@@ -13,6 +13,15 @@
     }
   }
 
+  // V0.12. La variante avec lécithines reste limitée à ces céréales.
+  rule('pain-de-mie', {fabrication:'industrielle', farine:'blé avec autres céréales ou graines', sucreAjoute:true, huile:'graines'}, 'F', 'L’ajout de céréales ou de graines ne modifie pas le rang de ce pain de mie industriel au blé avec sucre et huile de graines.');
+  rule('cereales-petit-dejeuner', {forme:'petales-de-mais', sucreAjoute:true}, 'F', 'Les pétales de maïs avec sucre ajouté ont leur propre repère. Le sucre est déjà pris en compte.');
+  rule('cereales-petit-dejeuner', {forme:'chocolatees', fabrication:'industrielle', sucreAjoute:true, emulsifiant:false}, 'F', 'Cette recette industrielle associe une base céréalière, du cacao ou du chocolat et du sucre ajouté.');
+  rule('cereales-petit-dejeuner', {forme:'flocons-avoine', ajouts:false}, 'D', 'Ces flocons sont constitués uniquement d’avoine, sans ajout.');
+  rule('melange-huiles', {base:'majorite-graines', raffinageGraines:'au-moins-une-industrielle'}, 'F', 'Les huiles de graines dépassent 50 % du mélange et au moins une de ces huiles a subi un raffinage industriel.');
+  rule('melange-huiles', {base:'graines-seules', raffinageGraines:'aucun'}, 'D', 'Ce mélange contient uniquement des huiles de graines non raffinées. Les vitamines ajoutées seules ne changent pas le rang.');
+  rule('cereales-petit-dejeuner', {forme:'chocolatees', fabrication:'industrielle', sucreAjoute:true, emulsifiant:'lecithines'}, 'F', 'Les lécithines sont le seul émulsifiant de ces céréales chocolatées industrielles sucrées. Ce cas précis reste F.');
+
   // Recettes de la V0.11, procédés déjà inclus dans le rang.
   rule('fruit', {forme:'jus-reconstitue-concentre', ajouts:false}, 'F', 'La reconstitution du jus à partir de concentré fixe le rang F, même sans sucre ajouté.');
   rule('fruit', {forme:'pur-jus-multifruit-industriel-pasteurise', ajouts:false}, 'C', 'Ce mélange de purs jus industriels pasteurisés garde le rang du pur jus d’un seul fruit.');
@@ -265,7 +274,7 @@
         (f.raffinage && !base.conditions.raffinage && f.raffinage !== 'aucun' && f.forme !== 'blanc raffiné')) {
       return pending('Ce traitement n’est pas couvert par le repère du produit nature.');
     }
-    if (f.epicesNaturelles || f.conservateur || f.emulsifiant || (f.emulsifiants && !base.conditions.emulsifiants)) {
+    if (f.epicesNaturelles || f.conservateur || (f.emulsifiant && f.emulsifiant!==base.conditions.emulsifiant) || (f.emulsifiants && !base.conditions.emulsifiants)) {
       return pending('L’effet des épices ou des additifs reste à préciser pour cette recette.');
     }
     if (f.miseEnConserve && f.preparation !== 'conserve') return pending('La mise en conserve coûte un ou deux rangs selon le produit.');

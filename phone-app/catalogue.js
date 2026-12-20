@@ -66,13 +66,13 @@ function assessment(f){
   const confidence=!f.external?undefined:result.rang?
     (answer?'confirmed':facts.categoryEvidence?'indirect':'direct'):
     choices.length?'partial':'unknown';
-  return {...result,inputs,family,parts:facts.parts,inconsistentParts:facts.inconsistentParts,variant:facts.variant,confidence,ceiling:!result.rang?gradingEngine.ceiling(facts.mentions):null,indices:facts.indices||[],avertissement:facts.avertissement,
+  return {...result,inputs,family,blend:facts.blend,parts:facts.parts,inconsistentParts:facts.inconsistentParts,variant:facts.variant,confidence,ceiling:!result.rang?gradingEngine.ceiling(facts.mentions):null,indices:facts.indices||[],avertissement:facts.avertissement,
     choices,answer:answer?.libelle,question:result.question||(!answer?facts.question:undefined)};
 }
 // Ne lancer le modèle que pour une fiche ouverte, jamais pour calculer son
 // rang, modifier une réponse ou choisir une recommandation.
 function recipeHint(f,result){
-  if(!f.external||result.parts||result.inconsistentParts||result.rang||result.choices.length||result.inputs||!result.family||
+  if(!f.external||result.blend||result.parts||result.inconsistentParts||result.rang||result.choices.length||result.inputs||!result.family||
      !f.ingredients||f.ingredients.length>=5000||f.name.length>=240||
      /[^\p{Script=Latin}\P{L}]/u.test(f.ingredients+' '+f.name))return null;
   const reader=typeof module!=='undefined'?require('./recipe-ai.js'):globalThis.RecipeAI;
@@ -93,12 +93,12 @@ const suggestions=[
   [['pomme-de-terre'],'Pomme de terre nature',{produit:'pomme-de-terre',forme:'nature',surgeleSansAjout:false,familleBotanique:'Solanacées',partieConsommee:'Tubercule',preparation:'nature'},'Le tubercule à préparer, sans préfriture ni déshydratation.'],
   [['yaourt-aux-fruits','yaourt-nature','yaourt-enrichi'],'Yaourt nature',{produit:'yaourt-nature',traitementLait:'pasteurise',ingredients:['lait','ferments']},'Lait pasteurisé et ferments, sans préparation de fruits sucrée.'],
   [['lait'],'Lait entier pasteurisé',{produit:'lait',traitementLait:'pasteurise',matiereGrasse:'entier'},'Le lait garde sa matière grasse et ne subit pas de traitement UHT.'],
-  [['huile'],'Huile d’olive vierge extra',{produit:'huile',matierePremiere:'olive',raffinage:'aucun',qualite:'vierge extra'},'Une huile de fruit non raffinée. Vérifie la mention « vierge extra ».'],
+  [['huile','melange-huiles'],'Huile d’olive vierge extra',{produit:'huile',matierePremiere:'olive',raffinage:'aucun',qualite:'vierge extra'},'Une huile de fruit non raffinée. Vérifie la mention « vierge extra ».'],
   [['eau'],'Eau nature en verre',{produit:'eau',potable:true,conditionnement:'bouteille',materiau:'verre'},'À eau potable nature comparable, seul le matériau de la bouteille change.'],
   [['pâte à tartiner'],'Purée d’amandes',{produit:'amande',groupeCulinaire:'Fruits à coque',preparation:'purée'},'À tartiner, des amandes seules, sans sucre ni huile ajoutés.'],
   [['chocolat','barre chocolatée','gaufrette-fourree-enrobee'],'Chocolat noir 85 %',{produit:'chocolat',type:'noir',cacaoPourcent:85},'Pour une pause chocolatée, une tablette simple sans fourrage.'],
   [['sirop','sucre'],'Sirop d’érable pur',{produit:'sirop',origine:'érable',pur:true},'Pour sucrer, cherche un sirop composé uniquement d’érable.'],
-  [['fruit','bonbons'],'Pomme entière',{produit:'pomme',forme:'entier'},'Pour une collation sucrée, le fruit entier sans ajout.']
+  [['fruit','bonbons','cereales-petit-dejeuner'],'Pomme entière',{produit:'pomme',forme:'entier'},'Pour une collation sucrée, le fruit entier sans ajout.']
 ].map(([types,name,entrees,why])=>({types,name,entrees,why,reference:true}));
 
 function alternatives(history,products={}){
