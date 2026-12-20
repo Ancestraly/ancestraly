@@ -59,6 +59,58 @@
   },
   "cas": [
     {
+      "id": "jus-concentre",
+      "libelle": "Jus reconstitué à partir de concentré sans sucre ajouté",
+      "entrees": {
+        "produit": "fruit",
+        "forme": "jus-reconstitue-concentre",
+        "ajouts": false
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
+      "id": "jus-multifruit",
+      "libelle": "Pur jus multifruit industriel pasteurisé sans ajout",
+      "entrees": {
+        "produit": "fruit",
+        "forme": "pur-jus-multifruit-industriel-pasteurise",
+        "ajouts": false
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
+      "id": "jus-vitamine-c",
+      "libelle": "Jus simple ou multifruit avec vitamine C comme seul ajout",
+      "entrees": {
+        "produit": "fruit",
+        "forme": "jus-avec-vitamine-c",
+        "sucreAjoute": false
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "sardines-tomate",
+      "libelle": "Sardines en conserve à la sauce tomate simple",
+      "entrees": {
+        "produit": "sardine",
+        "preparation": "conserve",
+        "milieu": "sauce-tomate-simple"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "C"
+      }
+    },
+    {
       "id": "sardines-olive",
       "libelle": "Sardines en conserve à l’huile d’olive",
       "entrees": {

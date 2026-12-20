@@ -20,10 +20,10 @@ test('bibliothèque · génération reproductible et lecture dans le navigateur 
   assert.equal(library.version, reference.version);
 });
 
-test('bibliothèque · 229 décisions distinctes, 13 familles et 4 sources de recette', () => {
-  assert.equal(items.length, 229);
-  assert.equal(new Set(items.map(f => f.id)).size, 229);
-  assert.equal(new Set(items.map(f => f.name)).size, 229);
+test('bibliothèque · 233 décisions distinctes, 13 familles et 4 sources de recette', () => {
+  assert.equal(items.length, 233);
+  assert.equal(new Set(items.map(f => f.id)).size, 233);
+  assert.equal(new Set(items.map(f => f.name)).size, 233);
   assert.equal(new Set(items.map(f => f.kind)).size, 13);
   assert.equal(items.filter(f => f.source).length, 4);
   for (const f of items) {
@@ -36,13 +36,13 @@ test('bibliothèque · 229 décisions distinctes, 13 familles et 4 sources de re
   }
 });
 
-test('bibliothèque · 244 cas décidés couverts, rang calculé identique au sein de chaque repère', () => {
+test('bibliothèque · 248 cas décidés couverts, rang calculé identique au sein de chaque repère', () => {
   const observations = items.map(f => {
     const inputs = [f.entrees, ...f.alternativesEntrees];
     return {f, inputs, results:inputs.map(e => grade(structuredClone(e)))};
   });
   const decided = reference.cas.filter(c => c.attendu.etat === 'decide');
-  assert.equal(decided.length, 244);
+  assert.equal(decided.length, 248);
   assert.equal(reference.cas.length - decided.length, 21);
   assert.equal(items.filter(f => f.alternativesEntrees.length).length, 5);
   assert.equal(observations.flatMap(o => o.inputs).length, decided.length);

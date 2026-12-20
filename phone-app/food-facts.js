@@ -436,7 +436,7 @@
   // jamais donner le rang, le traitement du lait ou le mode de fabrication.
   const groups=[
     ['Pain de mie',/\b(?:pains? (?:de )?mie|100% mie)\b/,['en:sliced-breads','en:sandwich-breads']],
-    ['Pâtes',/^(?:pates|spaghettis?|spaghettini|lasagnes?|torti|raviolis?|pipe rigate|penne|macaronis?|fusilli|coquillettes?|torsades|nouilles|tagliatelles?|linguine|farfalle|tortiglioni|rigatoni|capellini)\b/,['en:pastas','en:dry-pastas']],
+    ['Pâtes',/^(?:pates|spaghettis?|spaghettini|lasagnes?|torti|raviolis?|ravioles?|tortellini|tortelloni|girasoli|pipe rigate|penne|macaronis?|fusilli|coquillettes?|torsades|nouilles|tagliatelles?|linguine|farfalle|tortiglioni|rigatoni|capellini)\b/,['en:pastas','en:dry-pastas']],
     ['Fromage blanc et skyr',/^(?:fromage blanc|skyr)\b/,['fr:fromages-blancs','en:skyrs']],
     ['Fromages',/^(?:fromage|comte|emmental|camembert|brie|gruyere|reblochon|tomme|mozzarella|cheddar|roquefort|parmesan|morbier)\b/,['en:cheeses']],
     ['Beurre',/^beurre(?: doux| demi sel| sale| de creme| cru|$)/, ['en:butters']],
@@ -486,7 +486,7 @@
     return ingredients.replace(/ (?:peut (?:aussi |egalement )?contenir (?:(?:des )?traces )?|traces (?:eventuelles )?)(?:(?:(?:et |ou )?(?:de la |de l |de |d |du |des )?(?:soja|moutarde|oeufs?|lupin|(?:graines? de )?sesame|lait|fruits (?:a )?coque|gluten|celeri|arachides?|poissons?|mollusques?|crustaces?))(?: |$))+$/,'');
   }
   function pasta(name,recipe,labels){
-    const shape=/^(?:pates? (?:alimentaires? |seches? )?)?(?:spaghettis?|spaghettini|spaghettoni|torti|pipe rigate|lasagnes?|coquillettes?|penne(?: rigate)?|farfalle|fusilli|macaronis?|tagliatelles?|linguine|tortiglioni|rigatoni|capellini|pennes|torsades|papillons|serpentini|pates(?: seches| alimentaires)?)(?: no? ?\d{1,3})?(?: (?:de |au |au pur )?ble dur)?(?: (?:qualite superieure|bio|biologiques?|collezione|cuisson rapide))*$/;
+    const shape=/^(?:pates? (?:alimentaires? |seches? )?)?(?:spaghettis?|spaghettini|spaghettoni|torti|pipe rigate|lasagnes?|coquillettes?|penne(?: rigate)?|farfalle|fusilli|macaronis?|tagliatelles?|linguine|tortiglioni|rigatoni|capellini|pennes|torsades|papillons|serpentini|pates(?: seches| alimentaires)?)(?: no? ?\d{1,3})?(?: (?:de |au |au pur )?ble dur)?(?: (?:qualite superieure|bio|biologiques?|collezione|cuisson rapide|\d{1,2} minutes))*$/;
     const core=name.replace(/ (?:bio|biologiques?)$/,'').replace(/ pates alimentaires de semoule et de ble dur$/,'')
       .replace(/ (?:aux oeufs(?: frais)?|all uovo|(?:au )?ble complet(?: integral)?|completes?)$/,'');
     if(shape.test(core)||core==='nouilles en nid'||core==='pates fraiches'){
@@ -517,9 +517,21 @@
         return {...found(entrees,...indices,'Conserve selon la catégorie Open Food Facts'),categoryEvidence:true};
       return {...ask('Le poisson est-il vendu en conserve ?'),indices,choix:[{valeur:'conserve',libelle:'Oui, en conserve',entrees}]};
     }
-    const olive=/^(?:conserve de |boite de )?(?:filets? de )?sardines?(?: (?:entieres|de bretagne|sans aretes|sans peau|label rouge|genereuses|bio|en conserve|en boite|(?:a l )?huile (?:d )?olive(?: vierge(?: extra)?)?))*$/;
+    const tomato=/^(?:conserve de |boite de )?(?:filets? de )?sardines?(?: en conserve| en boite)?(?: a la tomate| (?:en |a la )?sauce tomate)?(?: en conserve| en boite)?(?: sans huile)?$/;
+    if(tomato.test(name)&&/\btomates?\b/.test(recipe)){
+      const listed=recipe.replace(/\b\d+(?:\.\d+)?%/g,' ').replace(/\s+/g,' ').trim();
+      const oil=listed.includes('huile de tournesol');
+      const plain=/^(?:filets? de )?sardines?(?: poissons?| sardina pilchardus)?(?: (?:eau|sauce tomate|tomates?|concentre de tomates?|puree de tomates?|huile de tournesol|sel|vinaigre(?: d alcool)?|poivre|paprika|piment|epices(?: naturelles)?))+$/;
+      if(!plain.test(listed)||/\b(?:sans conserve|au naturel|huile d olive|frites?|marinees?|fumees?|fraiches?|surgelees?)\b/.test(labels)
+        ||oil&&/\b(?:sans huile|without oil)\b/.test(name+' '+labels))return conflict();
+      return conserve({produit:'sardine',preparation:'conserve',milieu:'sauce-tomate-simple'},
+        ['Sardines et tomate, sans sucre ni arôme ajouté',oil?'Huile de tournesol':'Sans huile déclarée']);
+    }
+    const olive=/^(?:conserve de |boite de )?(?:filets? de )?sardines?(?: (?:entieres|de bretagne|a l ancienne|fraicheur extra|sans aretes|sans peau|label rouge|genereuses|bio|en conserve|en boite|(?:a l )?huile (?:d )?olive(?: vierge(?: extra)?)?))*$/;
     if(olive.test(name)&&!/\b(?:sans huile|sans conserve|au naturel|huile de tournesol|frites?|marinees?|fumees?|fraiches?|surgelees?)\b/.test(labels)){
-      const listed=recipe.replace(/ zone de peche indiquee sur la tranche$/,'').replace(/ sel poissons?$/,' sel');
+      const listed=recipe.replace(/ zone de peche indiquee sur la tranche$/,'').replace(/ sel poissons?$/,' sel')
+        .replace(/ \d+(?:\.\d+)?% des ingredients(?: agricoles| d origine agricole)? sont issus de l agriculture biologique(?: certifie par [a-z]{2} bio \d+)?$/,'')
+        .replace(/ l huile d olive /,' huile d olive ');
       const plain=/^(?:\d+(?:\.\d+)?% )?(?:filets? de )?sardines?(?: (?:sardina pilchardus|poissons?|fraiches?(?: extra)?|\d+(?:\.\d+)?%))* huile d olive(?: vierge(?: extra)?| extra vierge)?(?: bio)?(?: \d+(?:\.\d+)?%)?(?: (?:\d+(?:\.\d+)?% )?sel(?: de mer| marin)?)?$/;
       if(plain.test(listed))return conserve({produit:'sardine',preparation:'conserve',milieu:'huile-d-olive'},
         ['Sardines et huile d’olive, avec ou sans sel']);
@@ -537,7 +549,78 @@
     const indices=[nature?'Poisson et eau, sans huile ajoutée':'Sardines et huile de tournesol'];
     return conserve(entrees,indices);
   }
-  function fruitDrink(name,recipe,labels){
+  // Exiger une liste fermée de fruits. Les pourcentages ne suffisent jamais
+  // pour transformer une purée, un nectar ou une boisson en pur jus.
+  function juiceFruits(value){
+    const fruits=new Set();
+    let rest=value;
+    while(rest){
+      const part=/^(?:(?:et )?(?:pur )?jus )?(?:(?:et )?(?:de |d )?)?(fruit de la passion|baies de cassis|ananas|cassis|orange|citron|clementine|pamplemousse|pomme|poire|peche|mangue|raisin|framboise|myrtille|canneberge|cranberry|fraise|abricot|mandarine|cerise|kiwi)s?(?: blancs?)?(?: pressees?| presses?)?(?: \d+(?:\.\d+)?%)?(?: |$)/.exec(rest);
+      if(!part)return;
+      fruits.add(part[1].replace('baies de ','').replace('cranberry','canneberge'));
+      rest=rest.slice(part[0].length);
+    }
+    return fruits;
+  }
+  function juiceVariant(name,recipe,labels,tags,brands){
+    if(!/\b(?:jus|nectar|apfelsaft)\b/.test(name+' '+recipe))return;
+    const claims=name+' '+labels;
+    const concentrated=tags.some(t=>t.endsWith('-juices-from-concentrate'));
+    const unprocessed=/\b(?:non pasteurise|sans pasteurisation|fraichement presse|artisanal)\b/.test(claims);
+    const brandOnly=tags.includes('en:fruit-juices')&&text(brands).split(',').some(b=>normalize(b)===name);
+    const indirect=result=>({...result,categoryEvidence:true,indices:[...result.indices,'Jus de fruits selon la catégorie Open Food Facts']});
+    const sweetened=/\b(?:avec sucres? ajoutes?|sweetened|sucre ajoute|aromatise|edulcorant)\b/.test(labels.replace(/\bsans sucres? ajoutes?\b/g,''));
+    // Le mot « concentré » dans un nom ou une catégorie ne prouve pas une reconstitution.
+    const source=recipe.replace(/^(jus (?:de |d )?[a-z]+) 100% a /,'$1 a ')
+      .replace(/concentre de jus (de |d )([a-z]+)$/,'concentre $1$2');
+    const reconstituted=/^(?:100% )?jus (?:de |d )?(orange|pomme|raisin|ananas|citron|clementine|pamplemousse)s? (?:reconstitue )?a (?:base|partir) de (?:jus (?:d |de )?)?(?:(orange|pomme|raisin|ananas|citron|clementine|pamplemousse)s? )?concentre(?: de jus| (?:de |d )([a-z]+))?(?: teneur en fruits 100%| 100%)?$/.exec(source);
+    if(reconstituted){
+      const fruit=reconstituted[1];
+      const title=name.replace(/^100% /,'').replace(/ (?:reconstitue )?a (?:base|partir) de concentre$/,'')
+        .replace(/^jus a base de concentre /,'jus ').replace(/^apfelsaft aus apfelsaftkonzentrat$/,'jus de pomme');
+      const explicit=title==='jus de '+fruit||title==='jus d '+fruit||title==='jus '+fruit;
+      const short=title===fruit&&tags.includes('en:fruit-juices');
+      if(sweetened||unprocessed||/\b(?:pur jus|pure juice|not from concentrate|sans concentre|nectar)\b/.test(claims)
+        ||reconstituted.slice(2).some(f=>f&&f!==fruit)||!(explicit||short||brandOnly))return conflict();
+      const result=found({produit:'fruit',forme:'jus-reconstitue-concentre',ajouts:false},'Jus à base de concentré dans les ingrédients','Aucun autre ajout déclaré');
+      return explicit?result:indirect(result);
+    }
+    const nectar=/^nectar (?:industriel )?(?:de |d )?(peche|poire|abricot|orange|mangue|pomme)s?(?: industriel)?(?: sucre)?$/.exec(name);
+    if(nectar){
+      const list=recipe.replace(/ \d+(?:\.\d+)?%/g,'');
+      const base=/^(eau )?(?:jus|puree) (?:de |d )?([a-z]+?)s? (eau )?sucre(?: de canne)?$/.exec(list);
+      if(!base||base[2]!==nectar[1]||!(base[1]||base[3])||unprocessed||concentrated
+        ||/\b(?:sans sucres?|no added sugar|sugar free)\b/.test(labels))return conflict();
+      const entrees={produit:'fruit',forme:'nectar-industriel',sucreAjoute:true};
+      const indices=['Nectar avec eau et sucre ajouté'];
+      if(/\bindustriel\b/.test(name))return found(entrees,...indices);
+      return {...ask('Ce nectar est-il de fabrication industrielle ?'),indices,choix:[{valeur:'industrielle',libelle:'Confirmer la fabrication industrielle',entrees}]};
+    }
+    const vitamin=/ vitamine c$/.test(recipe);
+    const body=recipe.replace(/ vitamine c$/,'').replace(/^(?:100% )?(?:pur )?jus de fruits /,'').replace(/ pasteurise$/,'');
+    const fruits=juiceFruits(body);
+    if(!fruits?.size||(!vitamin&&fruits.size===1))return;
+    if(sweetened||concentrated||unprocessed||/\b(?:concentres?|from concentrate|nectar|reconstitue|smoothie|puree|multivitamines|sans vitamine c)\b/.test(claims))return conflict();
+    const title=name.replace(/^(?:100% )?(?:pur )?jus /,'').replace(/(?: (?:pasteurise|industriel|avec vitamine c|vitamine c|bio))+$/,'');
+    const multi=/^(?:multifruits?|multi fruits?|de fruits|de plusieurs fruits)$/.test(title);
+    const count=/^de (\d+) fruits presses /.exec(title);
+    if(count&&Number(count[1])!==fruits.size)return conflict();
+    const named=juiceFruits(title.replace(/^de \d+ fruits presses /,''));
+    const matches=multi?fruits.size>=2:named?.size&&[...named].every(f=>fruits.has(f))&&(named.size>1||fruits.size===1);
+    if(!matches||!/\bjus\b/.test(name)||(!vitamin&&/\bvitamine c\b/.test(name))
+      ||(!count&&!/\b(?:jus|pressees?|presses?)\b/.test(recipe)))return conflict();
+    const indices=[fruits.size>1?'Plusieurs fruits identifiés':'Jus d’un seul fruit'];
+    if(vitamin)return found({produit:'fruit',forme:'jus-avec-vitamine-c',sucreAjoute:false},...indices,'Vitamine C dans la liste des ingrédients, sans autre ajout déclaré');
+    const entrees={produit:'fruit',forme:'pur-jus-multifruit-industriel-pasteurise',ajouts:false};
+    indices.push('Aucun ajout déclaré');
+    if(/\bindustriel\b/.test(name)&&/\bpasteurise\b/.test(name+' '+recipe))return found(entrees,...indices,'Fabrication industrielle et pasteurisation indiquées');
+    return {...ask('Ton emballage confirme-t-il un pur jus multifruit industriel pasteurisé ?'),indices,
+      choix:[{valeur:'multifruit-pasteurise',libelle:'Pur jus multifruit industriel pasteurisé',entrees}]};
+  }
+
+  function fruitDrink(name,recipe,labels,tags,brands){
+    const variant=juiceVariant(name,recipe,labels,tags,brands);
+    if(variant)return variant;
     const tidy=s=>simple(s.replace(/ (?:issu de l agriculture biologique|bio)\b/,'').replace(/ (?:avec|sans) pulpe\b/,'').replace(/ (?:trouble|nature)$/,'').replace(/^((?:orange|pomme)s?) pressees?$/,'jus de $1'));
     // « Pressées » seul ne documente ni la fraîcheur ni la pasteurisation.
     name=name.replace(/ de sicile(?: bio)?$/,'').replace(/^pj (orange|pomme)(?: sans pulpe)? pet$/,'jus de $1')
@@ -550,8 +633,9 @@
        /^(?:pur )?jus (?:de |d )?/.test(recipe))name='jus de '+name.replace(/ roses$/,'');
     const m=/^(?:(?:pur|100% pur|100%) )?jus (?:de |d )?(orange|pomme|raisin|ananas|citron|clementine|pamplemousse)s?(?: (?:pur jus|pasteurise|frais|fraichement presse|industriel|bio|100%))*$/.exec(name);
     if(!m)return;
+    if(tags.some(t=>t.endsWith('-juices-from-concentrate'))||/\b(?:from concentrate|avec sucres? ajoutes?|sweetened)\b/.test(labels))return conflict();
     const i=/^(?:pur )?jus (?:de |d )?(orange|pomme|raisin|ananas|citron|clementine|pamplemousse)s?(?: pasteurise)?$/.exec(simple(recipe));
-    if(!i||m[1]!==i[1]||/\b(?:concentre|sucre ajoute|nectar|aromatise|reconstitue|non pasteurise|sans pasteurisation)\b/.test(labels))return conflict();
+    if(!i||m[1]!==i[1]||/\b(?:concentre|sucre ajoute|nectar|aromatise|reconstitue|non pasteurise|sans pasteurisation)\b/.test(labels.replace(/\bsans sucres? ajoutes?\b/g,'')))return conflict();
     const pressed=/\bfraichement presse\b/.test(name);
     const heated=/\bpasteurise\b/.test(name+' '+recipe);
     if(pressed&&(heated||/\bpasteurise\b/.test(labels)))return conflict();
@@ -585,6 +669,34 @@
     return result;
   }
 
+  // Les pourcentages internes (œufs, ricotta…) ne décrivent pas la part
+  // de chaque section. Ne lire que les deux en-têtes et ne rien déduire par différence.
+  function filledPasta(fiche){
+    if(family(fiche)!=='Pâtes')return;
+    const source=fiche.ingredients.replaceAll('_','')
+      .replace(/Allergènes\s*:\s*voir ingrédients en gras\.\s*Peut contenir [^.]+\.(?=\s*P[aâ]te\s*\d+\s*%)/i,'')
+      .replace(/\*Biologique&quot;\s*$/i,'')
+      .split(/\b(?:traces? (?:de|d['’]|éventuelles)|peut (?:aussi |également )?contenir)\b/i)[0].trim();
+    const header=/(?:^|[,;.\s])(?:(\d{1,3}(?:[.,]\d+)?)\s*%\s*)?\b(p[aâ]tes?|farce|fourrage)\b(?:\s*(\d{1,3}(?:[.,]\d+)?)\s*%)?(?=\s*[:(]|\s+aux?\b)/gi;
+    const matches=[...source.matchAll(header)];
+    if(matches.length!==2||!matches.some(m=>m[1]||m[3]))return;
+    const parts=matches.map((m,i)=>{
+      const label=/^p/i.test(m[2])?'Pâte':'Farce';
+      const percent=m[1]||m[3];
+      const raw=source.slice(m.index+m[0].length,matches[i+1]?.index).trim().replace(/^:\s*/,'')
+        .replace(/\.?\s*Pourcentages exprimés sur le produit total\.?$/i,'').replace(/[,;.\s]+$/,'');
+      const detail=/^\((?:[^()]|\([^()]*\))*\)$/.test(raw)?raw.slice(1,-1):raw;
+      return {label,percent:percent?Number(percent.replace(',','.')):null,detail};
+    });
+    if(parts[0].label===parts[1].label||parts.some(p=>!p.detail))return;
+    const total=parts.reduce((sum,p)=>sum+(p.percent||0),0);
+    if(matches.some(m=>m[1]&&m[3])||parts.some(p=>p.percent!==null&&(p.percent<=0||p.percent>=100))
+      ||parts.every(p=>p.percent!==null)&&Math.abs(total-100)>0.001)
+      return {...ask('Les proportions de pâte et de farce semblent incohérentes. Vérifie les deux pourcentages sur l’emballage.'),inconsistentParts:true};
+    return {...ask('Le rang des pâtes simples ne couvre pas la garniture. La recette complète reste à classer.'),
+      etat:'methode-a-preciser',parts};
+  }
+
   function read(fiche) {
     const name=fiche?.external?retailName(normalize(fiche.name),fiche.kind):normalize(fiche?.name);
     if (!name || name==='produit sans nom') return ask('Quel est le nom complet du produit ?');
@@ -604,6 +716,10 @@
         }))};
     }
     const tags=Array.isArray(fiche.categories)&&!fiche.original?fiche.categories:[];
+    if(/\b(?:farce|fourrage)\b/.test(ingredients)){
+      const filled=filledPasta(fiche);
+      if(filled)return filled;
+    }
     const enriched=enrichedYogurt(name,ingredients,labels,tags);
     if(enriched)return enriched;
     if(tags.includes('en:dry-pastas')&&name==='avoines'){
@@ -614,7 +730,7 @@
     if(Object.hasOwn(translated,name))return oilFacts(translated[name],ingredients,labels);
     const seed=name.match(/^(?:fleur|coeur) de (colza|tournesol)$/);
     if(seed&&simple(ingredients)==='huile de '+seed[1])return oilFacts(simple(ingredients),ingredients,labels);
-    const packaged=cannedFish(name,ingredients,labels,tags)||fruitDrink(name,ingredients,labels);
+    const packaged=cannedFish(name,ingredients,labels,tags)||fruitDrink(name,ingredients,labels,tags,fiche.kind);
     if(packaged)return packaged;
     const complex=industrial(name,ingredients,labels);
     if(complex)return complex;

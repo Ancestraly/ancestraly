@@ -88,7 +88,7 @@ final class ProductLookup extends SQLiteOpenHelper {
         HttpsURLConnection http=(HttpsURLConnection)url.openConnection();
         http.setInstanceFollowRedirects(false);
         http.setConnectTimeout(5000);http.setReadTimeout(6000);
-        http.setRequestProperty("User-Agent","Ancestraly/0.10 (Android; app.ancestraly.mobile)");
+        http.setRequestProperty("User-Agent","Ancestraly/0.11 (Android; app.ancestraly.mobile)");
         try {
             int status=http.getResponseCode();
             if(status!=200 && (image || status!=404))throw new IOException("HTTP "+status);

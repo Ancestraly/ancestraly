@@ -489,7 +489,7 @@ test('Catalogue hors ligne, pagination, filtres, favoris et comparateur après r
   const storage=new Map();
   const {run,element}=launch(storage);
   run('location.hash="#recherche/base";navigate()');
-  assert.equal(run('matches.length'),229);
+  assert.equal(run('matches.length'),233);
   const rows=()=>element('.list').innerHTML.match(/data-inspect=/g)?.length;
   assert.equal(rows(),24);
   run('actions.more()');
@@ -601,4 +601,54 @@ test('Les cinq recettes de la V0.10 rejoignent leur repère depuis une fiche loc
     next.run('choose(get(data.history[0]))');
     assert.equal(next.run('foodRank(selected)'),rank,name);
   }
+});
+
+test('Les proportions de pâte et de farce sont lues séparément et disparaissent après correction',()=>{
+  const storage=new Map(),{run,element,submit}=launch(storage);
+  run('editProduct("")');
+  submit('#productForm',{name:'Raviolis ricotta',kind:'Test',size:'',
+    ingredients:'Farce 60 % (ricotta 40 %, épinards, fromage à pâte dure), Pâte 40 % (semoule, œufs 20 %). Traces de soja.'});
+  const html=element('dialog').innerHTML;
+  assert.match(html,/Pâtes farcies/);
+  assert.match(html,/Farce<\/span><b>60 %/);
+  assert.match(html,/Pâte<\/span><b>40 %/);
+  assert.match(html,/width:60%/);
+  assert.doesNotMatch(html,/Lecture IA|Pâtes aux œufs/);
+  assert.equal(run('foodRank(selected)'),'?' );
+  assert.doesNotMatch(storage.get('ancestraly-demo-v1'),/pastaParts|"parts"/);
+  run('actions.editProduct()');
+  submit('#productForm',{name:'Penne',kind:'Test',size:'',ingredients:'Semoule de blé dur, œufs'});
+  assert.equal(run('foodRank(selected)'),'D');
+  assert.doesNotMatch(element('dialog').innerHTML,/pastaParts/);
+});
+
+test('Les proportions inconnues ou incohérentes ne produisent aucune répartition inventée',()=>{
+  const {run}=launch();
+  const panel=ingredients=>run('analysisPanel({external:true,name:"Raviolis",ingredients:'+JSON.stringify(ingredients)+'})');
+  const html=panel('Farce 60 % (fromage au lait cru <img>), pâte (semoule de blé dur, œufs 15 %)');
+  assert.match(html,/Part non indiquée/);
+  assert.match(html,/Précaution sanitaire/);
+  assert.match(html,/&lt;img&gt;/);
+  assert.doesNotMatch(html,/partBar|<img>|Lecture IA/);
+  const mismatch=panel('Pâte 70 % (semoule, œufs), farce 45 % (ricotta)');
+  assert.match(mismatch,/incohérentes/);
+  assert.doesNotMatch(mismatch,/partBar|Lecture IA/);
+  const reverse=panel('53% fourrage aux épinards (ricotta, pâte d’ail), 47% pâtes aux œufs (farine, œuf)');
+  assert.match(reverse,/Farce<\/span><b>53 %/);
+  assert.match(reverse,/Pâte<\/span><b>47 %/);
+});
+
+test('Après confirmation du multifruit, un changement de recette annule la précision',()=>{
+  const {run,element,submit}=launch();
+  const edit=ingredients=>submit('#productForm',{name:'Pur jus multifruit',kind:'Test',size:'',ingredients});
+  run('editProduct("")');
+  edit('Jus de pomme, jus de raisin');
+  assert.equal(run('foodRank(selected)'),'?' );
+  run('actions.clarify({dataset:{value:"multifruit-pasteurise"}})');
+  assert.equal(run('foodRank(selected)'),'C');
+  assert.match(element('.analysisPanel').outerHTML,/data-inspect="ref-jus-multifruit"/);
+  run('actions.editProduct()');
+  edit('Jus de pomme, jus de raisin, purée de mangue');
+  assert.equal(run('foodRank(selected)'),'?' );
+  assert.equal(run('selected.precision'),undefined);
 });

@@ -436,3 +436,69 @@ test('Le pain de mie de blé complet attend la confirmation industrielle et excl
     assert.equal(analyze(name,recipe.replace(other,''),'industrielle').rang,null,other);
   assert.equal(analyze(name,recipe,'industrielle','Artisanal').rang,null);
 });
+
+test('Jus reconstitué, distinguer la recette du nom commercial et du concentré seul',()=>{
+  const name='Jus de pomme';
+  for(const recipe of ['100 % jus de pomme à base de concentré','Jus de pomme à base de jus de pomme concentré','Jus de pomme 100 % à partir de concentré de pomme']){
+    const result=analyze(name,recipe);
+    assert.deepEqual(result.inputs,facts('jus-concentre'));
+    assert.equal(result.rang,'F');
+    assert.equal(result.choices.length,0);
+  }
+  for(const recipe of ['Concentré de pomme','Jus d’orange à base de concentré','Jus de pomme à base de concentré de poire',
+    'Jus de pomme à base de concentré, sucre','Jus de pomme à base de concentré, vitamine C','Jus de pomme à base de concentré 50%, eau'])
+    assert.equal(analyze(name,recipe).rang,null,recipe);
+  assert.equal(analyze('Pur jus de pomme','Jus de pomme à base de concentré').rang,null);
+  assert.equal(analyze('Jus de pomme à base de concentré','Jus de pomme','presse').rang,null);
+  const anonymous={external:true,name:'Exemple',kind:'Exemple',ingredients:'Jus de pomme à base de concentré',categories:['en:fruit-juices']};
+  assert.equal(assessment(anonymous).confidence,'indirect');
+  assert.equal(assessment({...anonymous,original:{}}).rang,null);
+});
+
+test('Les jus multifruits exigent un procédé vérifié, la vitamine C doit être dans les ingrédients',()=>{
+  const name='Pur jus multifruit',recipe='Jus de pomme et jus de poire';
+  const precision='multifruit-pasteurise';
+  assert.deepEqual(analyze(name,recipe).choices.map(c=>c.valeur),[precision]);
+  assert.equal(analyze(name,recipe).rang,null);
+  assert.equal(analyze(name,recipe,precision).rang,'C');
+  assert.deepEqual(analyze(name+' industriel pasteurisé',recipe).inputs,facts('jus-multifruit'));
+  assert.equal(analyze('Jus de pomme','Jus de pomme',undefined,'Riche en vitamine C').rang,null);
+  for(const [title,ingredients] of [
+    ['Jus de pomme','Pommes pressées, vitamine C'],['Jus pomme et poire',recipe+', vitamine C'],
+    ['Jus de pomme et framboise','Pommes pressées 91%, framboises 8%, vitamine C']
+  ]){
+    const a=analyze(title,ingredients);
+    assert.equal(a.rang,'D');
+    assert.deepEqual(a.inputs,facts('jus-vitamine-c'));
+  }
+  for(const extra of ['sucre','vitamine E','eau','arôme','purée de banane','jus de carotte','jus de pomme à base de concentré','édulcorant']){
+    for(const suffix of ['',', vitamine C'])
+      assert.equal(analyze(name,recipe+', '+extra+suffix,precision).rang,null,extra+suffix);
+  }
+  for(const title of ['Smoothie pomme poire','Jus de banane','Jus de pomme','Jus orange et poire'])
+    assert.equal(analyze(title,recipe+', vitamine C').rang,null,title);
+  assert.equal(analyze(name,recipe,precision,'Non pasteurisé').rang,null);
+  assert.equal(analyze(name,'Jus de pomme et jus de pomme',precision).rang,null);
+});
+
+test('Le nectar sucré industriel suit son propre repère D, sans double pénalité',()=>{
+  const name='Nectar de pêche',recipe='Eau, purée de pêche 50 %, sucre';
+  assert.equal(analyze(name,recipe).rang,null);
+  assert.equal(analyze(name,recipe,'industrielle').rang,'D');
+  assert.deepEqual(analyze('Nectar industriel de pêche',recipe).inputs,facts('nectar-sucre'));
+  for(const other of ['Eau, purée de pêche','Eau, purée de poire, sucre',recipe+', édulcorant'])
+    assert.equal(analyze(name,other,'industrielle').rang,null);
+  assert.equal(analyze(name,recipe,'industrielle','Sans sucres ajoutés').rang,null);
+});
+
+test('La conserve de sardines à la tomate tolère seulement la sauce validée',()=>{
+  const name='Sardines à la tomate',recipe='Sardines 78 %, eau, concentré de tomate, huile de tournesol, sel, poivre';
+  assert.equal(analyze(name,recipe).rang,null);
+  assert.deepEqual(analyze(name,recipe,'conserve').inputs,facts('sardines-tomate'));
+  assert.equal(analyze('Sardines en conserve à la sauce tomate','Sardines, sauce tomate (tomates, eau, vinaigre, épices)').rang,'C');
+  for(const extra of ['sucre','arôme naturel','huile d’olive','gomme xanthane','conservateur','citron'])
+    assert.equal(analyze(name,recipe+', '+extra,'conserve').rang,null,extra);
+  assert.equal(analyze(name,recipe,'conserve','Sans huile').rang,null);
+  assert.equal(analyze('Sardines au naturel',recipe,'conserve').rang,null);
+  assert.equal(analyze('Sardines à l’ancienne','Sardines frites, huile de tournesol, huile d’olive, sel','conserve').rang,null);
+});

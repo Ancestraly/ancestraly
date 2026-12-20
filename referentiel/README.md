@@ -1,12 +1,12 @@
 # Référentiel alimentaire Ancestraly · V0.1
 
-**20 décembre 2026 · Édition de travail utilisée par la V0.10**
+**20 décembre 2026 · Édition de travail utilisée par la V0.11**
 
 Le rang indique à quel point l’aliment vendu correspond aux préférences d’Ancestraly. La question au rayon est simple. Qu’est-ce que j’achète, qu’est-ce qui explique son rang et quelle information pourrait le changer ?
 
 [Manifeste](../MANIFESTE.md) · [Cas de contrôle du moteur](controle-v0.1.json) · [Précautions et sources](#precautions)
 
-## Les 229 décisions de référence
+## Les 233 décisions de référence
 
 **Échelle de préférence Ancestraly, du rang le plus élevé au plus bas**
 
@@ -51,7 +51,7 @@ Une mention de pâturage renseigne sur l’accès à l’extérieur. Elle ne suf
 
 ## Revue des 14 thèmes
 
-Les 13 familles et le thème transversal des procédés rassemblent 283 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
+Les 13 familles et le thème transversal des procédés rassemblent 287 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
 
 [1. Viandes et abats](#viandes) · [2. Poissons et fruits de mer](#poissons) · [3. Œufs](#oeufs) · [4. Produits laitiers](#laitages) · [5. Fruits](#fruits) · [6. Tubercules et racines féculentes](#tubercules) · [7. Parties consommées et familles botaniques](#legumes) · [8. Céréales et produits céréaliers](#cereales) · [9. Légumineuses](#legumineuses) · [10. Graines, fruits à coque et pseudo-céréales](#graines) · [11. Matières grasses](#matieres-grasses) · [12. Sucres, miel et confiseries](#sucres) · [13. Boissons](#boissons) · [14. Additifs et transformations](#procedes)
 
@@ -102,6 +102,7 @@ Identifier l’espèce, la provenance, la pêche ou l’élevage et les ingrédi
 | Sardines en conserve au naturel | B | **Décidé** | Le procédé de conservation fait partie du produit vendu. |
 | Thon en conserve au naturel | B | **Décidé** | Vérifier le liquide de couverture. |
 | Sardines en conserve à l’huile d’olive | B | **Décidé** | Avec ou sans sel. Vérifier la conserve et écarter les recettes en sauce, marinées ou à plusieurs huiles. |
+| Sardines en conserve à la sauce tomate simple | C | **Décidé** | Tomate avec ou sans huile de tournesol. Eau, sel, vinaigre et épices sont inclus dans ce repère. Tout sucre, arôme ou autre ajout change la recette. |
 | Sardines en conserve à l’huile de tournesol | C | **Décidé** | L’huile de tournesol fait perdre un rang par rapport à la conserve au naturel. |
 | Poisson pané industriel | D | **Décidé** | Le rang porte sur le produit pané complet. |
 | Surimi industriel | F | **Décidé** | Repère pour cette préparation industrielle à base de poisson. |
@@ -204,6 +205,9 @@ Favoriser le fruit entier. Distinguer une découpe, un séchage sans ajout, une 
 | Jus fraîchement pressé | B | **Décidé** | Exemple de référence, une orange pressée sans ajout. |
 | Compote sans sucre ajouté | C | **Décidé** | La cuisson et la réduction en purée ont déjà eu lieu à l’achat. |
 | Pur jus industriel pasteurisé | C | **Décidé** | Distinguer le jus fraîchement pressé de la version pasteurisée. |
+| Pur jus multifruit industriel pasteurisé sans ajout | C | **Décidé** | Confirmer le procédé s’il manque. Les mélanges avec purée ou légumes sont à examiner séparément. |
+| Jus simple ou multifruit avec vitamine C comme seul ajout | D | **Décidé** | La vitamine C doit être déclarée dans les ingrédients. Une teneur nutritionnelle ne suffit pas. |
+| Jus reconstitué à partir de concentré sans sucre ajouté | F | **Décidé** | Exiger la mention de reconstitution ou de jus à base de concentré. Les autres ajouts et le concentré vendu seul restent à part. |
 | Fruits au sirop | D | **Décidé** | Vérifier le liquide de couverture. |
 | Nectar industriel sucré | D | **Décidé** | Distinguer le nectar sucré du pur jus. |
 | Orange pelée et découpée sans ajout | — | À trancher | Distinguer le retrait de l’écorce de la découpe des quartiers avant la vente. |
@@ -277,7 +281,7 @@ Les descriptions botaniques s’appuient sur les ressources suivantes — [frui
 
 ### 8. Céréales et produits céréaliers
 
-Le profil distingue la céréale, la forme vendue et le procédé. Le riz blanc et le pain traditionnel au levain se situent en C dans cette grille de travail. Cette préférence ne s’étend pas automatiquement aux pâtes de riz ni à tous les produits fermentés. Les pâtes simples de blé dur, classiques, complètes ou aux œufs, partagent le rang D. Les sauces, les farces et les mélanges de céréales nécessitent un examen séparé.
+Le profil distingue la céréale, la forme vendue et le procédé. Le riz blanc et le pain traditionnel au levain se situent en C dans cette grille de travail. Cette préférence ne s’étend pas automatiquement aux pâtes de riz ni à tous les produits fermentés. Les pâtes simples de blé dur, classiques, complètes ou aux œufs, partagent le rang D. Les sauces, les farces et les mélanges de céréales nécessitent un examen séparé. Pour les pâtes farcies, présenter les proportions déclarées de pâte et de farce sans calculer un rang à partir des composants.
 
 | Cas | Rang | État | Forme ou critère à vérifier |
 |---|:---:|---|---|
@@ -487,7 +491,7 @@ Le traitement thermique considéré est celui effectué avant la vente. La menti
 
 ### 13. Boissons
 
-Distinguer l’eau, le jus à ingrédient unique et la boisson reformulée. Une boisson lactée reste d’abord un laitage si le lait définit sa recette. Les rangs du jus fraîchement pressé, du pur jus industriel pasteurisé et du nectar industriel sucré figurent dans la [grille des fruits](#fruits).
+Distinguer l’eau, le jus à ingrédient unique et la boisson reformulée. Une boisson lactée reste d’abord un laitage si le lait définit sa recette. Les rangs des jus simples, multifruits, reconstitués ou enrichis de vitamine C et du nectar industriel sucré figurent dans la [grille des fruits](#fruits).
 
 #### Eaux
 
@@ -592,7 +596,7 @@ Un plafond seul ne suffit pas à attribuer un rang. Aucun cumul automatique vers
 
 ## Passage des anciennes notes aux rangs de la V0.01
 
-L’[application mobile](../phone-app/README.md) calcule les rangs sans note sur 10. Les [tests du moteur](../phone-app/grading.test.js) lui transmettent uniquement les caractéristiques de chaque produit, puis comparent séparément rangs, états et données manquantes aux 265 cas du référentiel. Les 229 décisions comprennent des repères communs à plusieurs cas. Les identifiants, marques et codes-barres restent hors du calcul.
+L’[application mobile](../phone-app/README.md) calcule les rangs sans note sur 10. Les [tests du moteur](../phone-app/grading.test.js) lui transmettent uniquement les caractéristiques de chaque produit, puis comparent séparément rangs, états et données manquantes aux 269 cas du référentiel. Les 233 décisions comprennent des repères communs à plusieurs cas. Les identifiants, marques et codes-barres restent hors du calcul.
 
 | Exemples fictifs | Ancienne démo | V0.01 |
 |---|---|---|
@@ -649,3 +653,5 @@ L’[extraction](../phone-app/food-facts.js) reconnaît une partie des formulati
 Pour réviser la méthode, documenter le cas avant et après, les faits qui changent, l’arbitrage du fondateur et les impacts sur le classement et les alternatives. Conserver cette édition comme point de comparaison.
 
 **V0.1 · 20 décembre 2026.** Cinq décisions intégrées dans l’application V0.10 portent le total à 229 repères et 265 cas de contrôle. Les sardines en conserve à l’huile d’olive sont B. Le pain de mie industriel au blé complet, sucre et huile de graines est F. Les pâtes simples aux œufs, les pâtes de blé complet et le yaourt nature non sucré enrichi de poudre ou de protéines de lait sont D.
+
+**V0.1 · 20 décembre 2026 · Application V0.11.** Quatre décisions portent le total à 233 repères et 269 cas de contrôle. Le jus reconstitué à partir de concentré sans sucre ajouté reçoit F, le pur jus multifruit industriel pasteurisé sans ajout C, le jus avec vitamine C comme seul ajout D et les sardines en conserve à la sauce tomate simple C. Les pâtes farcies restent ouvertes.

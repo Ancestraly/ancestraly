@@ -13,6 +13,12 @@
     }
   }
 
+  // Recettes de la V0.11, procédés déjà inclus dans le rang.
+  rule('fruit', {forme:'jus-reconstitue-concentre', ajouts:false}, 'F', 'La reconstitution du jus à partir de concentré fixe le rang F, même sans sucre ajouté.');
+  rule('fruit', {forme:'pur-jus-multifruit-industriel-pasteurise', ajouts:false}, 'C', 'Ce mélange de purs jus industriels pasteurisés garde le rang du pur jus d’un seul fruit.');
+  rule('fruit', {forme:'jus-avec-vitamine-c', sucreAjoute:false}, 'D', 'La vitamine C figure dans les ingrédients comme seul ajout aux fruits. Ce repère exclut les jus à base de concentré.');
+  rule('sardine', {preparation:'conserve', milieu:'sauce-tomate-simple'}, 'C', 'Le rang inclut la sauce tomate simple, avec ou sans huile de tournesol, sans sucre ni arôme ajouté.');
+
   // Recettes de la V0.10. Le sel facultatif ne modifie pas ces rangs.
   rule('sardine', {preparation:'conserve',milieu:'huile-d-olive'}, 'B', 'Sardines en conserve à l’huile d’olive, avec ou sans sel. Le rang reste celui du naturel.');
   rule('pain-de-mie', {fabrication:'industrielle',farine:'blé complet',sucreAjoute:true,huile:'graines'}, 'F', 'Le blé complet ne change pas le rang de ce pain de mie industriel avec sucre et huile de graines.');

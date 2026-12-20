@@ -66,17 +66,18 @@ function assessment(f){
   const confidence=!f.external?undefined:result.rang?
     (answer?'confirmed':facts.categoryEvidence?'indirect':'direct'):
     choices.length?'partial':'unknown';
-  return {...result,inputs,family,variant:facts.variant,confidence,ceiling:!result.rang?gradingEngine.ceiling(facts.mentions):null,indices:facts.indices||[],avertissement:facts.avertissement,
+  return {...result,inputs,family,parts:facts.parts,inconsistentParts:facts.inconsistentParts,variant:facts.variant,confidence,ceiling:!result.rang?gradingEngine.ceiling(facts.mentions):null,indices:facts.indices||[],avertissement:facts.avertissement,
     choices,answer:answer?.libelle,question:result.question||(!answer?facts.question:undefined)};
 }
 // Ne lancer le modèle que pour une fiche ouverte, jamais pour calculer son
 // rang, modifier une réponse ou choisir une recommandation.
 function recipeHint(f,result){
-  if(!f.external||result.rang||result.choices.length||result.inputs||!result.family||
+  if(!f.external||result.parts||result.inconsistentParts||result.rang||result.choices.length||result.inputs||!result.family||
      !f.ingredients||f.ingredients.length>=5000||f.name.length>=240||
      /[^\p{Script=Latin}\P{L}]/u.test(f.ingredients+' '+f.name))return null;
   const reader=typeof module!=='undefined'?require('./recipe-ai.js'):globalThis.RecipeAI;
   const hint=reader?.suggest(f.ingredients);
+  if(result.family==='Pâtes'&&/\b(?:farce|fourrage)\b/i.test(f.ingredients)&&hint?.label!=='Pâtes farcies')return null;
   if(!hint||hint.family!==result.family)return null;
   return hint;
 }

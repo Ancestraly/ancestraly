@@ -20,10 +20,12 @@ function benchmark(rows,root){
     const probes=a.rang?['','Caramel, '+f.ingredients,f.ingredients+', caramel']:[];
     const retained=probes.filter(ingredients=>assessment({...f,ingredients}).rang).length;
     const hint=recipeHint?.(f,a);
+    if(a.parts&&(hint||a.rang||a.choices.length))throw Error('Décomposition incohérente '+code);
     if(hint&&(a.rang||a.choices.length||a.family!==hint.family||hint.evidence.some(w=>!f.ingredients.includes(w))))
       throw Error('Suggestion incohérente '+code);
     return {code,name:f.name,rank:a.rang,status,profile:a.inputs?.produit,family:a.family,
       suggestion:hint?.label,evidence:hint?.evidence,variant:a.variant,
+      parts:a.parts?.map(({label,percent})=>({label,percent})),
       confidence:a.confidence,question:a.question,checks:probes.length,retained};
   });
 }
@@ -41,6 +43,7 @@ if(require.main===module){
   const current=benchmark(rows,resolve(__dirname,'..'));
   const summary={sha256:createHash('sha256').update(source).digest('hex'),total:rows.length,
     withIngredients:rows.filter(p=>(p.ingredients_text_fr||p.ingredients_text||'').trim()).length,
+    breakdowns:current.filter(x=>x.parts).length,
     perturbations:current.reduce((sum,r)=>sum+r.checks,0),
     retainedAfterMutation:current.filter(x=>x.retained).map(x=>x.code),
     current:counts(current,'status'),grades:counts(current.filter(x=>x.rank),'rank'),
@@ -63,7 +66,8 @@ if(require.main===module){
       withHint:blocked.filter(x=>x.suggestion).length,
       hints:counts(blocked.filter(x=>x.suggestion),'suggestion'),
       variants:counts(blocked.filter(x=>x.variant),'variant'),
-      withoutHint:blocked.filter(x=>open(x)&&!x.suggestion).length,
+      withBreakdown:blocked.filter(x=>x.parts).length,
+      withoutHint:blocked.filter(x=>open(x)&&!x.suggestion&&!x.parts).length,
       lostConfirmations:current.filter((x,i)=>previous[i].status==='confirmation'&&open(x)).map(x=>x.code)};
     summary.previous=counts(previous,'status');
     summary.added=current.filter((x,i)=>x.rank&&!previous[i].rank).length;

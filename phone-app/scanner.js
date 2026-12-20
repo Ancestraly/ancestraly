@@ -59,6 +59,6 @@ const Scan = (() => {
    return candidates.filter(c=>typeof c.name==='string'&&c.name.trim()).slice(0,3)
      .map(c=>({name:c.name.trim().slice(0,120),requiresConfirmation:true}));
  }
- return {version:'0.10',fields,gtin,safeImage,product,decoder,identify};
+ return {version:'0.11',fields,gtin,safeImage,product,decoder,identify};
 })();
 if(typeof module!=='undefined')module.exports=Scan;

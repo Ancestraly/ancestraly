@@ -9,7 +9,7 @@ const families = {
   'Viandes': 'boeuf-herbe boeuf-mixte boeuf-intensif poulet-industriel',
   'Poissons et fruits de mer': `sardine-sauvage maquereau-sauvage saumon-sauvage huitres moules cabillaud-sauvage
     crevettes-sauvages thon-sauvage saumon-qualite saumon-industriel crevettes-industrielles sardines-naturel
-    thon-naturel sardines-olive sardines-tournesol poisson-pane surimi`,
+    thon-naturel sardines-olive sardines-tomate sardines-tournesol poisson-pane surimi`,
   'Œufs': `oeuf-paturage oeuf-fermier oeuf-bio oeuf-plein-air oeuf-sol oeuf-cage oeuf-caille oeuf-canard
     oeuf-liquide blanc-liquide oeuf-poudre`,
   'Produits laitiers': `lait-cru-herbe lait-cru lait-pasteurise lait-uht lait-ecreme-uht kefir-cru
@@ -17,7 +17,7 @@ const families = {
     fromage-blanc fromage-cru fromage-thermise fromage-pasteurise fromage-fondu beurre-cru-herbe
     beurre-cru beurre-pasteurise creme-crue ghee dessert-lacte`,
   'Fruits': `mangue papaye banane-mure orange mandarine pasteque melon ananas noix-coco raisin pomme poire
-    peche fraise kiwi cerise figue avocat dattes fruits-seches jus-frais compote pur-jus fruits-sirop nectar-sucre`,
+    peche fraise kiwi cerise figue avocat dattes fruits-seches jus-frais compote pur-jus jus-multifruit jus-vitamine-c jus-concentre fruits-sirop nectar-sucre`,
   'Tubercules et racines': `patate-douce igname pomme-de-terre manioc taro topinambour pomme-de-terre-surgelee
     puree-industrielle puree-flocons frites-prefrites chips-classiques chips-reconstituees`,
   'Autres végétaux': `concombre courgette courge tomate-mure poivron aubergine carotte betterave radis oignon

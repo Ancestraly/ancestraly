@@ -295,6 +295,16 @@ function hintPanel(f,hint){
    </details>
  </aside>`;
 }
+function pastaPanel(parts){
+ if(!parts)return '';
+ const complete=parts.every(p=>p.percent!==null);
+ return `<aside class="pastaParts">
+   <h4>Pâtes farcies</h4>
+   ${complete?`<div class="partBar" aria-hidden="true"><i style="width:${parts[0].percent}%"></i></div>`:''}
+   ${parts.map(p=>`<details><summary><span>${p.label}</span><b>${p.percent===null?'Part non indiquée':p.percent.toLocaleString('fr-FR')+' %'}</b>${icon('down')}</summary>
+      <p>${escapeHTML(p.detail)}</p></details>`).join('')}
+ </aside>`;
+}
 function analysisPanel(f){
  const result=assessment(f);
  const {rang,etat,raisons,question,indices,avertissement}=result;
@@ -309,6 +319,7 @@ function analysisPanel(f){
    ${confidenceLine(result)}
    ${details.map(t=>`<p>${escapeHTML(t)}</p>`).join('')}
    ${message&&!details.includes(message)?`<p class="missing">${escapeHTML(message)}</p>`:''}
+   ${pastaPanel(result.parts)}
    ${hintPanel(f,hint)}
    ${result.ceiling?`<p class="limit"><strong>${escapeHTML(result.ceiling.label)}</strong> · Au mieux ${result.ceiling.limit} selon le barème. Le rang final reste ouvert.</p>`:''}
    ${result.answer?`${f.animal?'':`<p>Ta précision · ${escapeHTML(result.answer)}</p>`}<button class="text" data-action="clarify">Retirer ma précision</button>`:
