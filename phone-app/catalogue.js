@@ -88,9 +88,9 @@ function rankedFoods(pool){
 // Un repère est une idée d’achat, jamais une fiche, un prix ou une marque.
 // Chaque jeu de faits est contrôlé contre le référentiel dans catalogue.test.js.
 const suggestions=[
-  [['pain-de-mie','pates-seches'],'Patate douce nature',{produit:'patate-douce',forme:'nature'},'Pour accompagner un repas, un tubercule entier à préparer à la place du pain ou des pâtes.'],
+  [['pain-de-mie','pates-seches','pates-simples'],'Patate douce nature',{produit:'patate-douce',forme:'nature'},'Pour accompagner un repas, un tubercule entier à préparer à la place du pain ou des pâtes.'],
   [['pomme-de-terre'],'Pomme de terre nature',{produit:'pomme-de-terre',forme:'nature',surgeleSansAjout:false,familleBotanique:'Solanacées',partieConsommee:'Tubercule',preparation:'nature'},'Le tubercule à préparer, sans préfriture ni déshydratation.'],
-  [['yaourt-aux-fruits','yaourt-nature'],'Yaourt nature',{produit:'yaourt-nature',traitementLait:'pasteurise',ingredients:['lait','ferments']},'Lait pasteurisé et ferments, sans préparation de fruits sucrée.'],
+  [['yaourt-aux-fruits','yaourt-nature','yaourt-enrichi'],'Yaourt nature',{produit:'yaourt-nature',traitementLait:'pasteurise',ingredients:['lait','ferments']},'Lait pasteurisé et ferments, sans préparation de fruits sucrée.'],
   [['lait'],'Lait entier pasteurisé',{produit:'lait',traitementLait:'pasteurise',matiereGrasse:'entier'},'Le lait garde sa matière grasse et ne subit pas de traitement UHT.'],
   [['huile'],'Huile d’olive vierge extra',{produit:'huile',matierePremiere:'olive',raffinage:'aucun',qualite:'vierge extra'},'Une huile de fruit non raffinée. Vérifie la mention « vierge extra ».'],
   [['eau'],'Eau nature en verre',{produit:'eau',potable:true,conditionnement:'bouteille',materiau:'verre'},'À eau potable nature comparable, seul le matériau de la bouteille change.'],

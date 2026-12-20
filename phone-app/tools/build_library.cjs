@@ -9,11 +9,11 @@ const families = {
   'Viandes': 'boeuf-herbe boeuf-mixte boeuf-intensif poulet-industriel',
   'Poissons et fruits de mer': `sardine-sauvage maquereau-sauvage saumon-sauvage huitres moules cabillaud-sauvage
     crevettes-sauvages thon-sauvage saumon-qualite saumon-industriel crevettes-industrielles sardines-naturel
-    thon-naturel sardines-tournesol poisson-pane surimi`,
+    thon-naturel sardines-olive sardines-tournesol poisson-pane surimi`,
   'Œufs': `oeuf-paturage oeuf-fermier oeuf-bio oeuf-plein-air oeuf-sol oeuf-cage oeuf-caille oeuf-canard
     oeuf-liquide blanc-liquide oeuf-poudre`,
   'Produits laitiers': `lait-cru-herbe lait-cru lait-pasteurise lait-uht lait-ecreme-uht kefir-cru
-    yaourt-cru-entier yaourt-cru-demi yaourt-cru-ecreme yaourt-pasteurise yaourt-fruits skyr
+    yaourt-cru-entier yaourt-cru-demi yaourt-cru-ecreme yaourt-pasteurise yaourt-enrichi yaourt-fruits skyr
     fromage-blanc fromage-cru fromage-thermise fromage-pasteurise fromage-fondu beurre-cru-herbe
     beurre-cru beurre-pasteurise creme-crue ghee dessert-lacte`,
   'Fruits': `mangue papaye banane-mure orange mandarine pasteque melon ananas noix-coco raisin pomme poire
@@ -22,7 +22,7 @@ const families = {
     puree-industrielle puree-flocons frites-prefrites chips-classiques chips-reconstituees`,
   'Autres végétaux': `concombre courgette courge tomate-mure poivron aubergine carotte betterave radis oignon
     ail asperge poireau laitue epinards blettes kale chou-blanc choux-bruxelles brocoli chou-fleur choucroute`,
-  'Céréales et pains': 'pates-ble pain-mie-industriel-ble',
+  'Céréales et pains': 'pates-ble pates-oeufs pates-ble-complet pain-mie-industriel-ble pain-mie-industriel-complet',
   'Légumineuses': `haricots-verts pois-mange-tout petits-pois lentilles-vertes lentilles-corail pates-lentilles
     pois-chiches haricots-rouges haricots-blancs haricots-noirs feves cacahuetes soja edamame tofu tempeh
     miso houmous beurre-cacahuete soja-texture steak-vegetal`,

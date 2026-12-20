@@ -45,13 +45,13 @@ document.addEventListener('error',e=>{
  if(e.target.matches?.('.productPhoto img'))e.target.remove();
 },true);
 const productSource=f=>f.localOnly?'Fiche personnelle':f.original?'Fiche complétée':'Open Food Facts';
-const libraryArt={orange:'orange',pomme:'pomme',avocat:'avocat',carotte:'carotte','cote-de-boeuf':'boeuf',boeuf:'boeuf',miel:'miel','yaourt-nature':'yaourt',chocolat:'choco',amande:'amandes',oeuf:'oeuf',saumon:'saumon'};
+const libraryArt={orange:'orange',pomme:'pomme',avocat:'avocat',carotte:'carotte','cote-de-boeuf':'boeuf',boeuf:'boeuf',miel:'miel','yaourt-nature':'yaourt','yaourt-enrichi':'yaourt',chocolat:'choco',amande:'amandes',oeuf:'oeuf',saumon:'saumon'};
 const foodSymbols={
  poulet:'🍗',huitre:'🦪',crevette:'🍤',lait:'🥛','fromage-nature':'🧀','fromage-fondu':'🧀',beurre:'🧈',
  mangue:'🥭',banane:'🍌',mandarine:'🍊',pasteque:'🍉',melon:'🍈',ananas:'🍍','noix-de-coco':'🥥',
  raisin:'🍇',poire:'🍐',peche:'🍑',fraise:'🍓',kiwi:'🥝',cerise:'🍒','patate-douce':'🍠','pomme-de-terre':'🥔',
  concombre:'🥒',courge:'🎃',tomate:'🍅',poivron:'🫑',aubergine:'🍆',oignon:'🧅',ail:'🧄',brocoli:'🥦',
- 'pates-seches':'🍝','pain-de-mie':'🍞',arachide:'🥜',tournesol:'🌻',chataigne:'🌰',bonbons:'🍬',
+ 'pates-seches':'🍝','pates-simples':'🍝','pain-de-mie':'🍞',arachide:'🥜',tournesol:'🌻',chataigne:'🌰',bonbons:'🍬',
  eau:'💧','thé':'🍵','bière':'🍺',vin:'🍷',champagne:'🍾',cocktail:'🍹'
 };
 const familySymbols={'Poissons et fruits de mer':'🐟','Produits laitiers':'🥛','Tubercules et racines':'🥔','Autres végétaux':'🌱','Légumineuses':'🫘','Graines, noix et pseudo-céréales':'🌾','Sucres et confiseries':'🍬','Boissons':'🥤'};
@@ -322,7 +322,7 @@ function analysisPanel(f){
 function referenceNotes(f){
  const e=f.entrees;
  const botany=[e.familleBotanique,e.partieConsommee].filter(Boolean).join(' · ');
- const group=p=>p==='cote-de-boeuf'?'boeuf':p;
+ const group=p=>({'cote-de-boeuf':'boeuf','pates-simples':'pates-seches','yaourt-enrichi':'yaourt-nature'})[p]||p;
  const similar=alphabetical.filter(x=>x!==f&&group(x.entrees.produit)===group(e.produit)&&
    (e.produit!=='huile'||[x.entrees,...x.alternativesEntrees].some(v=>[e,...f.alternativesEntrees].some(u=>u.matierePremiere===v.matierePremiere))));
  return `${botany?`<div class="source"><b>Botanique</b><p>${escapeHTML(botany)}</p></div>`:''}

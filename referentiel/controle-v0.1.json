@@ -59,6 +59,74 @@
   },
   "cas": [
     {
+      "id": "sardines-olive",
+      "libelle": "Sardines en conserve à l’huile d’olive",
+      "entrees": {
+        "produit": "sardine",
+        "preparation": "conserve",
+        "milieu": "huile-d-olive"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "B"
+      }
+    },
+    {
+      "id": "pain-mie-industriel-complet",
+      "libelle": "Pain de mie industriel au blé complet avec sucre et huile de graines",
+      "entrees": {
+        "produit": "pain-de-mie",
+        "fabrication": "industrielle",
+        "farine": "blé complet",
+        "sucreAjoute": true,
+        "huile": "graines"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "F"
+      }
+    },
+    {
+      "id": "pates-oeufs",
+      "libelle": "Pâtes simples de blé dur aux œufs",
+      "entrees": {
+        "produit": "pates-simples",
+        "base": "semoule-de-ble-dur",
+        "oeufs": true
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "pates-ble-complet",
+      "libelle": "Pâtes simples de blé dur complet",
+      "entrees": {
+        "produit": "pates-simples",
+        "base": "semoule-complete-de-ble-dur",
+        "oeufs": false
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
+      "id": "yaourt-enrichi",
+      "libelle": "Yaourt nature sans sucre ajouté avec lait en poudre ou protéines de lait ajoutées",
+      "entrees": {
+        "produit": "yaourt-enrichi",
+        "nature": true,
+        "sucreAjoute": false,
+        "ajout": "poudre-ou-proteines-de-lait"
+      },
+      "attendu": {
+        "etat": "decide",
+        "rang": "D"
+      }
+    },
+    {
       "id": "pomme-de-terre-decoupee",
       "libelle": "Pomme de terre vendue découpée avec peau, sans ajout",
       "entrees": {

@@ -1,18 +1,18 @@
 # Référentiel alimentaire Ancestraly · V0.1
 
-**19 décembre 2026 · Édition de travail utilisée par la V0.09**
+**20 décembre 2026 · Édition de travail utilisée par la V0.10**
 
 Le rang indique à quel point l’aliment vendu correspond aux préférences d’Ancestraly. La question au rayon est simple. Qu’est-ce que j’achète, qu’est-ce qui explique son rang et quelle information pourrait le changer ?
 
 [Manifeste](../MANIFESTE.md) · [Cas de contrôle du moteur](controle-v0.1.json) · [Précautions et sources](#precautions)
 
-## Les 224 décisions de référence
+## Les 229 décisions de référence
 
 **Échelle de préférence Ancestraly, du rang le plus élevé au plus bas**
 
 S → A → B → C → D → F → Z
 
-Le tableau reprend les neuf premiers repères. Les sections [poissons et fruits de mer](#poissons), [œufs](#oeufs), [produits laitiers](#laitages), [fruits](#fruits), [tubercules](#tubercules), [autres végétaux](#legumes), [légumineuses](#legumineuses), [graines, fruits à coque et pseudo-céréales](#graines), [matières grasses](#matieres-grasses), [sucres, miel et confiseries](#sucres) et [boissons](#boissons) détaillent les arbitrages par famille. Les trois laitages du tableau sont inclus dans les 23 rangs laitiers.
+Le tableau reprend les neuf premiers repères. Les sections [poissons et fruits de mer](#poissons), [œufs](#oeufs), [produits laitiers](#laitages), [fruits](#fruits), [tubercules](#tubercules), [autres végétaux](#legumes), [légumineuses](#legumineuses), [graines, fruits à coque et pseudo-céréales](#graines), [matières grasses](#matieres-grasses), [sucres, miel et confiseries](#sucres) et [boissons](#boissons) détaillent les arbitrages par famille. Les trois laitages du tableau sont inclus dans les 24 rangs laitiers.
 
 | Rang | Produit de référence | Ce qui fait la différence |
 |---|---|---|
@@ -51,7 +51,7 @@ Une mention de pâturage renseigne sur l’accès à l’extérieur. Elle ne suf
 
 ## Revue des 14 thèmes
 
-Les 13 familles et le thème transversal des procédés rassemblent 279 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
+Les 13 familles et le thème transversal des procédés rassemblent 283 cas. **Décidé** reprend les arbitrages du fondateur. **Accord de principe** indique une orientation à confirmer par aliment. **Proposé** indique une piste à discuter. Seuls les rangs décidés servent à calibrer le calcul. **Donnée manquante** appelle une preuve sur le produit. **À trancher** demande une décision sur la méthode. Les **contrôles** vérifient l’effet d’un changement isolé.
 
 [1. Viandes et abats](#viandes) · [2. Poissons et fruits de mer](#poissons) · [3. Œufs](#oeufs) · [4. Produits laitiers](#laitages) · [5. Fruits](#fruits) · [6. Tubercules et racines féculentes](#tubercules) · [7. Parties consommées et familles botaniques](#legumes) · [8. Céréales et produits céréaliers](#cereales) · [9. Légumineuses](#legumineuses) · [10. Graines, fruits à coque et pseudo-céréales](#graines) · [11. Matières grasses](#matieres-grasses) · [12. Sucres, miel et confiseries](#sucres) · [13. Boissons](#boissons) · [14. Additifs et transformations](#procedes)
 
@@ -101,6 +101,7 @@ Identifier l’espèce, la provenance, la pêche ou l’élevage et les ingrédi
 | Crevettes d’élevage industriel | B | **Décidé** | La surgélation seule ne modifie pas ce B. |
 | Sardines en conserve au naturel | B | **Décidé** | Le procédé de conservation fait partie du produit vendu. |
 | Thon en conserve au naturel | B | **Décidé** | Vérifier le liquide de couverture. |
+| Sardines en conserve à l’huile d’olive | B | **Décidé** | Avec ou sans sel. Vérifier la conserve et écarter les recettes en sauce, marinées ou à plusieurs huiles. |
 | Sardines en conserve à l’huile de tournesol | C | **Décidé** | L’huile de tournesol fait perdre un rang par rapport à la conserve au naturel. |
 | Poisson pané industriel | D | **Décidé** | Le rang porte sur le produit pané complet. |
 | Surimi industriel | F | **Décidé** | Repère pour cette préparation industrielle à base de poisson. |
@@ -150,6 +151,7 @@ Commencer par le type de produit, puis lire le traitement du lait. Pour un froma
 | Yaourt nature au lait cru demi-écrémé | B | **Décidé** | La matière grasse a été partiellement retirée. |
 | Yaourt nature au lait cru écrémé | C | **Décidé** | Le lait est écrémé. |
 | Yaourt nature au lait cru, écrémage inconnu | — | Donnée manquante | Chercher la mention entier, demi-écrémé ou écrémé. Suspendre le rang si la fiche ne permet pas de trancher. |
+| Yaourt nature sans sucre ajouté avec lait en poudre ou protéines de lait ajoutées | D | **Décidé** | Distinguer l’ajout explicite de la simple mention des protéines dans le tableau nutritionnel. |
 | Yaourt nature au lait pasteurisé, lait et ferments | C | **Décidé** | Ce repère reste distinct du lait entier pasteurisé B. |
 | Yaourt industriel aux fruits avec sucre ajouté | D | **Décidé** | Évaluer la recette vendue avec le sucre ajouté. |
 | Skyr nature | C | **Décidé** | Repère pour la recette nature. |
@@ -275,7 +277,7 @@ Les descriptions botaniques s’appuient sur les ressources suivantes — [frui
 
 ### 8. Céréales et produits céréaliers
 
-Le profil distingue la céréale, la forme vendue et le procédé. Le riz blanc et le pain traditionnel au levain se situent en C dans cette grille de travail. Cette préférence ne s’étend pas automatiquement aux pâtes de riz ni à tous les produits fermentés. Les pâtes de blé simples restent le repère ferme de cette famille.
+Le profil distingue la céréale, la forme vendue et le procédé. Le riz blanc et le pain traditionnel au levain se situent en C dans cette grille de travail. Cette préférence ne s’étend pas automatiquement aux pâtes de riz ni à tous les produits fermentés. Les pâtes simples de blé dur, classiques, complètes ou aux œufs, partagent le rang D. Les sauces, les farces et les mélanges de céréales nécessitent un examen séparé.
 
 | Cas | Rang | État | Forme ou critère à vérifier |
 |---|:---:|---|---|
@@ -294,9 +296,11 @@ Le profil distingue la céréale, la forme vendue et le procédé. Le riz blanc 
 | Pain traditionnel au levain | C | Accord de principe | Vérifier le mode de fermentation et la recette. |
 | Baguette traditionnelle à la levure | D | Accord de principe | Distinguer le procédé de celui du pain au levain. |
 | Pain complet | D | Accord de principe | La combinaison farine complète et levain reste à examiner. |
+| Pain de mie industriel au blé complet avec sucre et huile de graines | F | **Décidé** | La farine complète de blé peut être associée à de la farine de blé ordinaire. Confirmer la fabrication industrielle en cas de doute. |
 | Pain de mie industriel au blé avec sucre et huile de graines | F | **Décidé** | [Recette témoin](https://world.openfoodfacts.org/product/3228857000852) avec farine de blé, sucre et huile de colza. Les autres pains restent à examiner séparément. |
 | Pâtes de blé simples, semoule de blé dur et eau | D | **Décidé** | Le blé comme base suffit pour ce cas, même sans autre ingrédient. |
-| Pâtes complètes | D | Accord de principe | Semoule complète de blé. |
+| Pâtes complètes | D | **Décidé** | Semoule complète de blé dur, avec ou sans eau. |
+| Pâtes simples aux œufs | D | **Décidé** | Semoule de blé dur et œufs incorporés. Les traces éventuelles ne comptent pas comme ingrédient. |
 | Pâtes de riz, riz et eau | D | Accord de principe | Farine de riz et eau. |
 | Semoule et couscous de blé | D | Accord de principe | Produit nature vendu sans accompagnement. |
 | Galettes de riz soufflé | D | Accord de principe | Grain soufflé. |
@@ -588,7 +592,7 @@ Un plafond seul ne suffit pas à attribuer un rang. Aucun cumul automatique vers
 
 ## Passage des anciennes notes aux rangs de la V0.01
 
-L’[application mobile](../phone-app/README.md) calcule les rangs sans note sur 10. Les [tests du moteur](../phone-app/grading.test.js) lui transmettent uniquement les caractéristiques de chaque produit, puis comparent séparément rangs, états et données manquantes aux 260 cas du référentiel. Les 224 décisions comprennent des repères communs à plusieurs cas. Les identifiants, marques et codes-barres restent hors du calcul.
+L’[application mobile](../phone-app/README.md) calcule les rangs sans note sur 10. Les [tests du moteur](../phone-app/grading.test.js) lui transmettent uniquement les caractéristiques de chaque produit, puis comparent séparément rangs, états et données manquantes aux 265 cas du référentiel. Les 229 décisions comprennent des repères communs à plusieurs cas. Les identifiants, marques et codes-barres restent hors du calcul.
 
 | Exemples fictifs | Ancienne démo | V0.01 |
 |---|---|---|
@@ -643,3 +647,5 @@ L’[extraction](../phone-app/food-facts.js) reconnaît une partie des formulati
 **V0.1 · 19 décembre 2026.** Le pain de mie industriel au blé avec sucre et huile de graines passe de l’accord de principe à F confirmé pour la formulation examinée. La seconde recette de pâte à tartiner avec lactosérum rejoint la première en F. Une garniture ne suffit pas pour classer un biscuit. Le référentiel compte désormais 224 décisions et 260 cas de contrôle.
 
 Pour réviser la méthode, documenter le cas avant et après, les faits qui changent, l’arbitrage du fondateur et les impacts sur le classement et les alternatives. Conserver cette édition comme point de comparaison.
+
+**V0.1 · 20 décembre 2026.** Cinq décisions intégrées dans l’application V0.10 portent le total à 229 repères et 265 cas de contrôle. Les sardines en conserve à l’huile d’olive sont B. Le pain de mie industriel au blé complet, sucre et huile de graines est F. Les pâtes simples aux œufs, les pâtes de blé complet et le yaourt nature non sucré enrichi de poudre ou de protéines de lait sont D.

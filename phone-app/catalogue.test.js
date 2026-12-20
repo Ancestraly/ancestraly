@@ -93,7 +93,7 @@ test('Recherche dans les repères par nom, variante, famille et rang',()=>{
   const {foodLibrary:{items}}=require('./catalogue.js');
   const ids=(query,family,grade)=>findFoods(items,query,'Ancestraly',family,grade).map(f=>f.id);
   assert.deepEqual(ids('cote boeuf grass-fed'),['ref-boeuf-herbe']);
-  assert.deepEqual(ids('blé pâtes'),['ref-pates-ble']);
+  assert.deepEqual(ids('blé pâtes'),['ref-pates-ble','ref-pates-oeufs','ref-pates-ble-complet']);
   assert.deepEqual(ids('oeufs'),ids('Œuf'));
   assert.deepEqual(ids('myrtilles'),['ref-fraise']);
   assert.deepEqual(ids('noir 85'),['ref-chocolat-noir-85']);

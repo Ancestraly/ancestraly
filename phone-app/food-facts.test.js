@@ -87,7 +87,7 @@ test('Pas de traitement ou de composition déduits d’un indice ambigu ou contr
     ['Huile de lin non raffinée','Huile de lin raffinée'],['Huile d’olive','Huile de coco vierge'],
     ['Huile d’olive extra vierge','Huile d’olive, huile de tournesol'],
     ['Huile d’olive extra vierge','Huile d’olive','Raffinée'],
-    ['Pâtes complètes','Semoule de blé dur'],['Penne','Semoule de blé dur, œufs'],
+    ['Pâtes complètes','Semoule de blé dur'],
     ['Pâtes','Semoule de blé dur','Sans gluten'],['Pâtes aux légumes','Semoule de blé dur, eau'],
     ['Chocolat noir 100 %','Pâte de cacao, sucre'],['Chocolat noir 85 %','Pâte de cacao, noisettes, sucre'],
     ['Biscuits au chocolat noir 85 %','Pâte de cacao, sucre'],['Chocolat noir','Pâte de cacao, sucre'],
@@ -264,7 +264,7 @@ test('Les formats et marques ne remplacent jamais la lecture des ingrédients',(
     assert.equal(a.rang,'D');
     assert.equal(a.family,'Pâtes');
     assert.equal(a.confidence,'direct');
-    for(const ingredients of [text+' Œufs incorporés.','Semoule de blé dur, lait','Semoule de blé dur, سكر','Semoule complète de blé dur'])
+    for(const ingredients of [text+' Œufs incorporés.','Semoule de blé dur, lait','Semoule de blé dur, سكر','Semoule semi-complète de blé dur'])
       assert.equal(assessment({...product,ingredients}).rang,null);
     assert.equal(assessment({...product,labels:'Sans gluten'}).rang,null);
   }
@@ -371,14 +371,68 @@ test('Sardines à l’huile d’olive, la variante simple reste distincte des sa
   const name='Sardines à l’huile d’olive';
   const base='Sardines (Sardina pilchardus), huile d’olive vierge extra 29%, sel';
   const plain=analyze(name,base);
-  assert.equal(plain.variant,'sardines-olive');
   assert.equal(plain.rang,null);
-  assert.equal(plain.etat,'methode-a-preciser');
-  assert.match(plain.question,/barème/);
+  assert.match(plain.question,/conserve/);
+  assert.equal(analyze(name,base,'conserve').rang,'B');
+  assert.equal(analyze('Sardines en conserve',base).rang,'B');
+  const off=assessment({external:true,name,ingredients:base,categories:['en:canned-sardines']});
+  assert.equal(off.rang,'B');
+  assert.deepEqual(off.inputs,facts('sardines-olive'));
   for(const other of [base+', citron',base+', huile de tournesol',base+', tomates',base.replace('Sardines','Sardines frites')]){
-    assert.equal(analyze(name,other).variant,undefined);
+    assert.equal(analyze(name,other,'conserve').rang,null);
     assert.equal(analyze(name,other).rang,null);
   }
-  assert.equal(analyze('Sardines au naturel',base).variant,undefined);
+  assert.equal(analyze('Sardines au naturel',base,'conserve').rang,null);
   assert.equal(analyze('Sardines en conserve','Sardines, huile de tournesol, sel').rang,'C');
+});
+
+test('Les pâtes aux œufs et les pâtes complètes ont deux profils distincts malgré le même D',()=>{
+  const eggs='Semoule de blé dur, eau, œufs frais 19,36 %';
+  const wheat='Semoule complète de blé dur. Peut contenir des traces d’œufs et de soja.';
+  for(const [name,recipe,id] of [
+    ['Penne',eggs,'pates-oeufs'],['Tagliatelles aux œufs frais',eggs,'pates-oeufs'],
+    ['Torsades complètes',wheat,'pates-ble-complet'],['Spaghetti blé complet bio','Semoule de blé dur complet, eau','pates-ble-complet']
+  ]){
+    const a=analyze(name,recipe);
+    assert.deepEqual(a.inputs,facts(id));
+    assert.equal(a.rang,'D');
+    assert.equal(analyze(name,recipe+', sauce tomate').rang,null);
+  }
+  for(const [name,recipe,labels] of [
+    ['Penne',eggs,'Sans œufs'],['Penne',wheat,'Sans gluten'],['Pâtes aux œufs',wheat],
+    ['Pâtes complètes',eggs],['Pâtes','Semoule de blé dur, œufs, farce au fromage'],
+    ['Pâtes','Semoule complète de blé dur, quinoa'],['Lasagnes à la bolognaise',eggs],
+    ['Penne','Semoule semi-complète de blé dur'],['Nouilles en nid','Farine de blé tendre, œufs']
+  ])assert.equal(analyze(name,recipe,undefined,labels).rang,null,name+' '+recipe);
+});
+
+test('Yaourt nature enrichi, le D exige un ajout laitier explicite et une recette simple',()=>{
+  for(const addition of ['lait écrémé en poudre','poudre de lait entier','protéines de lait']){
+    const recipe='Lait entier pasteurisé, '+addition+', ferments lactiques';
+    const a=analyze('Yaourt nature',recipe);
+    assert.deepEqual(a.inputs,facts('yaourt-enrichi'));
+    assert.equal(a.rang,'D');
+    for(const extra of ['sucre','amidon','crème','arôme','édulcorant','fraise'])
+      assert.equal(analyze('Yaourt nature',recipe+', '+extra).rang,null,extra);
+    assert.equal(analyze('Yaourt à la vanille',recipe).rang,null);
+  }
+  for(const addition of ['lait concentré ou en poudre','lait concentré','protéines de soja','lait partiellement réhydraté, protéines de lait'])
+    assert.equal(analyze('Yaourt nature','Lait, '+addition+', ferments lactiques').rang,null,addition);
+});
+
+test('Le pain de mie de blé complet attend la confirmation industrielle et exclut les autres céréales',()=>{
+  const recipe='Farine complète de blé, eau, sucre de canne, huile de colza, sel, levure';
+  const name='Pain de mie complet';
+  const pending=analyze(name,recipe);
+  assert.equal(pending.rang,null);
+  assert.deepEqual(pending.choices.map(c=>c.valeur),['industrielle']);
+  const confirmed=analyze(name,recipe,'industrielle');
+  assert.equal(confirmed.rang,'F');
+  assert.deepEqual(confirmed.inputs,facts('pain-mie-industriel-complet'));
+  assert.equal(analyze('Pain de mie industriel au blé complet',recipe).rang,'F');
+  for(const extra of ['farine de seigle','avoine','graines de lin','conservateur','émulsifiant','fourrage'])
+    assert.equal(analyze(name,recipe+', '+extra,'industrielle').rang,null,extra);
+  for(const other of ['sucre de canne','huile de colza','complète'])
+    assert.equal(analyze(name,recipe.replace(other,''),'industrielle').rang,null,other);
+  assert.equal(analyze(name,recipe,'industrielle','Artisanal').rang,null);
 });

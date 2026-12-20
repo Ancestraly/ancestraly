@@ -238,7 +238,7 @@
   function industrial(name,ingredients,labels){
     const recipe=ingredients;
     const claims=name+' '+labels+' '+recipe;
-    const bread=/^(?:pains? de mie|100% mie)\b/.test(name);
+    const bread=/^(?:pains? (?:de )?mie|100% mie)\b/.test(name);
     const chips=/^chips(?: de pommes? de terre)?(?: nature| classiques?| salees?| au sel(?: de mer)?| industrielles?| reconstituees?| en tranches)*$/.test(name);
     const candy=/^bonbons?(?: gelifies?| acidules?| aux fruits| industriels?)*$/.test(name);
     const bar=/^barres? chocolatees?(?: industrielles?)?$/.test(name);
@@ -284,6 +284,18 @@
         indices,choix:[{valeur:'industrielle',libelle:'Confirmer la fabrication industrielle',entrees}]};
     }
     if(bread){
+      if(/\bfarine (?:complete de ble|de ble complet)\b/.test(recipe)){
+        const plainName=/^pains? (?:de )?mie(?: (?:industriels?|complets?|au ble complet|a la farine complete(?: de ble)?|bio|biologique|grandes? tranches))*$/;
+        const list=recipe.replace(/ (?:ingredient issu de l agriculture )?biologique$/,'')
+          .replace(/ \d+(?:\.\d+)?%/g,'');
+        const flour=/^farine (?:complete de ble|de ble(?: complet)?)\b/;
+        const rest=list.replace(/\b(?:farine (?:complete de ble|de ble(?: complet)?)|eau|sucre(?: de canne)?|huile de (?:colza|tournesol|soja)|(?:gluten|son) de ble|arome naturel de vanille(?: contient alcool)?|sel|levure|levain(?: de ble)?|vinaigre)\b/g,'').trim();
+        if(!plainName.test(name)||!flour.test(list)||rest||!/\bsucre\b/.test(list)||list.match(/\bhuile\b/g)?.length!==1
+          ||!/\b(?:levure|levain)\b/.test(list)||/\b(?:multicereales|seigle|avoine|sans huile)\b/.test(labels))
+          return unresolved('Vérifie les farines, le sucre, l’huile de graines et les autres ajouts de ce pain de mie complet.');
+        return confirm({produit:'pain-de-mie',fabrication:'industrielle',farine:'blé complet',sucreAjoute:true,huile:'graines'},
+          ['Farine complète de blé dans la recette','Sucre et huile de graines','Levure ou levain']);
+      }
       if(!/^farine de (?:ble|froment)\b/.test(recipe)||!/\bsucre\b/.test(recipe)||!/\bhuile de (?:colza|tournesol|soja)\b/.test(recipe)
         ||!/\b(?:levure|levain)\b/.test(recipe)||/\b(?:fourre|sandwich|garni|chocolat|brioche|pepites|conservateur|emulsifiant)\b/.test(name+' '+recipe))
         return unresolved('Seul le pain de mie industriel à la farine de blé, au sucre et à l’huile de graines a un repère pour cette recette.');
@@ -423,12 +435,12 @@
   // Le nom situe la famille. Un tag collaboratif seul peut orienter l'affichage,
   // jamais donner le rang, le traitement du lait ou le mode de fabrication.
   const groups=[
-    ['Pain de mie',/\b(?:pain[s]? de mie|100% mie)\b/,['en:sliced-breads','en:sandwich-breads']],
-    ['Pâtes',/^(?:pates|spaghettis?|spaghettini|lasagnes?|torti|raviolis?|pipe rigate|penne|macaronis?|fusilli|coquillettes|tagliatelles?|linguine|farfalle|tortiglioni|rigatoni|capellini)\b/,['en:pastas','en:dry-pastas']],
+    ['Pain de mie',/\b(?:pains? (?:de )?mie|100% mie)\b/,['en:sliced-breads','en:sandwich-breads']],
+    ['Pâtes',/^(?:pates|spaghettis?|spaghettini|lasagnes?|torti|raviolis?|pipe rigate|penne|macaronis?|fusilli|coquillettes?|torsades|nouilles|tagliatelles?|linguine|farfalle|tortiglioni|rigatoni|capellini)\b/,['en:pastas','en:dry-pastas']],
     ['Fromage blanc et skyr',/^(?:fromage blanc|skyr)\b/,['fr:fromages-blancs','en:skyrs']],
     ['Fromages',/^(?:fromage|comte|emmental|camembert|brie|gruyere|reblochon|tomme|mozzarella|cheddar|roquefort|parmesan|morbier)\b/,['en:cheeses']],
     ['Beurre',/^beurre(?: doux| demi sel| sale| de creme| cru|$)/, ['en:butters']],
-    ['Yaourts',/^(?:yaourts?|yogourts?|yogurts?)\b/,['en:yogurts']],
+    ['Yaourts',/^(?:yaourts?|yogourts?|yogurts?)\b/,['en:yogurts','en:plain-yogurts']],
     ['Œufs',/^oeufs?\b/,['en:eggs']],
     ['Compotes',/\bcompotes?\b/,['en:compotes']],
     ['Jus et nectars',/^(?:pur |100% )?(?:jus|nectar)\b/,['en:fruit-juices','en:fruit-nectars']],
@@ -470,11 +482,25 @@
   }
   function retailRecipe(ingredients){
     // Une liste de traces fermée permet de conserver tout suffixe incertain.
-    ingredients=ingredients.replace(/ zone de peche fao (?:ocean )?(?:atlantique|pacifique|indien)(?: (?:nord|sud|et|centre|est|ouest))*$/,'');
+    ingredients=ingredients.replace(/ conditionne(?:e|s|es)? sous atmosphere protectrice$/,'').replace(/ zone de peche fao (?:ocean )?(?:atlantique|pacifique|indien)(?: (?:nord|sud|et|centre|est|ouest))*$/,'');
     return ingredients.replace(/ (?:peut (?:aussi |egalement )?contenir (?:(?:des )?traces )?|traces (?:eventuelles )?)(?:(?:(?:et |ou )?(?:de la |de l |de |d |du |des )?(?:soja|moutarde|oeufs?|lupin|(?:graines? de )?sesame|lait|fruits (?:a )?coque|gluten|celeri|arachides?|poissons?|mollusques?|crustaces?))(?: |$))+$/,'');
   }
   function pasta(name,recipe,labels){
     const shape=/^(?:pates? (?:alimentaires? |seches? )?)?(?:spaghettis?|spaghettini|spaghettoni|torti|pipe rigate|lasagnes?|coquillettes?|penne(?: rigate)?|farfalle|fusilli|macaronis?|tagliatelles?|linguine|tortiglioni|rigatoni|capellini|pennes|torsades|papillons|serpentini|pates(?: seches| alimentaires)?)(?: no? ?\d{1,3})?(?: (?:de |au |au pur )?ble dur)?(?: (?:qualite superieure|bio|biologiques?|collezione|cuisson rapide))*$/;
+    const core=name.replace(/ (?:bio|biologiques?)$/,'').replace(/ pates alimentaires de semoule et de ble dur$/,'')
+      .replace(/ (?:aux oeufs(?: frais)?|all uovo|(?:au )?ble complet(?: integral)?|completes?)$/,'');
+    if(shape.test(core)||core==='nouilles en nid'||core==='pates fraiches'){
+      const claims=name+' '+labels;
+      const complete=/^semoule (?:complete de ble dur|de ble dur complet)(?: issue de l agriculture biologique| bio)?(?: eau)?$/.test(recipe);
+      const eggs=/^semoule (?:de qualite superieure )?de ble dur(?: de qualite superieure)?(?: eau)? oeufs?(?: frais)?(?: issus de poules elevees en plein air)?(?: \d+(?:\.\d+)?%)?(?: eau)?(?: sel)?$/.test(recipe);
+      if(complete||eggs){
+        if(/\b(?:sans gluten|gluten free|sans ble|semi completes?|fourrees?|farcies?|multicereales)\b/.test(claims)
+          ||eggs&&/\b(?:completes?|sans oeufs?|vegan|vegetalien|egg free)\b/.test(claims)
+          ||complete&&/\b(?:aux oeufs|all uovo)\b/.test(claims))return conflict();
+        return found({produit:'pates-simples',base:complete?'semoule-complete-de-ble-dur':'semoule-de-ble-dur',oeufs:eggs},
+          complete?'Semoule complète de blé dur':'Semoule de blé dur et œufs dans la recette');
+      }
+    }
     if(!shape.test(name))return;
     if(/\b(?:sans gluten|gluten free|sans ble|completes?|aux oeufs|fourrees?|fraiches?)\b/.test(labels))return conflict();
     const wheat=simple(recipe.replace(/ contient du gluten$/,'')).match(/^semoule(?: de qualite superieure| superieure)? (?:de |de pur )?ble dur(?: de qualite superieure)?(?: bio| biologique| issue de l agriculture biologique)?( eau)?$/);
@@ -485,13 +511,18 @@
   }
 
   function cannedFish(name,recipe,labels,categories){
-    // Repérer la variante simple sans lui donner le rang du naturel ou du tournesol.
+    function conserve(entrees,indices){
+      if(/\b(?:conserve|boite)\b/.test(name))return found(entrees,...indices,'Conserve indiquée');
+      if(categories.includes(entrees.produit==='thon'?'en:canned-tunas':'en:canned-sardines'))
+        return {...found(entrees,...indices,'Conserve selon la catégorie Open Food Facts'),categoryEvidence:true};
+      return {...ask('Le poisson est-il vendu en conserve ?'),indices,choix:[{valeur:'conserve',libelle:'Oui, en conserve',entrees}]};
+    }
     const olive=/^(?:conserve de |boite de )?(?:filets? de )?sardines?(?: (?:entieres|de bretagne|sans aretes|sans peau|label rouge|genereuses|bio|en conserve|en boite|(?:a l )?huile (?:d )?olive(?: vierge(?: extra)?)?))*$/;
-    if(olive.test(name)&&!/\b(?:sans huile|au naturel|frites?|marinees?|fumees?|fraiches?|surgelees?)\b/.test(labels)){
+    if(olive.test(name)&&!/\b(?:sans huile|sans conserve|au naturel|huile de tournesol|frites?|marinees?|fumees?|fraiches?|surgelees?)\b/.test(labels)){
       const listed=recipe.replace(/ zone de peche indiquee sur la tranche$/,'').replace(/ sel poissons?$/,' sel');
       const plain=/^(?:\d+(?:\.\d+)?% )?(?:filets? de )?sardines?(?: (?:sardina pilchardus|poissons?|fraiches?(?: extra)?|\d+(?:\.\d+)?%))* huile d olive(?: vierge(?: extra)?| extra vierge)?(?: bio)?(?: \d+(?:\.\d+)?%)?(?: (?:\d+(?:\.\d+)?% )?sel(?: de mer| marin)?)?$/;
-      if(plain.test(listed))return {...ask('Le barème ne couvre pas encore les sardines à l’huile d’olive. Le rang des sardines au naturel ou au tournesol ne s’applique pas.'),
-        etat:'methode-a-preciser',variant:'sardines-olive',indices:['Sardines et huile d’olive, avec ou sans sel']};
+      if(plain.test(listed))return conserve({produit:'sardine',preparation:'conserve',milieu:'huile-d-olive'},
+        ['Sardines et huile d’olive, avec ou sans sel']);
     }
     const match=name.match(/^(?:conserve de |boite de )?(?:filets? de |miettes de |emiettes? de )?(thon|sardines?)(?: (?:blanc|germon|albacore|listao|entier|entieres|sans aretes|sans peau|au naturel|nature|(?:a l )?huile de tournesol|en conserve|en boite))*$/);
     if(!match)return;
@@ -504,10 +535,7 @@
        /\b(?:frais|fraiches?|surgeles?|fumes?|marines?|sans conserve)\b/.test(labels))return conflict();
     const entrees={produit,preparation:'conserve',milieu:nature?'au-naturel':'huile-de-tournesol'};
     const indices=[nature?'Poisson et eau, sans huile ajoutée':'Sardines et huile de tournesol'];
-    if(/\b(?:conserve|boite)\b/.test(name))return found(entrees,...indices,'Conserve indiquée');
-    if(categories.includes(produit==='thon'?'en:canned-tunas':'en:canned-sardines'))
-      return {...found(entrees,...indices,'Conserve selon la catégorie Open Food Facts'),categoryEvidence:true};
-    return {...ask('Le poisson est-il vendu en conserve ?'),indices,choix:[{valeur:'conserve',libelle:'Oui, en conserve',entrees}]};
+    return conserve(entrees,indices);
   }
   function fruitDrink(name,recipe,labels){
     const tidy=s=>simple(s.replace(/ (?:issu de l agriculture biologique|bio)\b/,'').replace(/ (?:avec|sans) pulpe\b/,'').replace(/ (?:trouble|nature)$/,'').replace(/^((?:orange|pomme)s?) pressees?$/,'jus de $1'));
@@ -538,6 +566,25 @@
     return {...ask('Quel procédé est indiqué pour ce jus ?'),indices,choix};
   }
 
+  function enrichedYogurt(name,recipe,labels,tags){
+    const named=/^(?:yaourts?|yogourts?|yogurts?) (?:brasses? )?natures?(?: (?:au lait entier|sans sucres?(?: ajoutes?)?|brasses?|bio))*$/.test(name);
+    if(!named&&!(tags.includes('en:plain-yogurts')&&/^[a-z]+ nature sans sucre$/.test(name)
+      &&!/\b(?:skyr|kefir|creme|dessert|soja|fromage|boisson)\b/.test(name)))return;
+    if(!/\b(?:poudre|proteines?)\b/.test(recipe))return;
+    const list=recipe.replace(/ issus de l agriculture biologique$/,'')
+      .replace(/\b(?:quot|bio)\b|\b\d+(?:\.\d+)?%/g,' ').replace(/\s+/g,' ').trim();
+    const plain=/^lait(?: frais| pasteurise)?(?: entier| demi ecreme| ecreme)?(?: pasteurise)? (?:poudre de lait(?: ecreme| entier)?|lait(?: ecreme| entier)? en poudre|proteines? de lait) ferments lactiques(?: selectionnes)?(?: lait)?$/;
+    if(!plain.test(list)||/\bau lait entier\b/.test(name)&&/^lait (?:frais |pasteurise )?(?:demi )?ecreme\b/.test(list)
+      ||/\b(?:sans lait|vegan|vegetalien|lait cru|aromatise|aux fruits|sans lait en poudre|sans poudre de lait)\b/.test(labels))return conflict();
+    const result=found({produit:'yaourt-enrichi',nature:true,sucreAjoute:false,ajout:'poudre-ou-proteines-de-lait'},
+      list.includes('poudre')?'Lait en poudre ajouté':'Protéines de lait ajoutées','Ferments lactiques, sans sucre ajouté');
+    if(!named){
+      result.categoryEvidence=true;
+      result.indices.push('Yaourt nature selon la catégorie Open Food Facts');
+    }
+    return result;
+  }
+
   function read(fiche) {
     const name=fiche?.external?retailName(normalize(fiche.name),fiche.kind):normalize(fiche?.name);
     if (!name || name==='produit sans nom') return ask('Quel est le nom complet du produit ?');
@@ -557,6 +604,8 @@
         }))};
     }
     const tags=Array.isArray(fiche.categories)&&!fiche.original?fiche.categories:[];
+    const enriched=enrichedYogurt(name,ingredients,labels,tags);
+    if(enriched)return enriched;
     if(tags.includes('en:dry-pastas')&&name==='avoines'){
       const durum=pasta('pates',ingredients,labels);
       if(durum?.entrees)return {...durum,categoryEvidence:true,indices:[...durum.indices,'Pâtes sèches selon la catégorie Open Food Facts']};

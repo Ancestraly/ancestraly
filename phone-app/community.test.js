@@ -92,6 +92,9 @@ test('Le même code produit est réévalué après actualisation et dans les lis
   run('actions.like();location.hash="#classement/scans";navigate()');
   assert.match(element('.list').innerHTML,/Rang D"/);
   await run('composition="Semoule de blé dur, œufs";lookup("8076800195057",true)');
+  assert.match(element('dialog').innerHTML,/Rang D"/);
+  assert.match(element('dialog').innerHTML,/œufs dans la recette/);
+  await run('composition="Semoule de blé dur, œufs, sauce tomate";lookup("8076800195057",true)');
   assert.match(element('dialog').innerHTML,/En attente/);
   assert.doesNotMatch(element('.list').innerHTML,/Rang D"/);
   assert.equal(run("data.likes.length"),1);
@@ -486,7 +489,7 @@ test('Catalogue hors ligne, pagination, filtres, favoris et comparateur après r
   const storage=new Map();
   const {run,element}=launch(storage);
   run('location.hash="#recherche/base";navigate()');
-  assert.equal(run('matches.length'),224);
+  assert.equal(run('matches.length'),229);
   const rows=()=>element('.list').innerHTML.match(/data-inspect=/g)?.length;
   assert.equal(rows(),24);
   run('actions.more()');
@@ -573,4 +576,29 @@ test('Les indices locaux échappent le texte et ne suppriment jamais la précaut
   assert.match(panel,/<mark>œufs<\/mark>/);
   const html=run(`analysisPanel({external:true,name:"Raviolis",ingredients:"Semoule de blé dur, œufs, farce au fromage au lait cru"})`);
   assert.match(html,/Précaution sanitaire/);
+});
+
+test('Les cinq recettes de la V0.10 rejoignent leur repère depuis une fiche locale',()=>{
+  for(const [name,ingredients,answer,rank,id] of [
+    ['Sardines à l’huile d’olive','Sardines, huile d’olive, sel','conserve','B','sardines-olive'],
+    ['Pain de mie complet','Farine de blé, eau, farine complète de blé, sucre, huile de colza, sel, levure','industrielle','F','pain-mie-industriel-complet'],
+    ['Penne aux œufs','Semoule de blé dur, œufs',null,'D','pates-oeufs'],
+    ['Penne complètes','Semoule complète de blé dur',null,'D','pates-ble-complet'],
+    ['Yaourt nature','Lait entier, protéines de lait, ferments lactiques',null,'D','yaourt-enrichi']
+  ]){
+    const storage=new Map(),{run,element,submit}=launch(storage);
+    run('editProduct("")');
+    submit('#productForm',{name,ingredients,kind:'Test',size:''});
+    if(answer){
+      assert.equal(run('foodRank(selected)'),'?',name);
+      run('actions.clarify({dataset:{value:"'+answer+'"}})');
+    }
+    assert.equal(run('foodRank(selected)'),rank,name);
+    const panel=answer?element('.analysisPanel').outerHTML:element('dialog').innerHTML;
+    assert.ok(panel.includes('data-inspect="ref-'+id+'"'),name);
+    assert.doesNotMatch(panel,/Lecture IA · sur cet appareil/);
+    const next=launch(storage);
+    next.run('choose(get(data.history[0]))');
+    assert.equal(next.run('foodRank(selected)'),rank,name);
+  }
 });

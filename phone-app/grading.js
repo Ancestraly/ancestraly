@@ -13,6 +13,13 @@
     }
   }
 
+  // Recettes de la V0.10. Le sel facultatif ne modifie pas ces rangs.
+  rule('sardine', {preparation:'conserve',milieu:'huile-d-olive'}, 'B', 'Sardines en conserve à l’huile d’olive, avec ou sans sel. Le rang reste celui du naturel.');
+  rule('pain-de-mie', {fabrication:'industrielle',farine:'blé complet',sucreAjoute:true,huile:'graines'}, 'F', 'Le blé complet ne change pas le rang de ce pain de mie industriel avec sucre et huile de graines.');
+  rule('pates-simples', {base:'semoule-de-ble-dur',oeufs:true}, 'D', 'La semoule de blé dur reste la base des pâtes aux œufs, sans farce ni sauce.');
+  rule('pates-simples', {base:'semoule-complete-de-ble-dur',oeufs:false}, 'D', 'La semoule complète de blé dur garde le même rang que la semoule classique dans les pâtes simples.');
+  rule('yaourt-enrichi', {nature:true,sucreAjoute:false,ajout:'poudre-ou-proteines-de-lait'}, 'D', 'Le lait en poudre ou les protéines de lait ajoutées distinguent ce yaourt de la recette lait et ferments.');
+
   // §1–3. Une ration ne suffit pas à documenter les conditions de vie.
   const pasture = {etat:'brut', elevage:'qualite-documentee'};
   rule('cote-de-boeuf', {...pasture, ration:'herbe'}, 'S', 'Côte brute, élevage de qualité documenté et alimentation à l’herbe.');
