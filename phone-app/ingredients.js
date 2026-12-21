@@ -26,7 +26,7 @@
     [/^ferments? (?:lactiques?|lactobacilles?)\b/, 'Ferments', 'Participent à la fermentation du lait.'],
     [/^pommes? de terre\b/, 'Tubercule', 'La forme et la préparation déterminent le repère applicable.'],
     [/^(?:amandes?|noix de cajou|pistaches?)\b/, 'Fruit à coque', 'La forme nature se distingue des recettes composées.'],
-    [/^(?:pommes?|poires?|fraises?|bananes?|peches?|abricots?|framboises?|mangues?)\b/, 'Fruit', 'La forme du fruit compte dans le classement.'],
+    [/^(?:pommes?|poires?|fraises?|myrtilles?|bananes?|peches?|abricots?|framboises?|mangues?)\b/, 'Fruit', 'La forme du fruit compte dans le classement.'],
     [/^(?:pate de cacao|masse de cacao)\b/, 'Cacao', 'Le pourcentage de cacao se vérifie sur la tablette.'],
     [/^(?:noisettes?|hazelnuts?)\b/, 'Fruit à coque', 'La noisette apporte notamment des matières grasses.'],
     [/^(?:cacao|cocoa powder)\b/, 'Cacao', 'Le cacao contribue au goût et à la couleur de la préparation.'],
@@ -180,6 +180,70 @@
     }
     return {ingredients, procedes, traces};
   }
-  globalThis.AncestralyIngredients = {analyse,effets};
+  // Comparaison descriptive seulement. Aucun ingrédient n'est retiré pour
+  // tenter d'obtenir un rang. Garder les mentions dans leur composant.
+  function compare(fiche,famille){
+    const liste=analyse(fiche).ingredients;
+    const items=[];
+    for(const item of liste){
+      const parentName=item.nom.split(/[(\[{]/,1)[0].trim();
+      if(/\b(?:sans|non|aucune?|ni|pas|no|not|without|free|traces?|peut contenir)\b/.test(normalise(parentName)))continue;
+      for(const part of [item,...(item.composants||[])]){
+        const nom=part.nom.split(/[(\[{]/,1)[0].trim();
+        const mots=normalise(nom.replace(/^\d+(?:[,.]\d+)?\s*%\s*/,''));
+        if(!mots||/\b(?:sans|non|aucune?|ni|pas|no|not|without|free|traces?|peut contenir)\b/.test(mots))continue;
+        items.push({nom,mots,parent:part===item?'':parentName});
+      }
+    }
+    const match=motif=>items.find(i=>motif.test(i.mots));
+    const sucre=match(/^(?:sucre(?! naturellement)|saccharose|dextrose|sirop de (?:sucre|glucose|fructose))\b/);
+    const ajout=match(/^(?:aromes?|edulcorants?|colorants?|conservateurs?|emulsifiants?|lecithines?|epaississants?|stabilisants?|amidon|texturant|correcteur d acidite|acidifiants?)\b/);
+    function ecart(titre,raison,...indices){
+      const preuves=[...new Set(indices.filter(Boolean))].slice(0,3).map(({nom,parent})=>({nom,parent}));
+      return {titre,raison,preuves};
+    }
+    if(famille==='Pain de mie'){
+      const ble=match(/^farines? (?:complete |semi complete )?de (?:ble|froment)\b/);
+      if(!ble)return;
+      const huile=match(/^huile de (?:tournesol|colza|soja)\b/);
+      const mention=fiche.name.match(/\bsans\s+sucres?\s+ajout[ée]s?\b/i);
+      if(mention)return ecart(sucre?'Deux mentions à vérifier':'Pain annoncé sans sucres ajoutés',
+        sucre?'Le nom annonce une recette sans sucres ajoutés. Vérifie la liste sur le paquet avant de corriger la fiche.':
+          'Les pains de mie classés contiennent du sucre ajouté. Cette mention sur le paquet change la comparaison.',
+        {nom:mention[0],parent:'Nom du produit'},sucre,ble);
+      if(!sucre||!huile)return ecart('Recette à vérifier',
+        'Pour comparer ce pain aux recettes industrielles, vérifie '+(!sucre&&!huile?'le sucre ajouté et l’huile de graines':!sucre?'le sucre ajouté':'l’huile de graines')+
+        '. Un ingrédient non repéré peut être présent.',ble,huile,sucre);
+      if(ajout)return ecart('Pain de mie avec ajouts',
+        'Blé, sucre et huile de graines sont repérés. Il reste à vérifier les autres ingrédients et la fabrication de ce pain.',sucre,huile,ajout);
+    }
+    if(famille==='Yaourts'){
+      const lait=match(/^(?:lait(?! (?:de coco|de soja|d amande|d avoine|de riz))|yaourt|ferments? lactiques?)\b/);
+      const fruit=match(/^(?:preparations? (?:a base de |de |aux )?fruits?|fraises?|framboises?|myrtilles?|peches?|abricots?|mangues?|bananes?)\b/);
+      if(lait&&(sucre||fruit||ajout))return ecart('Un écart avec le yaourt nature',
+        'Le repère du yaourt nature couvre le lait, les ferments et certaines variantes enrichies. Ces ajouts changent la recette.',sucre,fruit,ajout);
+    }
+    if(famille==='Jus et nectars'){
+      const jus=match(/^(?:pur )?jus\b/);
+      const autre=match(/^(?:(?:jus (?:concentre )?de )?(?:carottes?|betteraves?|gingembre|tomates?|celeri)|puree|pulpe|sirop)\b/);
+      if(jus&&(sucre||autre||ajout))return ecart('Autres ingrédients dans le jus',
+        'Les jus de référence sont sans sucre ajouté. Seule la vitamine C est prévue comme ajout. Vérifie ces autres composants.',sucre,autre,ajout);
+    }
+    if(famille==='Poissons'){
+      const poisson=match(/^(?:filets? de )?sardines?\b/);
+      const garniture=match(/^(?:(?:(?:pulpe|rondelle|zestes?|jus(?: concentre)?) (?:de |d ))?(?:citrons?|olives?|cornichons?|basilic|echalotes?|oignons?|poivrons?|herbes?|carottes?)|huile de soja)\b/);
+      const preparation=match(/^(?:filets? de )?sardines? (?:precuites?|frites?|marinees?|fumees?)\b/);
+      if(poisson&&(preparation||garniture||sucre||ajout))return ecart('Une autre recette de sardines',
+        'Les conserves de référence sont au naturel, à l’huile ou à la tomate simple. Cette préparation en diffère.',preparation,garniture,sucre,ajout);
+    }
+    if(famille==='Pâtes'){
+      const base=match(/^(?:semoule|farine|pate alimentaire|nouilles?)\b/);
+      const autre=match(/^(?:puree|pommes? de terre|fecule|soupe|sauce|tofu|proteines? de pois|(?:farine de )?(?:quinoa|lentilles?|pois chiches?|riz)|huile|concentre de tomates?)\b/);
+      if(base&&autre&&base!==autre)return ecart('Pâtes à recette composée',
+        'Les pâtes simples de référence sont à la semoule de blé dur, parfois complète ou accompagnée d’œufs. Cette recette contient aussi d’autres ingrédients.',autre,base);
+    }
+    return null;
+  }
+  globalThis.AncestralyIngredients = {analyse,effets,compare};
   if (typeof module !== 'undefined') module.exports = globalThis.AncestralyIngredients;
 })();

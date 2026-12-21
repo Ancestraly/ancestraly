@@ -593,3 +593,87 @@ test('Huiles groupées, le nombre de composants et les noms doivent concorder',(
   assert.equal(analyze('Huile de colza et olive',recipe,'melange-industriel').rang,null);
   assert.equal(analyze('Huile de table',recipe+', huile essentielle de coriandre','melange-industriel').rang,null);
 });
+
+test('Un nom commercial ambigu exige composition, catégorie précise et confirmation',()=>{
+  const fish={external:true,name:'Sardines du cap',ingredients:'Sardines, huile d’olive vierge extra, sel',
+    categories:['en:canned-sardines','en:sardines-in-olive-oil']};
+  const oil={external:true,name:'Huile d’olive sélection du moulin',ingredients:'Huile d’olive vierge extra',
+    categories:['en:extra-virgin-olive-oils']};
+  for(const f of [fish,oil]){
+    const a=assessment(f);
+    assert.equal(a.rang,null);
+    assert.equal(a.choices.length,1);
+    const confirmed={...f,precision:a.choices[0].valeur};
+    assert.equal(assessment(confirmed).rang,'B');
+    for(const override of [{ingredients:'Caramel, '+f.ingredients},{ingredients:f.ingredients+', citron'},
+      {categories:[]},{original:{...f}},{name:f.name+' au piment'},{name:f.name+' sans huile'}]){
+      assert.equal(assessment({...confirmed,...override}).rang,null);
+    }
+  }
+  for(const name of ['Sardines du cap','Sardines à l’huile d’olive']){
+    const a=assessment({...fish,name,categories:[...fish.categories,'en:sardines-in-sunflower-oil']});
+    assert.equal(a.rang,null);
+    assert.deepEqual(a.choices,[]);
+  }
+});
+
+test('Les précisions de provenance restent bornées et les ajouts visibles',()=>{
+  const entries=[
+    ['Sardines en conserve','Sardines, huile d’olive vierge extra, sel. Tous ces ingrédients sont d’origine portugaise excepté l’huile d’olive vierge extra qui provient de Grèce. Zone de pêche FAO 27 Océan Atlantique Nord-Est'],
+    ['Huile vierge de coco','Huile vierge de noix de coco bio conforme aux standards du commerce équitable (100% du total des ingrédients d’origine agricole)']
+  ];
+  for(const [name,recipe] of entries){
+    assert.equal(analyze(name,recipe).rang,'B');
+    assert.equal(analyze(name,recipe+', vanille').rang,null);
+    assert.equal(analyze(name,recipe.replace(/huile/i,'huile de soja, huile')).rang,null);
+  }
+});
+
+test('Farines regroupées et seigle du levain demandent la fabrication industrielle',()=>{
+  const name='Pain 100% mie complet';
+  const base='Farines 60% (farine complète de blé 40%, farine de blé 20%), eau, huile de colza, sucre, levure, sel';
+  for(const extra of ['farine de seigle maltée','levain (eau, farines de blé 4% et de seigle, levures)']){
+    const recipe=base+', '+extra;
+    assert.equal(analyze(name,recipe).rang,null);
+    assert.equal(analyze(name,recipe,'industrielle').rang,'F');
+    for(const changed of [recipe+', caramel',recipe.replace('sucre, ',''),recipe.replace('colza','palme')])
+      assert.equal(analyze(name,changed,'industrielle').rang,null);
+  }
+});
+
+test('Les écarts sont rattachés à des ingrédients et ne fournissent aucun rang',()=>{
+  const {recipeGap}=require('./catalogue.js');
+  for(const [name,ingredients,proof] of [
+    ['Yaourt aux baies','Lait entier, préparation (framboises, sucre de canne), ferments lactiques','sucre de canne'],
+    ['Sardines au jardin','Sardines, eau, pulpe de citron 4 %, sel','pulpe de citron 4 %'],
+    ['Penne sport','Semoule de blé dur, protéines de pois 12,5 %','protéines de pois 12,5 %'],
+    ['Pain de mie sans sucres ajoutés','Farine de blé, huile de colza, levure, sel','sans sucres ajoutés'],
+    ['Jus du jardin','Jus de pomme, jus de carotte, jus de citron','jus de carotte']
+  ]){
+    const f=Object.freeze({name,ingredients,external:true});
+    const a=assessment(f);
+    assert.equal(a.rang,null);
+    const gap=recipeGap(f,a);
+    assert.ok(gap?.preuves.some(p=>p.nom===proof),name);
+    assert.equal(gap.rang,undefined);
+    assert.equal(assessment(f).rang,null);
+    for(const change of [{rang:'F'},{choices:[{}]},{parts:[]},{blend:{}},{inputs:{}}])
+      assert.equal(recipeGap(f,{...a,...change}),null);
+  }
+});
+
+test('Les traces, négations, textes tronqués et mélanges de langues restent hors comparaison',()=>{
+  const {recipeGap}=require('./catalogue.js');
+  for(const tail of ['sans sucre, sans arôme','peut contenir des traces de sucre','sucre naturellement présent',
+    'sucre, '+ 'a'.repeat(5000),'sucre, سكر']){
+    const f={external:true,name:'Yaourt du jour',ingredients:'Lait, ferments lactiques, '+tail};
+    assert.equal(recipeGap(f,assessment(f)),null);
+  }
+});
+
+test('Confirmer la fabrication ne couvre pas un ingrédient inconnu du pain blanc',()=>{
+  const base='Farine de blé 60 %, eau, huile de colza, sucre, levure, sel, correcteur d’acidité (acétates de sodium), arôme naturel (alcool)';
+  assert.equal(analyze('Pain de mie',base,'industrielle').rang,'F');
+  for(const extra of ['caramel','pâte de noisette','sirop de riz','huile de palme'])
+    assert.equal(analyze('Pain de mie',base+', '+extra,'industrielle').rang,null);
+});

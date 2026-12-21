@@ -5,7 +5,7 @@ const {createHash}=require('node:crypto');
 
 function benchmark(rows,root){
   const scan=require(join(root,'scanner.js'));
-  const {assessment,recipeHint}=require(join(root,'catalogue.js'));
+  const {assessment,recipeHint,recipeGap}=require(join(root,'catalogue.js'));
   const seen=new Set();
   return rows.map(p=>{
     const code=scan.gtin(p.code);
@@ -14,17 +14,22 @@ function benchmark(rows,root){
     const f=scan.product({status:1,product:p},code);
     if(!f)throw Error('Produit non reconnu '+code);
     const a=assessment(f);
-    const actionable=!a.rang&&a.choices.some(c=>assessment({...f,precision:c.valeur}).rang);
+    const confirmations=a.rang?[]:a.choices.filter(c=>assessment({...f,precision:c.valeur}).rang);
+    const actionable=confirmations.length>0;
     const status=a.rang?'auto':actionable?'confirmation':a.etat==='methode-a-preciser'?'regle':'attente';
     // Contrôles de sensibilité sur les classements automatiques uniquement.
-    const probes=a.rang?['','Caramel, '+f.ingredients,f.ingredients+', caramel']:[];
+    const mutations=['','Caramel, '+f.ingredients,f.ingredients+', caramel'];
+    const probes=a.rang?mutations:[];
+    const stale=confirmations.some(c=>mutations.some(ingredients=>assessment({...f,ingredients,precision:c.valeur}).rang));
     const retained=probes.filter(ingredients=>assessment({...f,ingredients}).rang).length;
-    const hint=recipeHint?.(f,a);
+    const gap=recipeGap?.(f,a);
+    if(gap&&(a.rang||a.choices.length||a.parts||a.blend||!gap.preuves.length))throw Error('Écart incohérent '+code);
+    const hint=gap?null:recipeHint?.(f,a);
     if(a.parts&&(hint||a.rang||a.choices.length))throw Error('Décomposition incohérente '+code);
     if(hint&&(a.blend||a.rang||a.choices.length||a.family!==hint.family||hint.evidence.some(w=>!f.ingredients.includes(w))))
       throw Error('Suggestion incohérente '+code);
-    return {code,name:f.name,rank:a.rang,status,profile:a.inputs?.produit,family:a.family,
-      suggestion:hint?.label,evidence:hint?.evidence,variant:a.variant,
+    return {code,name:f.name,rank:a.rang,status,profile:a.inputs?.produit,family:a.family,confirmationChecks:confirmations.length*mutations.length,stale,
+      gap:gap?.titre,mentions:gap?.preuves,suggestion:hint?.label,evidence:hint?.evidence,variant:a.variant,
       oilCount:a.blend?.components.length,seedPercent:a.blend?.seedPercent,
       parts:a.parts?.map(({label,percent})=>({label,percent})),
       confidence:a.confidence,question:a.question,checks:probes.length,retained};
@@ -44,6 +49,9 @@ if(require.main===module){
   const current=benchmark(rows,resolve(__dirname,'..'));
   const summary={sha256:createHash('sha256').update(source).digest('hex'),total:rows.length,
     withIngredients:rows.filter(p=>(p.ingredients_text_fr||p.ingredients_text||'').trim()).length,
+    confirmationChecks:current.reduce((sum,r)=>sum+r.confirmationChecks,0),
+    staleConfirmations:current.filter(x=>x.stale).map(x=>x.code),
+    diagnostics:counts(current.filter(x=>x.gap),'gap'),
     oilBreakdowns:current.filter(x=>x.oilCount).length,
     breakdowns:current.filter(x=>x.parts).length,
     perturbations:current.reduce((sum,r)=>sum+r.checks,0),
@@ -70,9 +78,14 @@ if(require.main===module){
       variants:counts(blocked.filter(x=>x.variant),'variant'),
       withBreakdown:blocked.filter(x=>x.parts).length,
       withOilBreakdown:blocked.filter(x=>open(x)&&x.oilCount).length,
-      withoutHint:blocked.filter(x=>open(x)&&!x.suggestion&&!x.parts&&!x.oilCount).length,
+      withGap:blocked.filter(x=>x.gap).length,
+      withoutHint:blocked.filter(x=>open(x)&&!x.gap&&!x.suggestion&&!x.parts&&!x.oilCount).length,
       lostConfirmations:current.filter((x,i)=>previous[i].status==='confirmation'&&open(x)).map(x=>x.code)};
     summary.previous=counts(previous,'status');
+    summary.previousStaleConfirmations=previous.filter(x=>x.stale).map(x=>x.code);
+    const newChoices=current.filter((x,i)=>open(previous[i])&&x.status==='confirmation');
+    summary.newConfirmationChecks=newChoices.reduce((sum,r)=>sum+r.confirmationChecks,0);
+    summary.staleNewConfirmations=newChoices.filter(x=>x.stale).map(x=>x.code);
     summary.added=current.filter((x,i)=>x.rank&&!previous[i].rank).length;
     summary.changed=current.filter((x,i)=>previous[i].rank&&previous[i].rank!==x.rank).map(x=>x.code);
   }

@@ -1,6 +1,6 @@
 # Référentiel alimentaire Ancestraly · V0.1
 
-**20 décembre 2026 · Édition de travail utilisée par la V0.12**
+**20 décembre 2026 · Édition de travail utilisée par la V0.13**
 
 Le rang indique à quel point l’aliment vendu correspond aux préférences d’Ancestraly. La question au rayon est simple. Qu’est-ce que j’achète, qu’est-ce qui explique son rang et quelle information pourrait le changer ?
 

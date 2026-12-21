@@ -687,3 +687,20 @@ test('Les céréales chocolatées avec E322 rejoignent le repère après confirm
   assert.match(element('.analysisPanel').outerHTML,/data-inspect="ref-cereales-chocolatees"/);
   assert.match(element('.analysisPanel').outerHTML,/Lécithines comme seul émulsifiant/);
 });
+
+test('Le diagnostic garde la provenance des ajouts et disparaît après correction',()=>{
+  const storage=new Map(),{run,element,submit}=launch(storage);
+  run('editProduct("")');
+  submit('#productForm',{name:'Yaourt aux baies',kind:'Test',size:'',
+    ingredients:'Lait cru entier, garniture <test> (myrtilles, sucre de canne), ferments lactiques. Traces de soja.'});
+  const html=element('dialog').innerHTML;
+  assert.match(html,/Un écart avec le yaourt nature/);
+  assert.match(html,/garniture &lt;test&gt; · sucre de canne/);
+  assert.match(html,/Le lait cru peut contenir/);
+  assert.doesNotMatch(html,/<test>|Lecture IA|Aucune règle ne couvre/);
+  assert.doesNotMatch(storage.get('ancestraly-demo-v1'),/gapEvidence|Un écart avec/);
+  run('actions.editProduct()');
+  submit('#productForm',{name:'Yaourt nature',kind:'Test',size:'',ingredients:'Lait entier pasteurisé, ferments lactiques'});
+  assert.equal(run('foodRank(selected)'),'C');
+  assert.doesNotMatch(element('dialog').innerHTML,/gapEvidence|sucre de canne/);
+});

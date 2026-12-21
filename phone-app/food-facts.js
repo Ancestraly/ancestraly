@@ -172,6 +172,8 @@
     const tidy=s=>simple(s
       .replace(/\bnoix de coco\b/g,'coco')
       .replace(/^huiles? (?:d )?olives?\b/,'huile d olive').replace(/\bvierges extra\b/,'vierge extra')
+      .replace(/ conforme aux standards du commerce equitable 100% du total des ingredients d origine agricole$/,'')
+      .replace(/ variete d olives (?:koroneiki|arbequina|picual|picholine)$/,'')
       .replace(/ (?:ingredient )?issue? de l agriculture biologique\b/,'')
       .replace(/ (?:origine |d )?(?:espagne|italie|france|ue|grece|tunisie|portugal)$/,'')
       .replace(/ (?:extraite a froid|premiere pression a froid|de categorie superieure(?: obtenue directement des olives et uniquement par des procedes mecaniques)?)$/,''));
@@ -339,6 +341,7 @@
   }
 
   function industrial(name,ingredients,labels){
+    name=name.replace(/^pain 100% mie\b/,'100% mie');
     const recipe=ingredients;
     const claims=name+' '+labels+' '+recipe;
     const bread=/^(?:pains? (?:de )?mie|100% mie)\b/.test(name);
@@ -389,7 +392,10 @@
     if(bread){
       // Seules des céréales ou graines déclarées dans la recette comptent.
       const grains=recipe.replace(/ ingredients? issus? de l agriculture biologique(?: ingredients? issus? du commerce equitable francais)?$/,'');
-      const list=retailRecipe(grains).replace(/\b\d+(?:\.\d+)?%/g,' ').replace(/\s+/g,' ').trim();
+      const list=retailRecipe(grains)
+        .replace(/^farines \d+(?:\.\d+)?% (?=farine (?:complete )?de ble )/,'')
+        .replace(/\bfarines de ble \d+(?:\.\d+)?% et de seigle\b/g,'farine de ble farine de seigle')
+        .replace(/\b\d+(?:\.\d+)?%/g,' ').replace(/\s+/g,' ').trim();
       if(/\b(?:graines? de (?:lin|tournesol|millet|sesame|courge|pavot|chia)|(?:farine|flocons|semoule) (?:de |d )(?:seigle|avoine|mais|orge|epeautre|riz|millet))\b/.test(list)){
         const plainName=/^(?:pains? (?:de )?mie|100% mie)(?: industriel[s]?| au ble(?: complet)?| bio| complet| grandes? tranches| petites? tranches| au| aux| a la farine complete| multi ?cereales| graines| et| \d+| cereales| sandwich| seigle| avoine| mais)*$/;
         const rest=list.replace(/\b(?:farines? (?:complete )?(?:de |d )(?:ble|seigle|orge|avoine|mais|epeautre|riz|millet)(?: complet| maltee(?: torrefiee)?)?|(?:son|gluten|flocons|germe) de ble|flocons (?:de seigle|d avoine)|graines? de (?:lin(?: brun| jaune)?|tournesol|millet|sesame|courge|pavot|chia)(?: decortiquees)?|huile de (?:tournesol|colza|soja)|eau|sucre(?: de canne(?: roux)?)?|levures?(?: desactivee)?|levain(?: de ble)?|et de seigle|sel|vinaigre(?: de cidre)?|arome(?: naturel)?(?: contient alcool)?|extrait d acerola|agent de traitement de la farine acide ascorbique)\b/g,'').trim();
@@ -421,6 +427,9 @@
       // céréale ou une garniture changent la recette et demandent un arbitrage.
       if(/\b(?:seigle|orge|avoine|graines|fourr[es]*|garnis?|cereales|complet[es]*|miel|noix|beurre|olives?)\b/.test(name+' '+recipe))
         return unresolved('Cette variante de pain de mie contient une autre base ou une garniture à examiner.');
+      // Une confirmation de fabrication ne valide pas les ingrédients inconnus.
+      const remainder=list.replace(/\b(?:farine de (?:ble|froment|feves?)|eau|sucre(?: de canne(?: roux)?)?|huile de (?:colza|tournesol|soja)|levure|levain(?: de ble)?|sel|vinaigre|gluten de ble|correcteur d acidite(?: acetates de sodium)?|arome(?: naturel)?(?: (?:contient )?alcool)?|extrait d acerola)\b/g,'').trim();
+      if(remainder)return unresolved('Certains ingrédients sortent de la recette de pain de mie de référence.');
       const profile=/^farine de ble (?:\d+(?:\.\d+)?% )?eau (?:sucre huile de (?:colza|tournesol|soja)|huile de (?:colza|tournesol|soja) sucre) sel (?:levure vinaigre|vinaigre levure) (?:gluten de ble farine de feves?|farine de feves? gluten de ble) arome contient alcool extrait d acerola$/.test(recipe);
       return confirm({produit:'pain-de-mie',fabrication:'industrielle',farine:'blé',sucreAjoute:true,huile:'graines'},
         ['Farine de blé en tête de liste','Sucre et huile de graines',profile?'Formulation complète du repère':'Levure ou levain'],profile);
@@ -601,7 +610,7 @@
   }
   function retailRecipe(ingredients){
     // Une liste de traces fermée permet de conserver tout suffixe incertain.
-    ingredients=ingredients.replace(/ conditionne(?:e|s|es)? sous atmosphere protectrice$/,'').replace(/ zone de peche fao (?:ocean )?(?:atlantique|pacifique|indien)(?: (?:nord|sud|et|centre|est|ouest))*$/,'');
+    ingredients=ingredients.replace(/ conditionne(?:e|s|es)? sous atmosphere protectrice$/,'').replace(/ zone de peche fao (?:\d{1,2} )?(?:ocean )?(?:atlantique|pacifique|indien)(?: (?:nord|sud|et|centre|est|ouest))*$/,'');
     return ingredients.replace(/ (?:peut (?:aussi |egalement )?contenir (?:(?:des )?traces )?|traces (?:eventuelles )?)(?:(?:(?:et |ou )?(?:de la |de l |de |d |du |des )?(?:soja|moutarde|oeufs?|lupin|(?:graines? de )?sesame|lait|fruits (?:a )?coque|gluten|celeri|arachides?|poissons?|mollusques?|crustaces?))(?: |$))+$/,'');
   }
   function pasta(name,recipe,labels){
@@ -629,6 +638,10 @@
     return found({produit:'pates-seches',ingredients:items},'Semoule de blé dur'+(wheat[1]?' et eau':''));
   }
 
+  function oliveOnly(tags){
+    return !tags.some(t=>/sardines-(?:in|with|au|a)-/.test(t)&&
+      !['en:sardines-in-oil','en:sardines-in-olive-oil','fr:sardines-a-l-ancienne'].includes(t));
+  }
   function cannedFish(name,recipe,labels,categories){
     function conserve(entrees,indices){
       if(/\b(?:conserve|boite)\b/.test(name))return found(entrees,...indices,'Conserve indiquée');
@@ -647,8 +660,9 @@
         ['Sardines et tomate, sans sucre ni arôme ajouté',oil?'Huile de tournesol':'Sans huile déclarée']);
     }
     const olive=/^(?:conserve de |boite de )?(?:filets? de )?sardines?(?: (?:entieres|de bretagne|a l ancienne|fraicheur extra|sans aretes|sans peau|label rouge|genereuses|bio|en conserve|en boite|(?:a l )?huile (?:d )?olive(?: vierge(?: extra)?)?))*$/;
-    if(olive.test(name)&&!/\b(?:sans huile|sans conserve|au naturel|huile de tournesol|frites?|marinees?|fumees?|fraiches?|surgelees?)\b/.test(labels)){
-      const listed=recipe.replace(/ zone de peche indiquee sur la tranche$/,'').replace(/ sel poissons?$/,' sel')
+    if(olive.test(name)&&oliveOnly(categories)&&!/\b(?:sans huile|sans conserve|au naturel|huile de tournesol|frites?|marinees?|fumees?|fraiches?|surgelees?)\b/.test(labels)){
+      const listed=recipe.replace(/ tous ces ingredients sont d origine (?:francaise|espagnole|portugaise) excepte l huile d olive vierge extra qui provient (?:d espagne|d italie|de grece|du portugal)$/,'')
+        .replace(/ zone de peche indiquee sur la tranche$/,'').replace(/ sel poissons?$/,' sel')
         .replace(/ \d+(?:\.\d+)?% des ingredients(?: agricoles| d origine agricole)? sont issus de l agriculture biologique(?: certifie par [a-z]{2} bio \d+)?$/,'')
         .replace(/ l huile d olive /,' huile d olive ');
       const plain=/^(?:\d+(?:\.\d+)?% )?(?:filets? de )?sardines?(?: (?:sardina pilchardus|poissons?|fraiches?(?: extra)?|\d+(?:\.\d+)?%))* huile d olive(?: vierge(?: extra)?| extra vierge)?(?: bio)?(?: \d+(?:\.\d+)?%)?(?: (?:\d+(?:\.\d+)?% )?sel(?: de mer| marin)?)?$/;
@@ -816,6 +830,32 @@
       etat:'methode-a-preciser',parts};
   }
 
+  // Nom commercial imparfait. Exiger une catégorie spécifique ET la recette
+  // complète du lecteur habituel. Seul l'utilisateur peut confirmer le produit.
+  function commercial(name,recipe,labels,tags){
+    if(!tags.length||/\b(?:sans|non|pas|ni|avec|aux|et|saveur|arom\w*|melange|sauce|citron|tomates?|epice\w*|piment\w*|herbes?|ail|basilic|marin\w*|frit\w*|precuit\w*|fum\w*|fraich\w*|surgele\w*|naturel|raffin\w*|hydrogen\w*|tournesol|soja|colza)\b/.test(name.replace(/\bsans (?:aretes|peau)\b/g,'')))return;
+    function verify(facts,product,question,valeur,libelle){
+      if(facts?.entrees?.produit!==product)return;
+      return {...ask(question),indices:[...facts.indices,'Nom commercial à vérifier'],choix:[{valeur,libelle,entrees:facts.entrees}]};
+    }
+    if(tags.includes('en:canned-sardines')&&tags.includes('en:sardines-in-olive-oil')
+      &&oliveOnly(tags)
+      &&/\bsardines?\b/.test(name)&&!/\b(?:thon|saumon|maquereau|beurre|palme|coco|legumes?|vinaigre|citron\w*|oignons?|echalotes?|pesto|moutarde|peppers?|lemon|spicy|smoked|sunflower)\b/.test(name+' '+labels)){
+      const facts=cannedFish('sardines a l huile d olive',recipe,labels,tags);
+      if(facts?.entrees?.milieu==='huile-d-olive')return verify(facts,'sardine',
+        'Le nom est ambigu. La boîte contient-elle uniquement des sardines à l’huile d’olive, avec ou sans sel, sans autre préparation ?',
+        'sardines-olive','Oui, conserve simple à l’huile d’olive');
+    }
+    if(!tags.includes('en:canned-sardines')&&tags.includes('en:extra-virgin-olive-oils')&&/^huile (?:d )?olive\b/.test(name)
+      &&!/\b(?:coco|palme|avocat|noix|sesame|truffe|infusee|vierge(?! extra))\b/.test(name)
+      &&!tags.some(t=>/(?:flavou?red|refined|blended|sunflower|rapeseed|coconut)-oils/.test(t))){
+      const facts=oilFacts('huile d olive',recipe,labels);
+      if(facts.entrees?.qualite==='vierge extra')return verify(facts,'huile',
+        'Le nom est ambigu. La bouteille indique-t-elle uniquement de l’huile d’olive vierge extra, sans ajout ?',
+        'olive-extra','Oui, huile d’olive vierge extra pure');
+    }
+  }
+
   function read(fiche) {
     const name=fiche?.external?retailName(normalize(fiche.name),fiche.kind):normalize(fiche?.name);
     if (!name || name==='produit sans nom') return ask('Quel est le nom complet du produit ?');
@@ -855,6 +895,10 @@
     if(seed&&simple(ingredients)==='huile de '+seed[1])return oilFacts(simple(ingredients),ingredients,labels);
     const packaged=cannedFish(name,ingredients,labels,tags)||fruitDrink(name,ingredients,labels,tags,fiche.kind);
     if(packaged)return packaged;
+    if(tags.includes('en:canned-sardines')){
+      const candidate=commercial(name,ingredients,labels,tags);
+      if(candidate)return candidate;
+    }
     const complex=industrial(name,ingredients,labels);
     if(complex)return complex;
     const basic=pantry(name,ingredients,labels);
@@ -874,7 +918,11 @@
       }
       return ask('Les proportions de noisettes, de lait en poudre et de cacao correspondent-elles à la recette de ton pot ?');
     }
-    if (/\bhuile\b/.test(name)) return oilFacts(name,ingredients,labels);
+    if (/\bhuile\b/.test(name)){
+      const facts=oilFacts(name,ingredients,labels);
+      if(facts.entrees||facts.choix)return facts;
+      return commercial(name,ingredients,labels,tags)||facts;
+    }
     if (cheeseName.test(name)||/^(?:lait|yaourts?|yoghourts?|yogourts?|fromage)\b/.test(name)) {
       if (/\b(?:vegan|vegetalien|sans lait)\b/.test(labels)) return conflict();
       return dairy(name,ingredients,labels);

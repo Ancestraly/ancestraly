@@ -2,7 +2,13 @@
 
 Ce dossier accueille l’application mobile Ancestraly. Son objectif est de scanner un aliment, d’afficher son rang de S à Z et d’expliquer les critères qui ont conduit à ce classement.
 
-## Android V0.12
+## Android V0.13
+
+Le scanner compare les recettes inconnues aux repères du produit et affiche jusqu’à trois mentions tirées de la fiche. Cette lecture fonctionne hors ligne. Elle ne modifie aucun des 239 repères. Le [rapport V0.13](COUVERTURE-V0.13.md) détaille les 13 classements supplémentaires possibles et les 169 explications sur les fiches encore ouvertes.
+
+Dans **Recherche → Mes fiches → Créer une fiche**, saisir « Yaourt brassé aux myrtilles » puis « Lait entier, myrtilles 8 %, sucre de canne, ferments lactiques ». Le scanner explique la différence avec un yaourt nature et montre les myrtilles et le sucre. Le rang reste ouvert. Pour simuler une autre étiquette, remplacer le nom par « Yaourt nature » et la composition par « Lait entier pasteurisé, ferments lactiques ». Le classement passe à C.
+
+### Repères ajoutés en V0.12
 
 La V0.12 ajoute le pain de mie industriel multicéréales ou aux graines, trois recettes de céréales du petit-déjeuner et deux repères de mélanges d’huiles. Le [rapport V0.12](COUVERTURE-V0.12.md) distingue les résultats sur les 500 produits habituels et les essais de céréales réalisés séparément.
 
@@ -59,7 +65,7 @@ La V0.05 explique la recette et propose des alternatives à partir de l’histor
 
 Les listes courtes reconnues incluent désormais le skyr nature, le fromage blanc nature, le beurre de crème pasteurisée, plusieurs compotes de fruit seul, des tubercules, des pâtes de lentilles, des légumineuses, des graines, des fruits à coque, des purées, des sucres et des sirops. La liste doit correspondre à un cas connu. La lecture française des étiquettes reste partielle.
 
-L’application lit les ingrédients d’une photo en français. La caméra Photo s’ouvre en plein écran et la capture correspond au cadrage visible. Le mode Code-barres conserve son viseur compact. Le numéro interne Android passe à 24.
+L’application lit les ingrédients d’une photo en français. La caméra Photo s’ouvre en plein écran et la capture correspond au cadrage visible. Le mode Code-barres conserve son viseur compact. Le numéro interne Android passe à 25.
 
 **Recette complète.** Le scanner compare les ingrédients et les proportions aux deux recettes de pâte à tartiner, à la gaufrette enrobée et au pain de mie de référence. Une marque, un code ou une garniture ne suffisent pas. Une variation peut laisser le classement en attente.
 
@@ -157,7 +163,7 @@ Le fichier `zxing.js` est le fichier `package/umd/index.min.js` non modifié du 
 
 ### Construire l’APK de test
 
-Depuis ce dossier, sous Windows, lancer `python android/build.py`. Le script utilise le SDK Android et le JDK locaux, compile les ressources et l’activité, puis signe et vérifie `android/build/Ancestraly-0.12-debug.apk`. Il vérifie aussi que les fichiers embarqués sont identiques aux sources.
+Depuis ce dossier, sous Windows, lancer `python android/build.py`. Le script utilise le SDK Android et le JDK locaux, compile les ressources et l’activité, puis signe et vérifie `android/build/Ancestraly-0.13-debug.apk`. Il vérifie aussi que les fichiers embarqués sont identiques aux sources.
 
 Compilation vérifiée avec le JDK 21, la plateforme android-37.2 et les Build Tools 37.0.0. Les variables JAVA_HOME, ANDROID_HOME, ANDROID_PLATFORM et BUILD_TOOLS_VERSION permettent de préciser les chemins et versions. La clé locale de débogage dans android/build sert uniquement aux essais. Conserver cette clé pour les mises à jour locales. Ne jamais la publier.
 

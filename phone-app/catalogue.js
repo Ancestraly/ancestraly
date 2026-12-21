@@ -71,10 +71,19 @@ function assessment(f){
 }
 // Ne lancer le modèle que pour une fiche ouverte, jamais pour calculer son
 // rang, modifier une réponse ou choisir une recommandation.
-function recipeHint(f,result){
+function readableRecipe(f,result){
   if(!f.external||result.blend||result.parts||result.inconsistentParts||result.rang||result.choices.length||result.inputs||!result.family||
      !f.ingredients||f.ingredients.length>=5000||f.name.length>=240||
      /[^\p{Script=Latin}\P{L}]/u.test(f.ingredients+' '+f.name))return null;
+  return true;
+}
+function recipeGap(f,result){
+  if(!readableRecipe(f,result)||/\b(?:farce|fourrage)\b/i.test(f.ingredients))return null;
+  const reader=typeof module!=='undefined'?require('./ingredients.js'):globalThis.AncestralyIngredients;
+  return reader.compare(f,result.family);
+}
+function recipeHint(f,result){
+  if(!readableRecipe(f,result))return null;
   const reader=typeof module!=='undefined'?require('./recipe-ai.js'):globalThis.RecipeAI;
   const hint=reader?.suggest(f.ingredients);
   if(result.family==='Pâtes'&&/\b(?:farce|fourrage)\b/i.test(f.ingredients)&&hint?.label!=='Pâtes farcies')return null;
@@ -189,4 +198,4 @@ function findFoods(pool,query,type='Tous',family='',grade=''){
   }
   return hits;
 }
-if(typeof module!=='undefined')module.exports={foods,grades,assessment,foodRank,findFoods,rawIds,rankedFoods,alternatives,suggestions,matchingReference,foodLibrary,recipeHint};
+if(typeof module!=='undefined')module.exports={foods,grades,assessment,foodRank,findFoods,rawIds,rankedFoods,alternatives,suggestions,matchingReference,foodLibrary,recipeHint,recipeGap};

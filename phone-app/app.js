@@ -320,6 +320,15 @@ function blendPanel(blend){
    ${blend.seedPercent===null?'':`<div class="oilTotal"><span>Huiles de graines</span><strong>${part(blend.seedPercent)}</strong></div>`}
  </aside>`;
 }
+function gapPanel(gap){
+ if(!gap)return '';
+ return `<aside class="recipeHint gap">
+   <small>${icon('search')} Lecture de la recette</small>
+   <h4>${escapeHTML(gap.titre)}</h4>
+   <p>${escapeHTML(gap.raison)}</p>
+   <div class="gapEvidence">${gap.preuves.map(({nom,parent})=>`<span>${parent?escapeHTML(parent)+' · ':''}${escapeHTML(nom)}</span>`).join('')}</div>
+ </aside>`;
+}
 function analysisPanel(f){
  const result=assessment(f);
  const {rang,etat,raisons,question,indices,avertissement}=result;
@@ -327,15 +336,17 @@ function analysisPanel(f){
  const details=raisons?.filter(Boolean)||[];
  const ref=!f.library&&(f.external||f.generic)&&matchingReference(result);
  const source=f.library?'Repère Ancestraly · V'+foodLibrary.version:f.external?(f.original||f.localOnly?productSource(f)+' · Sur cet appareil':'Données collaboratives · Vérifie ton emballage'):f.animal?(f.precision?'D’après ta précision':'Famille à préciser'):f.generic?'Aliment entier, nature · Repère générique':'Lot fictif · Exemple';
- const hint=recipeHint(f,result);
+ const gap=recipeGap(f,result);
+ const hint=gap?null:recipeHint(f,result);
  const message=question||(!rang&&details.length===0?'La fiche ne permet pas encore de déterminer un rang.':'');
  return `<div class="analysisPanel"><section class="assessment r${rang||'X'}">
    <div class="assessmentHead">${rank(rang||'?')}<div><h3>${title}</h3><small>${source}</small></div></div>
-   ${confidenceLine(result)}
+   ${gap?'':confidenceLine(result)}
    ${details.map(t=>`<p>${escapeHTML(t)}</p>`).join('')}
-   ${message&&!details.includes(message)?`<p class="missing">${escapeHTML(message)}</p>`:''}
+   ${!gap&&message&&!details.includes(message)?`<p class="missing">${escapeHTML(message)}</p>`:''}
    ${blendPanel(result.blend)}
    ${pastaPanel(result.parts)}
+   ${gapPanel(gap)}
    ${hintPanel(f,hint)}
    ${result.ceiling?`<p class="limit"><strong>${escapeHTML(result.ceiling.label)}</strong> · Au mieux ${result.ceiling.limit} selon le barème. Le rang final reste ouvert.</p>`:''}
    ${result.answer?`${f.animal?'':`<p>Ta précision · ${escapeHTML(result.answer)}</p>`}<button class="text" data-action="clarify">Retirer ma précision</button>`:
